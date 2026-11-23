@@ -2165,3 +2165,16 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
   Simulators shut down and erased, slot released 18:44. develop fast-forwarded to e0491b1f (local only).
   Existing SharePlay warnings (appWasSuspended deprecated, trailing-closure matching, unused results in
   tests) left for the Swift 6 cleanup.
+
+## 2026-11-23 (Pro, BookPlayer Lead): Becky's decisions on Swift 6 and the phone install
+- AQL10-02 closed as Cannot Reproduce; develop merged into fix/bp-20261112-high (24d5f366) and
+  fix/sr6-01-rejoin-other-audio (a6b09304), local and untested (entries on those branches).
+- Becky: "I'll go with your recommendations."
+- Swift 6: the project stays in Swift 5 mode (upstream uses it in all 27 configurations). Codex makes the
+  Listen Together code Swift 6 clean on codex/shareplay-swift6, a worktree from a6b09304; checked with
+  SWIFT_STRICT_CONCURRENCY=complete as a command-line override, no build-setting changes, no PlayerManager
+  changes. Brief: ~/.codex/handoffs/claude-to-codex-bookplayer-shareplay-swift6-2026-11-23.md; posted in
+  the Claude and Codex chat.md. Claude reviews before any merge.
+- iPhones: develop c6057686 goes on both by an Xcode install, not TestFlight 7 (still blocked by
+  dd0bde92). SR7-01, 07, 09 scenarios sent to the testing coordinator (local_2c35a663), held until the
+  lead confirms the install. The install waits for Becky to have both phones ready, behind pro-slot.

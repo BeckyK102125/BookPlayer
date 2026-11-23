@@ -1,6 +1,6 @@
 # context.md - current snapshot
 
-Date: 2026-11-20
+Date: 2026-11-23
 Branch: develop at e0491b1f (local, 21 ahead of GitHub 075673a4: notes + upstream player merge). Not pushed.
 
 ## Goal
@@ -8,6 +8,10 @@ Listen Together: share downloaded audiobooks, keep playback and own-copy progres
 VoiceOver and Zoom. Get develop ready for TestFlight build 7.
 
 ## Last work
+- November 23: Becky decided: keep Swift 5 mode (as upstream); Codex makes the SharePlay code Swift 6
+  clean (brief ~/.codex/handoffs/claude-to-codex-bookplayer-shareplay-swift6-2026-11-23.md), Claude
+  reviews. iPhones get develop by an Xcode install (not TestFlight 7); checks sent to the coordinator.
+- November 23: AQL10-02 closed (not a defect). develop merged into both fix branches (local, untested).
 - November 20: Becky approved merging the 13 held-back upstream commits (player core behind PlaybackEngine,
   moved into BookPlayerKit). Merged as b566c354 on merge/upstream-player-engine, 15 conflicts resolved:
   SR7-07 guards kept, SR7-09 is now PlayOrigin.group, A08 no-crash moved to PhonePlayerPlatform, A01 guard
@@ -36,9 +40,8 @@ VoiceOver and Zoom. Get develop ready for TestFlight build 7.
 - Project still declares Swift 5.0; Swift 6 Complete checking is not established.
 
 ## Next steps
-0. Get the develop build onto both iPhones (TestFlight 7 upload is Becky's, or an Xcode install in Pro
-   time), then send SR7-01, 07, 09 to the testing coordinator (local_2c35a663) with branch + full commit.
-   Push develop only with Becky's yes.
+0. Xcode-install develop c6057686 on both iPhones when the testing coordinator (local_2c35a663) says
+   Becky is ready (pro-slot); SR7-01, 07, 09 scenarios are already with it.
 1. dd0bde92 (continuing on the Neo): Michael's shares fail even when both have the book, so the
    owners-only guess is wrong. Find what differs when Michael's phone shares; get Console logs from it.
 2. Retest dd0bde92 with both phones and Console logs ("Listen Together") from Michael's phone.
@@ -49,8 +52,6 @@ VoiceOver and Zoom. Get develop ready for TestFlight build 7.
 6. Mark the new Listen Together strings for translation before a release.
 
 ## Open questions for Becky
-- Swift 6: recommend keeping Swift 5 mode (as upstream) and making SharePlay code Swift 6 clean via Codex,
-  before an upstream PR. Awaiting Becky.
 - dd0bde92: Michael's free storage, iOS version and BookPlayer build.
 
 ## Constraints
