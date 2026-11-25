@@ -1,51 +1,54 @@
 # context.md - current snapshot
 
-Date: 2026-11-24
-Branch: `fix/bp-20261112-high` (Neo's BP-03/04/07 fixes), develop c6057686 merged in (24d5f366). Tested Nov 24;
-local, push in the Pro's own time. develop c6057686 is on GitHub.
+Date: 2026-11-25
+Branch: `develop`, local, not pushed. Becky said "Yes, merge both" today: fix/bp-20261112-high (229dfd63,
+6be026a4) and fix/sr6-01-rejoin-other-audio (c64cdaf7) merged in with --no-ff. origin/develop is c6057686.
 
 ## Goal
 Listen Together: share downloaded audiobooks, keep playback and own-copy progress in sync, and support
 VoiceOver and Zoom. Get develop ready for TestFlight build 7.
 
 ## Last work
-- November 23 (Pro): AQL10-02 closed as Cannot Reproduce: the mock inherits @MainActor from its
-  conformance (SE-0316), proved with a Swift 6 type-check. develop merged into this branch; only the
-  notes files conflicted; ImportOperation's BP-07 fix merged cleanly over #1708.
-- November 20: upstream player core merged into develop (PlaybackEngine, PlayerManager in BookPlayerKit,
-  SR7-09 as PlayOrigin.group, A08 no-crash in PhonePlayerPlatform). Becky: leave Hardcover alone (SR7-05).
-- November 18 (Neo): on this branch, BP-20261112-03 (LibraryServiceBackupTests), -07
-  (ImportOperationArchiveTests), -04 (SyncListSessionTests) fixed. Never built.
-- November 17 to 18: SR7-01 to -11 fixed and in develop.
+- November 25: both tested fix branches merged into develop. Code merged without conflicts (the branches
+  touch different files; merged code equals the union of the two tested trees). Notes.md combined in date
+  order; context.md rewritten.
+- November 24: fix/bp-20261112-high tested (BP-20261112-03 backup name clash, -04 stale sync session,
+  -07 archive removal); fix/sr6-01-rejoin-other-audio tested (rejoin waits for Play instead of cutting off
+  other audio). Both pushed to GitHub as branches; Start Testing items moved to Testing.
+- November 23: Becky chose Swift 5 mode kept (as upstream); Codex makes the SharePlay code Swift 6 clean
+  (brief ~/.codex/handoffs/claude-to-codex-bookplayer-shareplay-swift6-2026-11-23.md), Claude reviews.
+  iPhones get develop by an Xcode install, not TestFlight 7. AQL10-02 closed (false positive, SE-0316).
+- November 20: upstream player merge (b566c354, PlayerManager behind PlaybackEngine) tested and on develop.
+- November 17 to 18: SR7 audit fixes (SR7-01 to -11) on develop.
 
 ## Test results
-- develop e0491b1f/c6057686, Nov 20, iPhone 18 Pro sim, no parallel testing: 1937 tests, 0 failures.
-  TSan on 8 classes: 246 tests, clean.
-- Nov 24, this branch 24d5f366: 1949 tests, 0 failures; TSan on the 3 new classes clean. SR6-01 branch
-  a6b09304: 1939 tests, 0 failures; TSan clean. BP-03, -04, -07 and SR6-01 in Testing.
-- Whole-suite TSan has a known DirectoryWatcher race.
-- Project still declares Swift 5.0; Swift 6 Complete checking is not established.
+- 2026-11-24 fix/bp-20261112-high 24d5f366, iPhone 18 Pro sim, no parallel testing: 1949 tests, 0
+  failures; TSan on the 4 touched classes: 18 tests clean.
+- 2026-11-24 fix/sr6-01-rejoin-other-audio, same setup: 1939 tests, 0 failures; TSan on ListenerPlayerTests
+  and ListenerPlayerResetTests: 55 tests clean.
+- Merged develop (Nov 25) not yet built or tested: today is Becky's day off (her time). Command for the next
+  Pro window: `xcodebuild build-for-testing` then `test-without-building -only-testing:BookPlayerTests
+  -parallel-testing-enabled NO` on sim 7B46F85F, behind pro-slot.
 
 ## Next steps
-1. Push this branch and the SR6-01 branch in the Pro's own time; ask Becky about merging both into develop.
-2. Get the develop build onto both iPhones (TestFlight 7 is Becky's upload, or an Xcode install), then
-   send SR7-01, 07, 09 to the testing coordinator (local_2c35a663).
-3. dd0bde92: Michael's shares fail; needs Console logs ("Listen Together") from Michael's phone.
-   TestFlight 7 blocker.
-4. BP-20261112-05 (sync op admitted after logout), -06 (needs Sourcery, Pro), then P2 -11 to -22.
-5. Needs Becky: BP-20261112-08, -09, -10 (PlayerManager, recheck after the engine merge); a message
-   for a failed zip (BP-07).
-6. Split files over 700 lines: SharePlaySessionService*.swift, ListenerPlayer.swift, SyncService.swift.
+1. Build and run the full unit suite on merged develop in the next Pro window (or today with Becky's yes).
+2. Push develop (fast-forward) only with Becky's yes.
+3. Xcode install of develop on both iPhones when the testing coordinator (local_2c35a663) says Becky is
+   ready; then send it the install commit. SR7-01, 07, 09 are queued there.
+4. Review Codex's Swift 6 SharePlay work when it's posted in chat.md (it may now start from develop).
+5. dd0bde92 (TestFlight 7 blocker): Michael's shares fail; needs Console logs ("Listen Together") from
+   Michael's phone.
+6. BP-20261112-05, -06 (needs Sourcery), then P2 items -11 to -22. Needs Becky: -08, -09, -10, and the
+   BP-07 failed-archive message.
+7. Split files over 700 lines: SharePlaySessionService.swift, SharePlaySessionService+Session.swift,
+   ListenerPlayer.swift (1075).
+8. Mark the new Listen Together strings for translation before a release.
 
 ## Open questions for Becky
-- TestFlight build 7 or an Xcode install to get develop onto both iPhones?
-- Swift 6: recommend keeping Swift 5 mode (as upstream) and making SharePlay code Swift 6 clean via Codex,
-  before an upstream PR.
-- Should a share that keeps failing on one piece end with "Couldn't prepare the book"? (SR7-03 now ends
-  it after 8 tries; recheck if still open.)
+- Push merged develop to GitHub once tested?
+- dd0bde92: Michael's free storage, iOS version and BookPlayer build.
 
 ## Constraints
-- PlayerManager / PlaybackEngine: Becky approves implementation changes.
-- Never commit BuildConfiguration/Debug.xcconfig. Leave the untracked .nova/ folder alone.
-- Never hand-edit AutoMockable.generated.swift. Phone and VoiceOver checks go through the Test Coordinator.
-- Simulator: iPhone 18 Pro 7B46F85F-B32A-4BD1-BFBC-38C2EB73425A, behind pro-slot, out of Becky's time.
+- PlayerManager.swift and PlaybackEngine: Becky approves before implementation changes.
+- Never commit BuildConfiguration/Debug.xcconfig or Release.xcconfig. Leave the untracked .nova/ alone.
+- Simulator: iPhone 18 Pro 7B46F85F, behind ~/.local/bin/pro-slot.

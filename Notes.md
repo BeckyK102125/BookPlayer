@@ -1926,6 +1926,46 @@ Capture both Console logs filtered on "Listen Together:".
   the scheduled task `bookplayer-start-testing-noon-check`, so the question above is closed. The Lead chat checks
   Start Testing itself at the start of work, as the other lead chats do.
 
+## 2026-11-02 — SR6-01: an automatic rejoin no longer cuts off another app's audio (fix/sr6-01-rejoin-other-audio, parent 90463774)
+- Morning hand-off: no Pro work; Start Testing had one open item, SR6-01 (low, filed October 29 against 6e02e8e6):
+  since the October 28 change a listener rejoins when an interruption ends without "should resume", and
+  activating the non-mixable .playback/.spokenAudio session then interrupts another app still playing.
+- Labelled Safe Alone (Becky's October 28 note already says the rejoin must not cut off something still playing);
+  the device check stays with Becky. Started comment posted on the item.
+- `ListenerPlayer.handleInterruption(.ended)`: rejoins only if `shouldResume || !isOtherAudioPlaying()`;
+  otherwise `requiresUserResume` and `.needsPlay` ("Stopped on this iPhone. Press Play to rejoin the others."),
+  the same path as a failed activation. Play still rejoins and takes the audio, as asked.
+  `isOtherAudioPlaying()` reads `AVAudioSession.secondaryAudioShouldBeSilencedHint` (true while another app's
+  non-mixable audio plays, which is exactly what our activation would interrupt; `isOtherAudioPlaying` was not
+  used because it is also true for mixable audio we wouldn't cut off). Test seam `otherAudioIsPlaying`, like
+  `activateSession`. Open device question: whether the hint is accurate while BookPlayer is in the background.
+- Tests (ListenerPlayerTests): new `...WithoutPermissionWhileOtherAudioPlaysWaitsForPlay` (no activation, no
+  reapplication, then Play rejoins) and `...WithPermissionRejoinsEvenWhileOtherAudioPlays`; the two existing
+  without-permission tests now set `otherAudioIsPlaying = { false }` so they don't read the simulator's session.
+- docs/Listen-Together-Guide.md "When it ends" updated.
+- Not built or tested on the Neo: simulator work runs on the Pro. Branch pushed; the Pro lead was asked to run
+  ListenerPlayerTests (and the other SharePlay classes) and fast-forward develop if green.
+- ListenerPlayer.swift is now 1042 lines, ListenerPlayerTests.swift 982 (both over 700 before this; split planned).
+
+## 2026-11-02 — Two-phone test of TestFlight 5.22.2 (6) (fix/sr6-01-rejoin-other-audio, parent 050d480f)
+- Becky reported (about 9:40): she and Michael used build 6. With both of them having the book (own copy) there
+  were no issues. When Michael shared a book only he had (the "Send it for this session" temporary-copy path),
+  sharing didn't work; neither knows yet what went wrong. They will test it again later.
+- Filed in Start Testing as dd0bde92-7e20-402d-b5ab-00fa8f984a0f ("Listen Together: sharing a book only the
+  sharer has didn't work"), Needs Becky, with steps asking what each phone said and for Console lines
+  ("Listen Together") from both phones. Nothing to fix until there is more to go on.
+
+## 2026-11-04 — BookPlayer Lead chat replaced for the new Start Testing tools (fix/sr6-01-rejoin-other-audio, parent 19b0a753)
+- Start Testing's connector now offers a short tool set (list_items, get_item, list_comments, add_comment,
+  create_item, update_item, ..., plus search_tools / call_read_tool / call_tool); this chat still had the old
+  320-tool set, and only a new chat gets the new one, so the hand-off chat asked for a replacement (replace-chat).
+- State at 08:56: origin/develop still 90463774; fix/sr6-01-rejoin-other-audio at 19b0a753 (pushed); SR6-01 has
+  only the Lead's two comments, so the Pro hasn't run the SharePlay tests yet. Start Testing: SR6-01 (open,
+  low) and dd0bde92 (open, Needs Becky: temporary-copy sharing failed in the build 6 test).
+- New Lead chat started (about 9:05, Neo) with the new tools; they work (list_items, list_comments, get_item).
+  Start Testing unchanged: SR6-01 open (no Pro result yet), dd0bde92 open (no comments; waiting for the retest).
+  origin/develop still 90463774. No Pro session is reachable from the Neo; the Nov 2 hand-off note stands as the
+  request for the Pro to run the SharePlay tests.
 
 ## 2026-11-12 — Codex/Astra Medium develop audit recheck
 
@@ -2149,6 +2189,16 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
 - BP-05 left for the next batch: it's the hardest concurrency change, and nothing on this branch is built yet.
 - Nothing built or tested (the Neo doesn't build BookPlayer). Comments with the plan on -03, -04, -07.
 
+## 2026-11-18 (Neo, Claude Lead): develop merged into fix/sr6-01-rejoin-other-audio
+- Morning hand-off reported the Pro's SR7 work (develop at 63df259e). SR6-01 (050d480f) was still only on its
+  branch, never built or tested, and the Swift Reviewer noted it on the item on Nov 17.
+- Merged develop 63df259e into the branch. Conflicts only in Notes.md (kept both sides, Nov 2 and Nov 4 entries
+  before the Nov 12 to Nov 18 ones) and context.md (rewritten for the merged state from develop's version).
+  develop hadn't changed ListenerPlayer.swift, its tests or the guide since 90463774, so the fix is unchanged.
+  Not built: the Pro needs to run ListenerPlayerTests on the branch before develop
+  fast-forwards to it.
+- Start Testing: 37 items. Open High: BP-20261112-03 to -10 (-08 and -09 Needs Becky, PlayerManager).
+
 ## 2026-11-20 - develop pushed, chat replaced
 - Becky approved: pushed develop b578b168..075673a4 (SR7-07/09 fixes and notes), fast-forward, GitHub had
   nothing new. dd0bde92 has no news since 2026-11-18 (no Neo comment). The "Book Player markdown chats"
@@ -2214,6 +2264,14 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
 - Not built or tested: it's Becky's time (15:30 on). Next Pro build window is Tuesday 7 AM to 3 PM,
   behind pro-slot.
 
+## 2026-11-23 (Pro, BookPlayer Lead): develop merged into fix/sr6-01-rejoin-other-audio
+- `git merge --no-ff develop` (c6057686) into 5048a778. One code conflict, ListenerPlayer.swift: SR6-01's
+  isOtherAudioPlaying() helper and develop's SR7-07 activateSessionIfNeeded (activates on every start,
+  no sessionConfigured guard) are independent; kept both. The resolved file differs from develop only by
+  SR6-01's seam, doc comment, interruption check and helper. Notes combined in date order.
+- Not built or tested (Becky's time). Next: build, ListenerPlayerTests and full suite, Tuesday 7 AM to
+  3 PM behind pro-slot. ListenerPlayer.swift is 1075 lines (over 700, split pending).
+
 ## 2026-11-23 (Pro, BookPlayer Lead): Becky's decisions on Swift 6 and the phone install
 - AQL10-02 closed as Cannot Reproduce; develop merged into fix/bp-20261112-high (24d5f366) and
   fix/sr6-01-rejoin-other-audio (a6b09304), local and untested (entries on those branches).
@@ -2236,3 +2294,23 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
   18 tests, 0 failures, no warnings. Simulator shut down and erased; results folder deleted.
 - BP-20261112-03, -04, -07 commented and moved to Testing. Not pushed (Pro's own time) or merged into
   develop. BP-07's on-screen message for a failed archive still Needs Becky.
+
+## 2026-11-24 (Pro, BookPlayer Lead): SR6-01 branch tested
+- a6b09304, iPhone 18 Pro sim 7B46F85F, pro-slot held 08:15 to 08:23 (waited for a Start Speaking Mac test;
+  my first attempt called `pro-slot take` with one argument, got its usage message, and was stopped before
+  it built anything).
+- `xcodebuild build-for-testing` then `test-without-building -only-testing:BookPlayerTests
+  -parallel-testing-enabled NO`: "Executed 1939 tests, with 0 failures".
+- TSan (`xcodebuild test -enableThreadSanitizer YES`) on ListenerPlayerTests and ListenerPlayerResetTests:
+  55 tests, 0 failures, no warnings. Simulator shut down and erased; results folder deleted.
+- SR6-01 (aa080993) commented and moved to Testing. Not pushed (Pro's own time) or merged into develop.
+
+## 2026-11-25 (Pro, BookPlayer Lead): both fix branches merged into develop
+- Becky: "Yes, merge both."
+- `git merge --no-ff fix/bp-20261112-high` (229dfd63) into develop 65974c23: 6be026a4. Code merged clean;
+  Notes.md entries combined in date order, context.md taken from the branch then rewritten.
+- `git merge --no-ff fix/sr6-01-rejoin-other-audio` (c64cdaf7): code merged clean. Checked: SharePlay
+  files, tests and guide identical to c64cdaf7; everything else identical to 229dfd63, so the merged code is
+  the union of the two tested trees. Notes.md combined in date order; context.md rewritten for develop.
+- Not built or tested: today is Becky's day off (the day before Thanksgiving), and pro-slot was held by a
+  Codex build. Full suite to run in the next Pro window or with Becky's yes. Not pushed (needs her yes).
