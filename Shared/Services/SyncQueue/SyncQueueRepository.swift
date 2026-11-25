@@ -22,6 +22,10 @@ public protocol SyncQueueRepositoryProtocol: ModelActor {
 
   func pop(_ task: QueuedSyncTask)
 
+  /// Hands a task from `getNextTask` back without running it (its admission was refused:
+  /// sync went off, or a logout started a new account session). The row stays queued.
+  func releaseInFlight(_ task: QueuedSyncTask)
+
   func getAllQueueKeys() -> [String]
 
   func storeTask(parameters: [String: Any]) async throws
@@ -262,6 +266,10 @@ public actor SyncQueueRepository: SyncQueueRepositoryProtocol, BPLogger {
       Self.logger.error("Failed to persist the upload state of \(taskId): \(error)")
     }
     return true
+  }
+
+  public func releaseInFlight(_ task: QueuedSyncTask) {
+    clearInFlight(task.id)
   }
 
   private func clearInFlight(_ taskId: String) {

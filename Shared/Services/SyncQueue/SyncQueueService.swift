@@ -165,6 +165,16 @@ public class SyncQueueService: SyncQueueServiceProtocol, BPLogger {
   /// before SyncService is set up, and a lapsed account's persisted tasks must never
   /// reach the server. Guarded by `stateLock`, together with `activeQueueKeys`.
   private var _serverLanesEnabled = false
+  /// Bumped by every logout (`invalidateAdmissions`), in the same locked step that cancels
+  /// the queue's operations. A worker captures it before it looks up its task and checks it,
+  /// together with the server-lane gate, in the locked step that adds the operation, so an
+  /// operation built before a logout is either already in the queue (and cancelled) or never
+  /// added (BP-20261112-05). Guarded by `stateLock`.
+  private var admissionGeneration = 0
+  /// Where a worker is between its gate check and adding its operation. Test seam only.
+  enum AdmissionStage { case afterLookup, beforeAdding }
+  /// Called at each `AdmissionStage`; nil in the app. Internal for @testable barriers.
+  var admissionCheckpoint: ((AdmissionStage) async -> Void)?
   /// Whether coded failures park (kept, visible, retryable) or are dropped. Off on the
   /// watch, which has no Queued Tasks screen to show or retry them from. Set before `setup`.
   public var parkingEnabled = true
@@ -252,7 +262,7 @@ public class SyncQueueService: SyncQueueServiceProtocol, BPLogger {
         // Persisted rows are wiped by resetAllJobs, but an IN-FLIGHT operation would keep
         // running (and uploading) under the next signed-in account's token without this.
         // The first-sync flag is SyncService's: its logout clears it in the locked step.
-        self?.operationQueue.cancelAllOperations()
+        self?.invalidateAdmissions()
       })
       .store(in: &disposeBag)
 
@@ -260,6 +270,22 @@ public class SyncQueueService: SyncQueueServiceProtocol, BPLogger {
       self?.scheduleMetadataUpdate(params: params)
     }
     .store(in: &disposeBag)
+  }
+
+  /// Logout: ends the account session for the queue. Bumping the generation and cancelling
+  /// under one lock is what closes the gap: a worker between its task lookup and adding its
+  /// operation would otherwise add it after the cancel, and it would run under the next
+  /// account's token. `cancelAllOperations` only marks operations and returns; their
+  /// completion blocks run later on the queue's threads, so holding the lock here is safe.
+  func invalidateAdmissions() {
+    stateLock.withLock {
+      admissionGeneration += 1
+      operationQueue.cancelAllOperations()
+    }
+  }
+
+  private func isCurrentGeneration(_ generation: Int) -> Bool {
+    stateLock.withLock { admissionGeneration == generation }
   }
 
   private func startListeningForNewTasks() {
@@ -348,6 +374,9 @@ public class SyncQueueService: SyncQueueServiceProtocol, BPLogger {
       // before (we keep going) or will see this key inactive and wake a fresh worker
       if retired { return }
     }
+    // The account session this admission belongs to: checked again when the operation is
+    // added, since a logout can land in either suspension below
+    let generation = stateLock.withLock { admissionGeneration }
 
     // 1. AWAIT the actor to safely fetch the next task
     guard let nextTask = await taskContainer.getNextTask(for: queueKey) else {
@@ -364,6 +393,7 @@ public class SyncQueueService: SyncQueueServiceProtocol, BPLogger {
       }
       return
     }
+    await admissionCheckpoint?(.afterLookup)
     guard let operation = createOperation(for: nextTask) else {
       Task {
         await self.taskContainer.pop(nextTask)
@@ -400,6 +430,21 @@ public class SyncQueueService: SyncQueueServiceProtocol, BPLogger {
       guard let self, let operation else { return }
       // 2. Bridge back into the async world inside the synchronous completion block
       Task {
+        // Admitted before a logout (and cancelled by it): no completion effects under the
+        // next account. A finished task is popped; anything else goes back unrun (the
+        // logout's reset clears the old account's rows), with no retry, park or report.
+        guard self.isCurrentGeneration(generation) else {
+          if operation.didSucceed {
+            await self.taskContainer.pop(nextTask)
+          } else {
+            await self.taskContainer.releaseInFlight(nextTask)
+          }
+          await MainActor.run {
+            SyncQueueProgressMonitor.shared.clear(taskID: nextTask.id)
+          }
+          await self.enqueueNextTask(for: queueKey)
+          return
+        }
 
         if operation.didSucceed {
           await self.handleFinishedOperation(operation, task: nextTask)
@@ -432,8 +477,25 @@ public class SyncQueueService: SyncQueueServiceProtocol, BPLogger {
     await MainActor.run {
       SyncQueueProgressMonitor.shared.markAsProcessing(taskID: nextTask.id)
     }
+    await admissionCheckpoint?(.beforeAdding)
 
-    operationQueue.addOperation(operation)
+    // One locked step with the logout's cancel and the gate's writes: either the operation
+    // is in the queue before a logout or lapse cancels it, or it's never added
+    let admitted = stateLock.withLock { () -> Bool in
+      guard admissionGeneration == generation,
+            !TaskQueueKey.isServerLane(queueKey) || _serverLanesEnabled else { return false }
+      operationQueue.addOperation(operation)
+      return true
+    }
+    guard admitted else {
+      await taskContainer.releaseInFlight(nextTask)
+      await MainActor.run {
+        SyncQueueProgressMonitor.shared.clear(taskID: nextTask.id)
+      }
+      // A gated server lane retires at the top; otherwise the lane goes on in the new session
+      await enqueueNextTask(for: queueKey)
+      return
+    }
   }
 
   /// Retry (the usual 5 s), park, drop, or confirm the account, per `SyncFailurePolicy`.
