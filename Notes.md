@@ -2125,6 +2125,30 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
 - Tests were the ones run on the branch (1866 tests, 0 failures; TSan 133 tests clean). Not pushed.
 - Still needed: two-phone checks of SR7-07 and SR7-09.
 
+## 2026-11-18 (Neo, Claude Lead): three P1 audit findings fixed on fix/bp-20261112-high (from develop 63df259e)
+- Start Testing has 37 items. Open High: BP-20261112-03 to -10 (Codex/Astra recheck of the October audit).
+  Labels: -03, -04, -05, -06, -07 Safe Alone; -08, -09 (iOS PlayerManager) and -10 (Watch PlayerManager,
+  playback) Needs Becky (the PlayerManager rule; the audit called -10 Safe Alone, but it's playback in a
+  file with the same rule).
+- 1fd91009 BP-03: removeItems(notIn:) deep-deleted items after an error-ignoring move to Backup, so a name
+  collision in Backup lost the current file. Now backUpBeforeRemoval picks a free name (book-1.mp3,
+  "Vol. 2-1") and returns false on failure; only items whose files are in Backup (or had none) are deleted.
+  removeItems and the backup code moved to new Shared/Services/LibraryService+Backup.swift (registered in
+  both frameworks), so LibraryService+Sync.swift is 687 lines. New LibraryServiceBackupTests (6 tests).
+- e3e34bfe BP-07: handleZip removed the archive before checking success, from any folder. Now it's removed
+  only after extraction and only when isAppManagedSource; a failed one stays (the import screen offers it
+  again at launch); temporary extraction folders are removed in finish(); no more try! creating them; a
+  folder name is suggested only for an extracted archive. Unzip injectable. New ImportOperationArchiveTests
+  (4 tests). Not done: an on-screen message for a failed archive (new wording, Needs Becky).
+- 4cc76f77 BP-04: syncListContents takes the existing syncSession counter before fetching;
+  processContentsResponse checks it (new isSameSyncSession, no isActive read so callers' gating is
+  unchanged) before every mutation and the timestamp write. New SyncListSessionTests (2 tests).
+  SyncService.swift is now 1595 lines (was over 700 already).
+- BP-06 skipped for now: the fix changes LibraryServiceProtocol.findBooks (AutoMockable), and Sourcery isn't
+  installed on the Neo; the generated mock must not be hand-edited.
+- BP-05 left for the next batch: it's the hardest concurrency change, and nothing on this branch is built yet.
+- Nothing built or tested (the Neo doesn't build BookPlayer). Comments with the plan on -03, -04, -07.
+
 ## 2026-11-20 - develop pushed, chat replaced
 - Becky approved: pushed develop b578b168..075673a4 (SR7-07/09 fixes and notes), fast-forward, GitHub had
   nothing new. dd0bde92 has no news since 2026-11-18 (no Neo comment). The "Book Player markdown chats"
@@ -2166,6 +2190,30 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
   Existing SharePlay warnings (appWasSuspended deprecated, trailing-closure matching, unused results in
   tests) left for the Swift 6 cleanup.
 
+## 2026-11-23 (Neo, BookPlayer Lead): status before replacing the chat
+- Branch fix/bp-20261112-high, f2dae4ac on GitHub. Nov 18 to 20: no new code; every turn was a
+  hand-off message. The Pro had no BookPlayer lead, so neither fix/bp-20261112-high nor
+  fix/sr6-01-rejoin-other-audio was built or tested.
+- origin/develop is now c6057686: SR7 fixes, the upstream player merge (b566c354, PlayerManager behind
+  PlaybackEngine, PlayerManagerProtocol @MainActor) and import fixes #1706/#1708. Both fix branches
+  need develop merged in before testing.
+- New Critical item AQL10-02 (2fb66906): PlayerManagerProtocolMock lacks @MainActor. Not started;
+  the mock is Sourcery output, so the fix and regeneration belong with Sourcery on the Pro.
+- BP-20261112-05 still not started.
+- Chat replaced (auto-compacted, a week old) with a fresh BookPlayer Lead; context.md rewritten.
+
+## 2026-11-23 (Pro, BookPlayer Lead): AQL10-02 closed; develop merged into fix/bp-20261112-high
+- AQL10-02 (2fb66906) is a false positive. A class declaring conformance to a @MainActor protocol in its
+  own declaration inherits @MainActor (SE-0316). Proof: a minimal copy type-checked with
+  `xcrun swiftc -typecheck -swift-version 6` rejects a nonisolated call into the mock with "main actor
+  isolation inferred from conformance to protocol 'P'". No stencil change. Commented; Cannot Reproduce.
+- `git merge --no-ff develop` (c6057686) into fix/bp-20261112-high (cd94f6ac). Code merged without
+  conflicts; ImportOperation's BP-07 archive fix sits on top of develop's ImportOperation (#1708) and still
+  uses DataManager.isAppManagedSource and URL.disableFileProtection, both present. Notes.md combined in
+  date order; context.md rewritten for the merged branch.
+- Not built or tested: it's Becky's time (15:30 on). Next Pro build window is Tuesday 7 AM to 3 PM,
+  behind pro-slot.
+
 ## 2026-11-23 (Pro, BookPlayer Lead): Becky's decisions on Swift 6 and the phone install
 - AQL10-02 closed as Cannot Reproduce; develop merged into fix/bp-20261112-high (24d5f366) and
   fix/sr6-01-rejoin-other-audio (a6b09304), local and untested (entries on those branches).
@@ -2178,3 +2226,13 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
 - iPhones: develop c6057686 goes on both by an Xcode install, not TestFlight 7 (still blocked by
   dd0bde92). SR7-01, 07, 09 scenarios sent to the testing coordinator (local_2c35a663), held until the
   lead confirms the install. The install waits for Becky to have both phones ready, behind pro-slot.
+
+## 2026-11-24 (Pro, BookPlayer Lead): fix/bp-20261112-high tested
+- 24d5f366, iPhone 18 Pro sim 7B46F85F, pro-slot held 08:15 to 08:23.
+- `xcodebuild build-for-testing` then `test-without-building -only-testing:BookPlayerTests
+  -parallel-testing-enabled NO`: "Executed 1949 tests, with 0 failures", including all 12 new tests
+  (LibraryServiceBackupTests 6, ImportOperationArchiveTests 4, SyncListSessionTests 2).
+- TSan (`xcodebuild test -enableThreadSanitizer YES`) on those three classes plus ImportOperationTests:
+  18 tests, 0 failures, no warnings. Simulator shut down and erased; results folder deleted.
+- BP-20261112-03, -04, -07 commented and moved to Testing. Not pushed (Pro's own time) or merged into
+  develop. BP-07's on-screen message for a failed archive still Needs Becky.
