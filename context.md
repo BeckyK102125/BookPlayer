@@ -31,7 +31,11 @@ VoiceOver and Zoom. Get develop ready for TestFlight build 7.
   -parallel-testing-enabled NO` on sim 7B46F85F, behind pro-slot.
 
 ## Next steps
-1. Build and run the full unit suite on merged develop in the next Pro window (or today with Becky's yes).
+1. Booked Pro slot (resource lead, Nov 26): Monday Nov 30 22:00 to 23:50, unit tests only. Take pro-slot at
+   22:00 (no override); if sim 7B46F85F is still booted, tell the resource lead, don't shut it down. Run
+   develop 961d9827, fix/bp-20261112-05-logout-admission 8356e8b1, fix/bp-20261112-17-18-fetch-slot ee856c2b
+   (full suite each, then TSan on touched classes). Stop by 23:50, release, shut down and erase the sim.
+   Fallback: Wednesday Dec 2 from 12:05, after Start Speaking 1.2 overflow.
 2. Push develop (fast-forward) only with Becky's yes.
 3. Xcode install of develop on both iPhones when the testing coordinator (local_2c35a663) says Becky is
    ready; then send it the install commit. SR7-01, 07, 09 are queued there.

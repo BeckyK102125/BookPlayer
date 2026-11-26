@@ -2314,3 +2314,10 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
   the union of the two tested trees. Notes.md combined in date order; context.md rewritten for develop.
 - Not built or tested: today is Becky's day off (the day before Thanksgiving), and pro-slot was held by a
   Codex build. Full suite to run in the next Pro window or with Becky's yes. Not pushed (needs her yes).
+
+## 2026-11-26 (Pro, BookPlayer Lead): test slot booked
+
+- Resource lead booked Monday Nov 30 22:00 to 23:50 for headless unit tests on sim 7B46F85F: develop 961d9827,
+  fix/bp-20261112-05-logout-admission 8356e8b1, fix/bp-20261112-17-18-fetch-slot ee856c2b, then TSan on the touched
+  classes. pro-slot at 22:00 without override. Fallback Wednesday Dec 2 from 12:05 (Start Speaking 1.2 overflow first).
+- No builds today (Thanksgiving, Becky's time). context.md next step 1 updated.
