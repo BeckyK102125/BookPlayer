@@ -142,7 +142,7 @@ final class JellyfinLibraryViewModel: IntegrationLibraryViewModelProtocol, Jelly
   var sortBy: JellyfinLayout.SortBy = .smart {
     didSet {
       guard let folderID = folderID else { return }
-      fetchTask?.cancel()
+      fetchSlot.cancel()
       items = []
       nextStartItemIndex = 0
       totalItems = Int.max
@@ -178,7 +178,7 @@ final class JellyfinLibraryViewModel: IntegrationLibraryViewModelProtocol, Jelly
   var accountService: AccountService
   private let singleFileDownloadService: SingleFileDownloadService
 
-  private var fetchTask: Task<(), any Error>?
+  private let fetchSlot = MediaServerFetchSlot()
   private var nextStartItemIndex = 0
 
   private static let itemBatchSize = 20
@@ -245,8 +245,7 @@ final class JellyfinLibraryViewModel: IntegrationLibraryViewModelProtocol, Jelly
   }
 
   func cancelFetchItems() {
-    fetchTask?.cancel()
-    fetchTask = nil
+    fetchSlot.cancel()
   }
 
   func destination(for item: JellyfinLibraryItem) -> JellyfinLibraryLevelData? {
@@ -263,7 +262,7 @@ final class JellyfinLibraryViewModel: IntegrationLibraryViewModelProtocol, Jelly
   }
 
   private func fetchMoreItems() {
-    guard fetchTask == nil && canFetchMoreItems else {
+    guard !fetchSlot.isBusy && canFetchMoreItems else {
       return
     }
 
@@ -277,27 +276,21 @@ final class JellyfinLibraryViewModel: IntegrationLibraryViewModelProtocol, Jelly
   }
 
   private func fetchTopLevelItems() {
-    fetchTask?.cancel()
-    fetchTask = Task { @MainActor in
-      defer { self.fetchTask = nil }
-      items = []
+    items = []
+    fetchSlot.start { [self] in
+      let items = try await connectionService.fetchTopLevelItems()
 
-      do {
-        let items = try await connectionService.fetchTopLevelItems()
-
+      return {
         self.totalItems = items.count
         self.items = items
-      } catch is CancellationError {
-        // ignore
-      } catch {
-        self.error = error
       }
+    } onError: {
+      self.error = $0
     }
   }
 
   private func onSearchQueryChanged() {
-    fetchTask?.cancel()
-    fetchTask = nil
+    fetchSlot.cancel()
     editMode = .inactive
     items = []
     selectedItems.removeAll()
@@ -314,61 +307,52 @@ final class JellyfinLibraryViewModel: IntegrationLibraryViewModelProtocol, Jelly
   }
 
   private func fetchGlobalSearchItems() {
-    fetchTask = Task { @MainActor in
-      defer { self.fetchTask = nil }
+    let capturedQuery = searchQuery
+    let previousNextStart = nextStartItemIndex
+    fetchSlot.start { [self] in
+      let (newItems, nextStart, maxNumItems) = try await connectionService.fetchItems(
+        in: nil,
+        startIndex: previousNextStart,
+        limit: Self.itemBatchSize,
+        sortBy: sortBy,
+        searchTerm: capturedQuery
+      )
 
-      let capturedQuery = searchQuery
-      let previousNextStart = nextStartItemIndex
-      do {
-        let (newItems, nextStart, maxNumItems) = try await connectionService.fetchItems(
-          in: nil,
-          startIndex: nextStartItemIndex,
-          limit: Self.itemBatchSize,
-          sortBy: sortBy,
-          searchTerm: capturedQuery
-        )
-
-        guard searchQuery == capturedQuery, !Task.isCancelled else { return }
+      return {
+        guard self.searchQuery == capturedQuery else { return }
         self.nextStartItemIndex = max(self.nextStartItemIndex, nextStart)
         self.items.append(contentsOf: newItems)
         let rawAdded = max(0, nextStart - previousNextStart)
-        self.totalItems = updatedTotal(forRawAdded: rawAdded, serverTotal: maxNumItems)
-      } catch is CancellationError {
-        // ignore
-      } catch {
-        self.error = error
+        self.totalItems = self.updatedTotal(forRawAdded: rawAdded, serverTotal: maxNumItems)
       }
+    } onError: {
+      self.error = $0
     }
   }
 
   private func fetchFolderItems(folderID: String) {
-    fetchTask = Task { @MainActor in
-      defer { self.fetchTask = nil }
+    let capturedQuery = searchQuery
+    let previousNextStart = nextStartItemIndex
+    fetchSlot.start { [self] in
+      let searchParam: String? = capturedQuery.isEmpty ? nil : capturedQuery
+      let (newItems, nextStart, maxNumItems) = try await connectionService.fetchItems(
+        in: folderID,
+        startIndex: previousNextStart,
+        limit: Self.itemBatchSize,
+        sortBy: sortBy,
+        searchTerm: searchParam,
+        recursive: recursive
+      )
 
-      let capturedQuery = searchQuery
-      let capturedFolderID = folderID
-      let previousNextStart = nextStartItemIndex
-      do {
-        let searchParam: String? = capturedQuery.isEmpty ? nil : capturedQuery
-        let (newItems, nextStart, maxNumItems) = try await connectionService.fetchItems(
-          in: capturedFolderID,
-          startIndex: nextStartItemIndex,
-          limit: Self.itemBatchSize,
-          sortBy: sortBy,
-          searchTerm: searchParam,
-          recursive: recursive
-        )
-
-        guard searchQuery == capturedQuery, !Task.isCancelled else { return }
+      return {
+        guard self.searchQuery == capturedQuery else { return }
         self.nextStartItemIndex = max(self.nextStartItemIndex, nextStart)
         self.items.append(contentsOf: newItems)
         let rawAdded = max(0, nextStart - previousNextStart)
-        self.totalItems = updatedTotal(forRawAdded: rawAdded, serverTotal: maxNumItems)
-      } catch is CancellationError {
-        // ignore
-      } catch {
-        self.error = error
+        self.totalItems = self.updatedTotal(forRawAdded: rawAdded, serverTotal: maxNumItems)
       }
+    } onError: {
+      self.error = $0
     }
   }
 
@@ -562,7 +546,7 @@ final class JellyfinPersonBooksViewModel: IntegrationLibraryViewModelProtocol, J
   let connectionService: JellyfinConnectionService
   var accountService: AccountService
   private let singleFileDownloadService: SingleFileDownloadService
-  private var fetchTask: Task<(), any Error>?
+  private let fetchSlot = MediaServerFetchSlot()
   private var allItems: [JellyfinLibraryItem] = []
   private var disposeBag = Set<AnyCancellable>()
 
@@ -596,45 +580,41 @@ final class JellyfinPersonBooksViewModel: IntegrationLibraryViewModelProtocol, J
   }
 
   func fetchInitialItems() {
-    guard items.isEmpty, fetchTask == nil else { return }
-    fetchTask = Task { @MainActor in
-      defer { self.fetchTask = nil }
-      do {
-        let result: ([JellyfinLibraryItem], Int, Int)
-        switch role {
-        case .author:
-          result = try await connectionService.fetchItemsByArtist(
-            artistID: personID,
-            parentID: parentID,
-            startIndex: 0,
-            limit: nil,
-            sortBy: sortBy
-          )
-        case .narrator:
-          result = try await connectionService.fetchItemsByPerson(
-            personID: personID,
-            personName: navigationTitle,
-            parentID: parentID,
-            startIndex: 0,
-            limit: nil,
-            sortBy: sortBy
-          )
-        }
-        self.allItems = result.0
-        applySearch()
-      } catch is CancellationError {
-        // ignore
-      } catch {
-        self.error = error
+    guard items.isEmpty, !fetchSlot.isBusy else { return }
+    fetchSlot.start { [self] in
+      let result: ([JellyfinLibraryItem], Int, Int)
+      switch role {
+      case .author:
+        result = try await connectionService.fetchItemsByArtist(
+          artistID: personID,
+          parentID: parentID,
+          startIndex: 0,
+          limit: nil,
+          sortBy: sortBy
+        )
+      case .narrator:
+        result = try await connectionService.fetchItemsByPerson(
+          personID: personID,
+          personName: navigationTitle,
+          parentID: parentID,
+          startIndex: 0,
+          limit: nil,
+          sortBy: sortBy
+        )
       }
+      return {
+        self.allItems = result.0
+        self.applySearch()
+      }
+    } onError: {
+      self.error = $0
     }
   }
 
   func fetchMoreItemsIfNeeded(currentItem: JellyfinLibraryItem) {}
 
   func cancelFetchItems() {
-    fetchTask?.cancel()
-    fetchTask = nil
+    fetchSlot.cancel()
   }
 
   func destination(for item: JellyfinLibraryItem) -> JellyfinLibraryLevelData? {
@@ -783,7 +763,7 @@ final class JellyfinPersonsListViewModel: IntegrationLibraryViewModelProtocol, B
   let connectionService: JellyfinConnectionService
   var accountService: AccountService
   private let singleFileDownloadService: SingleFileDownloadService
-  private var fetchTask: Task<(), any Error>?
+  private let fetchSlot = MediaServerFetchSlot()
   private var allItems: [JellyfinLibraryItem] = []
   private var disposeBag = Set<AnyCancellable>()
 
@@ -813,29 +793,26 @@ final class JellyfinPersonsListViewModel: IntegrationLibraryViewModelProtocol, B
   }
 
   func fetchInitialItems() {
-    guard items.isEmpty, fetchTask == nil else { return }
-    fetchTask = Task { @MainActor in
-      defer { self.fetchTask = nil }
-      do {
-        let result: ([JellyfinLibraryItem], Int)
-        switch role {
-        case .author:
-          result = try await connectionService.fetchAlbumArtists(parentID: parentID)
-        case .narrator:
-          result = try await connectionService.fetchNarrators(parentID: parentID)
-        }
-        let items = result.0
-        self.allItems = items
-        applyLocalSearch()
-      } catch is CancellationError {
-      } catch {
-        self.error = error
+    guard items.isEmpty, !fetchSlot.isBusy else { return }
+    fetchSlot.start { [self] in
+      let result: ([JellyfinLibraryItem], Int)
+      switch role {
+      case .author:
+        result = try await connectionService.fetchAlbumArtists(parentID: parentID)
+      case .narrator:
+        result = try await connectionService.fetchNarrators(parentID: parentID)
       }
+      return {
+        self.allItems = result.0
+        self.applyLocalSearch()
+      }
+    } onError: {
+      self.error = $0
     }
   }
 
   func fetchMoreItemsIfNeeded(currentItem: JellyfinLibraryItem) {}
-  func cancelFetchItems() { fetchTask?.cancel(); fetchTask = nil }
+  func cancelFetchItems() { fetchSlot.cancel() }
 
   func destination(for item: JellyfinLibraryItem) -> JellyfinLibraryLevelData? {
     switch (role, item.kind) {

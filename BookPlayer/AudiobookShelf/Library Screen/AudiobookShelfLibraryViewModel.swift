@@ -56,7 +56,7 @@ final class AudiobookShelfLibraryViewModel: IntegrationLibraryViewModelProtocol,
   let connectionService: AudiobookShelfConnectionService
   private let singleFileDownloadService: SingleFileDownloadService
 
-  private var fetchTask: Task<(), any Error>?
+  private let fetchSlot = MediaServerFetchSlot()
   private var nextPage = 0
   private var allItems: [AudiobookShelfLibraryItem] = []
 
@@ -152,7 +152,7 @@ final class AudiobookShelfLibraryViewModel: IntegrationLibraryViewModelProtocol,
   }
 
   func fetchInitialItems() {
-    guard items.isEmpty, fetchTask == nil else { return }
+    guard items.isEmpty, !fetchSlot.isBusy else { return }
     // Don't fetch if source has an empty library ID (library not yet resolved)
     guard !source.libraryID.isEmpty else { return }
     fetchSourceItems()
@@ -170,8 +170,7 @@ final class AudiobookShelfLibraryViewModel: IntegrationLibraryViewModelProtocol,
   }
 
   func cancelFetchItems() {
-    fetchTask?.cancel()
-    fetchTask = nil
+    fetchSlot.cancel()
   }
 
   func destination(for item: AudiobookShelfLibraryItem) -> AudiobookShelfLibraryLevelData? {
@@ -387,68 +386,49 @@ final class AudiobookShelfLibraryViewModel: IntegrationLibraryViewModelProtocol,
   }
 
   private func fetchLibraries() {
-    fetchTask?.cancel()
-    fetchTask = Task { @MainActor in
-      defer { self.fetchTask = nil }
-
-      do {
-        let libraries = try await connectionService.fetchLibraries()
-        let libraryItems = libraries
-          .filter { $0.mediaType == "book" }
-          .map(AudiobookShelfLibraryItem.init(library:))
-        loadLocalItems(libraryItems)
-      } catch is CancellationError {
-        // ignore
-      } catch {
-        self.error = error
-      }
+    fetchSlot.start { [self] in
+      let libraries = try await connectionService.fetchLibraries()
+      let libraryItems = libraries
+        .filter { $0.mediaType == "book" }
+        .map(AudiobookShelfLibraryItem.init(library:))
+      return { self.loadLocalItems(libraryItems) }
+    } onError: {
+      self.error = $0
     }
   }
 
   private func fetchEntityItems(libraryID: String, category: AudiobookShelfBrowseCategory) {
-    fetchTask?.cancel()
-    fetchTask = Task { @MainActor in
-      defer { self.fetchTask = nil }
-
-      do {
-        switch category {
-        case .books:
-          loadLocalItems([])
-        case .authors:
-          let filterData = try await connectionService.fetchFilterData(in: libraryID)
-          loadLocalItems(filterData.authors.map { AudiobookShelfLibraryItem(author: $0, libraryId: libraryID) })
-        case .series:
-          let filterData = try await connectionService.fetchFilterData(in: libraryID)
-          loadLocalItems(filterData.series.map { AudiobookShelfLibraryItem(series: $0, libraryId: libraryID) })
-        case .narrators:
-          let filterData = try await connectionService.fetchFilterData(in: libraryID)
-          loadLocalItems(filterData.narrators.map { AudiobookShelfLibraryItem(narrator: $0, libraryId: libraryID) })
-        case .collections:
-          let collections = try await connectionService.fetchCollections(in: libraryID)
-          loadLocalItems(collections.map(AudiobookShelfLibraryItem.init(collection:)))
-        }
-      } catch is CancellationError {
-        // ignore
-      } catch {
-        self.error = error
+    fetchSlot.start { [self] in
+      let items: [AudiobookShelfLibraryItem]
+      switch category {
+      case .books:
+        items = []
+      case .authors:
+        let filterData = try await connectionService.fetchFilterData(in: libraryID)
+        items = filterData.authors.map { AudiobookShelfLibraryItem(author: $0, libraryId: libraryID) }
+      case .series:
+        let filterData = try await connectionService.fetchFilterData(in: libraryID)
+        items = filterData.series.map { AudiobookShelfLibraryItem(series: $0, libraryId: libraryID) }
+      case .narrators:
+        let filterData = try await connectionService.fetchFilterData(in: libraryID)
+        items = filterData.narrators.map { AudiobookShelfLibraryItem(narrator: $0, libraryId: libraryID) }
+      case .collections:
+        let collections = try await connectionService.fetchCollections(in: libraryID)
+        items = collections.map(AudiobookShelfLibraryItem.init(collection:))
       }
+      return { self.loadLocalItems(items) }
+    } onError: {
+      self.error = $0
     }
   }
 
   private func fetchCollectionItems(collectionID: String) {
-    fetchTask?.cancel()
-    fetchTask = Task { @MainActor in
-      defer { self.fetchTask = nil }
-
-      do {
-        let collection = try await connectionService.fetchCollection(id: collectionID)
-        let books = collection.books.compactMap(AudiobookShelfLibraryItem.init(apiItem:))
-        loadLocalItems(books)
-      } catch is CancellationError {
-        // ignore
-      } catch {
-        self.error = error
-      }
+    fetchSlot.start { [self] in
+      let collection = try await connectionService.fetchCollection(id: collectionID)
+      let books = collection.books.compactMap(AudiobookShelfLibraryItem.init(apiItem:))
+      return { self.loadLocalItems(books) }
+    } onError: {
+      self.error = $0
     }
   }
 
@@ -466,85 +446,69 @@ final class AudiobookShelfLibraryViewModel: IntegrationLibraryViewModelProtocol,
 
   private func fetchBooksPage() {
     guard case .books(let libraryID, let filter) = source else { return }
-    guard filter == nil, fetchTask == nil, canFetchMoreItems else { return }
+    guard filter == nil, !fetchSlot.isBusy, canFetchMoreItems else { return }
 
-    fetchTask = Task { @MainActor in
-      defer { self.fetchTask = nil }
+    fetchSlot.start { [self] in
+      let (items, totalItems) = try await connectionService.fetchItems(
+        in: libraryID,
+        limit: Self.itemBatchSize,
+        page: nextPage,
+        sortBy: sortParameter,
+        desc: sortDescending,
+        filter: nil
+      )
 
-      do {
-        let (items, totalItems) = try await connectionService.fetchItems(
-          in: libraryID,
-          limit: Self.itemBatchSize,
-          page: nextPage,
-          sortBy: sortParameter,
-          desc: sortDescending,
-          filter: nil
-        )
-
+      return {
         self.nextPage += 1
         self.totalItems = totalItems
         self.items.append(contentsOf: items)
-      } catch is CancellationError {
-        // ignore
-      } catch {
-        self.error = error
       }
+    } onError: {
+      self.error = $0
     }
   }
 
   private func fetchAllFilteredBooks(libraryID: String, filter: AudiobookShelfItemFilter?) {
-    fetchTask?.cancel()
-    fetchTask = Task { @MainActor in
-      defer { self.fetchTask = nil }
-
-      do {
-        let items: [AudiobookShelfLibraryItem]
-        if let filter, filter.group == .authors {
-          // The items+filter endpoint joins through `bookAuthors`, which can
-          // hold stale rows after ABS dedups authors on import. The dedicated
-          // author endpoint hydrates books from the author record directly
-          // and is what the official web client uses on the author-detail page.
-          items = try await connectionService.fetchAuthorItems(authorID: filter.value)
-        } else {
-          let (fetched, _) = try await connectionService.fetchItems(
-            in: libraryID,
-            limit: 0,
-            page: 0,
-            sortBy: sortParameter,
-            desc: sortDescending,
-            filter: filter
-          )
-          items = fetched
-        }
-
-        loadLocalItems(items)
-      } catch is CancellationError {
-        // ignore
-      } catch {
-        self.error = error
+    fetchSlot.start { [self] in
+      let items: [AudiobookShelfLibraryItem]
+      if let filter, filter.group == .authors {
+        // The items+filter endpoint joins through `bookAuthors`, which can
+        // hold stale rows after ABS dedups authors on import. The dedicated
+        // author endpoint hydrates books from the author record directly
+        // and is what the official web client uses on the author-detail page.
+        items = try await connectionService.fetchAuthorItems(authorID: filter.value)
+      } else {
+        let (fetched, _) = try await connectionService.fetchItems(
+          in: libraryID,
+          limit: 0,
+          page: 0,
+          sortBy: sortParameter,
+          desc: sortDescending,
+          filter: filter
+        )
+        items = fetched
       }
+
+      return { self.loadLocalItems(items) }
+    } onError: {
+      self.error = $0
     }
   }
 
   private func searchLibraryItems(libraryID: String, query: String) {
-    fetchTask?.cancel()
-    fetchTask = Task { @MainActor in
-      defer { self.fetchTask = nil }
+    fetchSlot.start { [self] in
+      let items = try await connectionService.searchItems(
+        in: libraryID,
+        query: query,
+        limit: Self.searchResultLimit
+      )
 
-      do {
-        let items = try await connectionService.searchItems(
-          in: libraryID,
-          query: query,
-          limit: Self.searchResultLimit
-        )
-
+      return {
         self.totalItems = items.count
-        self.items = sortItems(items)
-      } catch is CancellationError {
-        // ignore
-      } catch {
-        self.error = error
+        self.items = self.sortItems(items)
       }
+    } onError: {
+      self.error = $0
     }
   }
 
@@ -757,8 +721,7 @@ final class AudiobookShelfLibraryViewModel: IntegrationLibraryViewModelProtocol,
   }
 
   private func resetForFreshFetch() {
-    fetchTask?.cancel()
-    fetchTask = nil
+    fetchSlot.cancel()
     resetSelectionState()
     items = []
     totalItems = Int.max
