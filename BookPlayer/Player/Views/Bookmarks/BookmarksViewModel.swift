@@ -16,6 +16,9 @@ final class BookmarksViewModel: BookmarksView.Model {
   let syncService: SyncServiceProtocol
 
   private var disposeBag = Set<AnyCancellable>()
+  /// The cloud refresh of the shown book's bookmarks; a new book cancels it, so a late answer for
+  /// the previous book can't replace this one's list
+  private var syncTask: Task<Void, Never>?
 
   init(
     playerManager: PlayerManagerProtocol,
@@ -38,6 +41,8 @@ final class BookmarksViewModel: BookmarksView.Model {
         guard let self else { return }
 
         self.currentItem = currentItem
+        self.syncTask?.cancel()
+        self.syncTask = nil
 
         if let currentItem {
           self.automaticBookmarks = self.getAutomaticBookmarks(for: currentItem.relativePath)
@@ -85,6 +90,9 @@ final class BookmarksViewModel: BookmarksView.Model {
   }
 
   override func handleBookmarkSelected(_ bookmark: SimpleBookmark) {
+    /// A row still showing the previous book's bookmark must not move the book now loaded
+    guard bookmark.relativePath == currentItem?.relativePath else { return }
+
     self.playerManager.jumpTo(bookmark.time + 0.01, recordBookmark: false)
   }
 
@@ -106,15 +114,16 @@ final class BookmarksViewModel: BookmarksView.Model {
   }
 
   func syncBookmarks(for relativePath: String) {
-    Task { [weak self] in
+    syncTask?.cancel()
+    syncTask = Task { [weak self, syncService] in
+      guard let bookmarks = try? await syncService.syncBookmarksList(relativePath: relativePath) else { return }
       guard
-        let self = self,
-        let bookmarks = try await self.syncService.syncBookmarksList(relativePath: relativePath)
+        let self,
+        !Task.isCancelled,
+        relativePath == self.currentItem?.relativePath
       else { return }
 
-      await MainActor.run {
-        self.userBookmarks = bookmarks
-      }
+      self.userBookmarks = bookmarks
     }
   }
 }

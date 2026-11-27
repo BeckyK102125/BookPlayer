@@ -26,7 +26,12 @@ final class BookmarksViewModelTests: XCTestCase {
     bookmarksUpdates = PassthroughSubject<String, Never>()
     libraryServiceMock.bookmarksUpdatePublisher = bookmarksUpdates.eraseToAnyPublisher()
 
-    let item = PlayableItem(
+    playerManagerMock.currentItemPublisherReturnValue = Just(Self.makeItem(relativePath: "book.m4b"))
+      .eraseToAnyPublisher()
+  }
+
+  private static func makeItem(relativePath: String) -> PlayableItem {
+    PlayableItem(
       title: "title",
       author: "author",
       chapters: [
@@ -35,7 +40,7 @@ final class BookmarksViewModelTests: XCTestCase {
           author: "author",
           start: 0,
           duration: 100,
-          relativePath: "book.m4b",
+          relativePath: relativePath,
           remoteURL: nil,
           externalURL: nil,
           index: 0
@@ -43,15 +48,14 @@ final class BookmarksViewModelTests: XCTestCase {
       ],
       currentTime: 0,
       duration: 100,
-      relativePath: "book.m4b",
-      uuid: "uuid",
+      relativePath: relativePath,
+      uuid: "uuid-\(relativePath)",
       parentFolder: nil,
       percentCompleted: 0,
       lastPlayDate: nil,
       isFinished: false,
       isBoundBook: false
     )
-    playerManagerMock.currentItemPublisherReturnValue = Just(item).eraseToAnyPublisher()
   }
 
   private func makeSUT() -> BookmarksViewModel {
@@ -110,5 +114,64 @@ final class BookmarksViewModelTests: XCTestCase {
     withExtendedLifetime(sut) {
       XCTAssertEqual(libraryServiceMock.getBookmarksOfRelativePathCallsCount, callsAfterLoading)
     }
+  }
+
+  /// BP-20261112-19: book A's cloud answer arriving after the player moved to book B
+  func testLateBookmarkSyncForPreviousBook_doesNotReplaceTheNewBooksList() async throws {
+    let currentItem = CurrentValueSubject<PlayableItem?, Never>(Self.makeItem(relativePath: "a.m4b"))
+    playerManagerMock.currentItemPublisherReturnValue = currentItem.eraseToAnyPublisher()
+    let gate = SyncGate()
+    syncServiceMock.syncBookmarksListRelativePathClosure = { relativePath in
+      await gate.wait(for: relativePath)
+    }
+    let sut = makeSUT()
+    try await waitUntil { gate.isWaiting(for: "a.m4b") }
+
+    currentItem.send(Self.makeItem(relativePath: "b.m4b"))
+    try await waitUntil { gate.isWaiting(for: "b.m4b") }
+    let bookmarkB = SimpleBookmark(time: 20, note: nil, type: .user, relativePath: "b.m4b", uuid: "b")
+    gate.resume("b.m4b", with: [bookmarkB])
+    try await waitUntil { sut.userBookmarks == [bookmarkB] }
+
+    let bookmarkA = SimpleBookmark(time: 10, note: nil, type: .user, relativePath: "a.m4b", uuid: "a")
+    gate.resume("a.m4b", with: [bookmarkA])
+    try await Task.sleep(for: .milliseconds(100))
+
+    XCTAssertEqual(sut.userBookmarks, [bookmarkB])
+  }
+
+  func testSelectingThePreviousBooksBookmark_doesNotMoveTheNewBook() {
+    let currentItem = CurrentValueSubject<PlayableItem?, Never>(Self.makeItem(relativePath: "a.m4b"))
+    playerManagerMock.currentItemPublisherReturnValue = currentItem.eraseToAnyPublisher()
+    let sut = makeSUT()
+    currentItem.send(Self.makeItem(relativePath: "b.m4b"))
+
+    sut.handleBookmarkSelected(
+      SimpleBookmark(time: 10, note: nil, type: .user, relativePath: "a.m4b", uuid: "a")
+    )
+    XCTAssertFalse(playerManagerMock.jumpToRecordBookmarkCalled)
+
+    sut.handleBookmarkSelected(
+      SimpleBookmark(time: 20, note: nil, type: .user, relativePath: "b.m4b", uuid: "b")
+    )
+    XCTAssertEqual(playerManagerMock.jumpToRecordBookmarkReceivedArguments?.time ?? 0, 20.01, accuracy: 0.0001)
+  }
+}
+
+/// Holds each bookmark sync until the test answers it, so answers can arrive out of order
+@MainActor
+private final class SyncGate {
+  private var continuations = [String: CheckedContinuation<[SimpleBookmark]?, Never>]()
+
+  func wait(for relativePath: String) async -> [SimpleBookmark]? {
+    await withCheckedContinuation { continuations[relativePath] = $0 }
+  }
+
+  func isWaiting(for relativePath: String) -> Bool {
+    continuations[relativePath] != nil
+  }
+
+  func resume(_ relativePath: String, with bookmarks: [SimpleBookmark]?) {
+    continuations.removeValue(forKey: relativePath)?.resume(returning: bookmarks)
   }
 }
