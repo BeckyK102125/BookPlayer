@@ -2326,3 +2326,8 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
 
 - Becky answered "yes" in this chat to pushing develop to GitHub once its tests pass in the Nov 30 22:00 slot.
   Plan: after a clean full suite on develop, fast-forward push to origin/develop; no push on any failure.
+
+## 2026-11-28 (Pro, BookPlayer Lead): Wednesday slot from Becky
+
+- Becky: "Tell them you get wednesday". Told the resource lead: Wednesday Dec 2 12:05 to 15:20 is a firm BookPlayer
+  slot (headless unit tests, sim 7B46F85F) for Monday leftovers and the BP-19 branch 18ce4dee. Monday's slot stays.

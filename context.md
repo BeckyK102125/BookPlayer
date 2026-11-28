@@ -35,7 +35,8 @@ VoiceOver and Zoom. Get develop ready for TestFlight build 7.
    22:00 (no override); if sim 7B46F85F is still booted, tell the resource lead, don't shut it down. Run
    develop 961d9827, fix/bp-20261112-05-logout-admission 8356e8b1, fix/bp-20261112-17-18-fetch-slot ee856c2b
    (full suite each, then TSan on touched classes). Stop by 23:50, release, shut down and erase the sim.
-   Fallback: Wednesday Dec 2 from 12:05, after Start Speaking 1.2 overflow.
+   Wednesday Dec 2 12:05 to 15:20 is also BookPlayer's (Becky, Nov 28): Monday leftovers, then
+   fix/bp-20261112-19-stale-bookmarks 18ce4dee (full suite, TSan on BookmarksViewModelTests).
 2. Push develop (fast-forward) once its Nov 30 suite passes: Becky said yes on Nov 28. If anything fails,
    don't push; report it.
 3. Xcode install of develop on both iPhones when the testing coordinator (local_2c35a663) says Becky is
