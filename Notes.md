@@ -2321,3 +2321,8 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
   fix/bp-20261112-05-logout-admission 8356e8b1, fix/bp-20261112-17-18-fetch-slot ee856c2b, then TSan on the touched
   classes. pro-slot at 22:00 without override. Fallback Wednesday Dec 2 from 12:05 (Start Speaking 1.2 overflow first).
 - No builds today (Thanksgiving, Becky's time). context.md next step 1 updated.
+
+## 2026-11-28 (Pro, BookPlayer Lead): Becky's yes to push develop once tested
+
+- Becky answered "yes" in this chat to pushing develop to GitHub once its tests pass in the Nov 30 22:00 slot.
+  Plan: after a clean full suite on develop, fast-forward push to origin/develop; no push on any failure.
