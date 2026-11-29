@@ -2419,3 +2419,11 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
   delay, makeLibraryService hook). Both files added to project.pbxproj; plutil OK. Run in the Monday slot: full
   suite, then TSan on HardcoverStatusOrderTests and the other Hardcover classes. HardcoverService.swift is 1026
   lines (over 700 before this change; split later).
+- Nov 29 ~02:00: BP-20261112-11 written on fix/bp-20261112-11-backup-snapshot (1e56ece0), NOT built or tested
+  (Pro closed). DatabaseBackupService.performBackup now snapshots with SQLite's online backup (import SQLite3;
+  source opened read-only, sqlite3_backup_step(-1) in one read transaction, retried on BUSY/LOCKED up to 50
+  times) instead of copying .sqlite/-wal/-shm one by one. The WAL-copy error was already thrown on develop; the
+  remaining gap was a checkpoint between copies. Failed snapshot deleted; pruning only after validation (as
+  before); a backup already made the same second is kept. Restore still copies files (nothing writes to a
+  backup). New init parameter backupFolderURL for tests. New DatabaseBackupTests (3 tests, added to
+  project.pbxproj next to DataManagerTests). Run in the Monday slot with the full suite and TSan on the class.
