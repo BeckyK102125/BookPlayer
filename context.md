@@ -30,8 +30,8 @@ VoiceOver and Zoom. Get develop ready for TestFlight build 7.
 ## Next steps
 0. TestFlight 5.22.2 (7) from 28921549 uploaded Nov 28 (internal, Listen Together group). Test Coordinator has the
    repeated-words and Michael's-share checks; record results in Start Testing.
-0b. BP-05, BP-17/-18, BP-19 on local test/bp-05-17-18-19 (to 3a0b249e): full suite 1970/0, TSan clean on all touched
-   classes (BP-19 test race fixed Nov 28). Ready to merge into develop with Becky's yes.
+0b. Done Nov 29 (Becky's yes): BP-05, BP-17/-18, BP-19 merged into develop (131e5d5b..49d4c83c); suite 1970/0,
+   TSan clean. Not pushed. The Nov 30 and Dec 2 slots no longer need these branches.
 1. Booked Pro slot (resource lead, Nov 26): Monday Nov 30 22:00 to 23:50, unit tests only. Take pro-slot at
    22:00 (no override); if sim 7B46F85F is still booted, tell the resource lead, don't shut it down. Run
    develop 961d9827, fix/bp-20261112-05-logout-admission 8356e8b1, fix/bp-20261112-17-18-fetch-slot ee856c2b

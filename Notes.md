@@ -2390,3 +2390,6 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
   late-answer test, nil otherwise; the first TSan rerun showed testSelectingThePreviousBooksBookmark races the
   same way, so every test uses it). Generated file untouched. TSan on BookmarksViewModelTests: 5 tests, 0 failures,
   clean. Sim erased, slot released. Branch (94ac0680, ceee8685, 8ae35203, 3a0b249e) ready to merge into develop.
+- Nov 29 (Becky: "Yes, merge"): test/bp-05-17-18-19 cherry-picked onto develop: 131e5d5b (BP-05), 8a171741
+  (BP-17/-18), b38d9af1 + 49d4c83c (BP-19). No conflicts; develop's code tree equals the tested branch
+  (git diff excluding Notes.md/context.md is empty). Local branch deleted. Not pushed.
