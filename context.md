@@ -20,18 +20,11 @@ VoiceOver and Zoom. Get develop ready for TestFlight build 7.
 - November 23: Becky chose Swift 5 mode kept (as upstream); Codex makes the SharePlay code Swift 6 clean
   (brief ~/.codex/handoffs/claude-to-codex-bookplayer-shareplay-swift6-2026-11-23.md), Claude reviews.
   iPhones get develop by an Xcode install, not TestFlight 7. AQL10-02 closed (false positive, SE-0316).
-- November 20: upstream player merge (b566c354, PlayerManager behind PlaybackEngine) tested and on develop.
-- November 17 to 18: SR7 audit fixes (SR7-01 to -11) on develop.
 
 ## Test results
 - 2026-11-28 develop 28921549 (includes everything merged Nov 25), sim 7B46F85F, no parallel: 1962 tests, 0
   failures; TSan on 6 SharePlay and player classes: 155 clean.
-- 2026-11-24 fix/bp-20261112-high 24d5f366, iPhone 18 Pro sim, no parallel testing: 1949 tests, 0
-  failures; TSan on the 4 touched classes: 18 tests clean.
-- 2026-11-24 fix/sr6-01-rejoin-other-audio, same setup: 1939 tests, 0 failures; TSan on ListenerPlayerTests
-  and ListenerPlayerResetTests: 55 tests clean.
-- Merged develop (Nov 25) not yet built or tested: today is Becky's day off (her time). Command for the next
-  Pro window: `xcodebuild build-for-testing` then `test-without-building -only-testing:BookPlayerTests
+- Command: `xcodebuild build-for-testing`, then `test-without-building -only-testing:BookPlayerTests
   -parallel-testing-enabled NO` on sim 7B46F85F, behind pro-slot.
 
 ## Next steps
