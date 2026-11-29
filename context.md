@@ -35,7 +35,8 @@ VoiceOver and Zoom. Get develop ready for TestFlight build 7.
    (0b27a597): build, full suite, TSan on SingleFileDownloadServiceTests; then BP-16 (3268debd on
    fix/bp-20261112-16-hardcover-status-order): TSan on Hardcover tests; then BP-11 (1e56ece0 on
    fix/bp-20261112-11-backup-snapshot): TSan on DatabaseBackupTests; then BP-13 (1a2aa8e1 on
-   fix/bp-20261112-13-chapter-server-identity). Full suite each. Stop by 23:50, erase, release.
+   fix/bp-20261112-13-chapter-server-identity); then BP-15 (7f0a41e8 on fix/bp-20261112-15-login-rollback):
+   TSan on AccountSignInTests. Full suite each. Stop by 23:50, erase, release.
    Wednesday Dec 2 12:05 to 15:20 (Becky, Nov 28): leftovers.
 3. Xcode install of develop on both iPhones when the testing coordinator (local_2c35a663) says Becky is
    ready; then send it the install commit. SR7-01, 07, 09 are queued there.
@@ -43,7 +44,7 @@ VoiceOver and Zoom. Get develop ready for TestFlight build 7.
 5. dd0bde92 (TestFlight 7 blocker): Michael's shares fail; needs Console logs ("Listen Together") from
    Michael's phone.
 5b. BP-12 merged into develop Nov 29 (c3a5d9ba): 1973/0, TSan clean. Pushed Nov 29.
-6. P2 items -15, -22 next (Safe Alone). Needs Becky: -08, -09, -10, and the
+6. P2 item -22 next (Safe Alone). Needs Becky: -08, -09, -10, and the
    BP-07 failed-archive message.
 7. Split files over 700 lines: SyncService.swift (1599), HardcoverService.swift (1026), SharePlaySessionService.swift, SharePlaySessionService+Session.swift,
    ListenerPlayer.swift (1075).

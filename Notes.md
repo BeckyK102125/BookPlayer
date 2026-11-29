@@ -2437,3 +2437,12 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
   Tests: testTheSameIdOnTwoServersKeepsEachServersChapters (ImportOperationTests),
   testStoreMediaServerChaptersOnlyTouchesTheServerThatAnswered (LibraryServiceTests); existing ingest tests now
   pass a host. Run in the Monday slot with the full suite.
+- Nov 29 ~10:00: BP-20261112-15 written on fix/bp-20261112-15-login-rollback (7f0a41e8), NOT built or tested
+  (Pro closed). AccountService: Apple, passkey and watch-transfer sign-ins share one private signIn(token:
+  revenueCatId:since:): store the token (first: RevenueCat's customer update can turn sync on, which needs it),
+  sign RevenueCat in, keep both or neither. RevenueCat failure puts the previous token back (or removes it);
+  logout() bumps signInGeneration, and a sign-in that sees a newer generation removes its token, signs
+  RevenueCat out again and throws the new AccountError.signInInterrupted. RevenueCat behind the new
+  PurchasesIdentityProviding (Shared/Services/Account/PurchasesIdentity.swift, both Kits in project.pbxproj).
+  New AccountSignInTests (6 tests: each path failing, success, sign-out mid sign-in, sign-out while RevenueCat
+  fails). AccountService.swift 692 lines. Run in the Monday slot: full suite, TSan on AccountSignInTests.
