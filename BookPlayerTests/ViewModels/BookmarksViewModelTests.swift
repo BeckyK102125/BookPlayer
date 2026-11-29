@@ -22,7 +22,7 @@ final class BookmarksViewModelTests: XCTestCase {
     super.setUp()
     playerManagerMock = PlayerManagerProtocolMock()
     libraryServiceMock = LibraryServiceProtocolMock()
-    syncServiceMock = SyncServiceProtocolMock()
+    syncServiceMock = BookmarkSyncServiceMock(gate: nil)
     bookmarksUpdates = PassthroughSubject<String, Never>()
     libraryServiceMock.bookmarksUpdatePublisher = bookmarksUpdates.eraseToAnyPublisher()
 
@@ -121,9 +121,7 @@ final class BookmarksViewModelTests: XCTestCase {
     let currentItem = CurrentValueSubject<PlayableItem?, Never>(Self.makeItem(relativePath: "a.m4b"))
     playerManagerMock.currentItemPublisherReturnValue = currentItem.eraseToAnyPublisher()
     let gate = SyncGate()
-    syncServiceMock.syncBookmarksListRelativePathClosure = { relativePath in
-      await gate.wait(for: relativePath)
-    }
+    syncServiceMock = BookmarkSyncServiceMock(gate: gate)
     let sut = makeSUT()
     try await waitUntil { gate.isWaiting(for: "a.m4b") }
 
@@ -155,6 +153,22 @@ final class BookmarksViewModelTests: XCTestCase {
       SimpleBookmark(time: 20, note: nil, type: .user, relativePath: "b.m4b", uuid: "b")
     )
     XCTAssertEqual(playerManagerMock.jumpToRecordBookmarkReceivedArguments?.time ?? 0, 20.01, accuracy: 0.0001)
+  }
+}
+
+/// Answers bookmark syncs without the generated mock's bookkeeping: it counts each call in plain stored
+/// properties, and overlapping calls (they run off the main actor, one per book the player moves to) write those
+/// at once, which Thread Sanitizer stops on. With a gate, each answer waits for the test; without one, it's nil.
+private final class BookmarkSyncServiceMock: SyncServiceProtocolMock {
+  private let gate: SyncGate?
+
+  init(gate: SyncGate?) {
+    self.gate = gate
+  }
+
+  override func syncBookmarksList(relativePath: String) async throws -> [SimpleBookmark]? {
+    guard let gate else { return nil }
+    return await gate.wait(for: relativePath)
   }
 }
 
