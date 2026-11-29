@@ -2393,3 +2393,4 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
 - Nov 29 (Becky: "Yes, merge"): test/bp-05-17-18-19 cherry-picked onto develop: 131e5d5b (BP-05), 8a171741
   (BP-17/-18), b38d9af1 + 49d4c83c (BP-19). No conflicts; develop's code tree equals the tested branch
   (git diff excluding Notes.md/context.md is empty). Local branch deleted. Not pushed.
+- Nov 29: develop pushed to GitHub at Becky's request (f206d6f7..5863dc63, fast-forward, 8 commits).
