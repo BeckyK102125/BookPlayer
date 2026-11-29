@@ -1,0 +1,153 @@
+//
+//  SingleFileDownloadServiceTests.swift
+//  BookPlayerTests
+//
+//  Copyright © 2026 BookPlayer LLC. All rights reserved.
+//
+
+import Foundation
+import XCTest
+
+@testable import BookPlayer
+@testable import BookPlayerKit
+
+/// BP-20261112-14: one download at a time, even while the first task is still being created,
+/// and each finished file goes to the folder its own request asked for.
+@MainActor
+final class SingleFileDownloadServiceTests: XCTestCase {
+  /// Holds each task creation until the test releases it
+  private final class HeldDownloadClient: NetworkClientMock, @unchecked Sendable {
+    // Safe: every stored property is read and written under `lock`
+    private let lock = NSLock()
+    private var _requested = [String]()
+    private var _gates = [String: CheckedContinuation<Void, Never>]()
+    private var _tasks = [String: URLSessionTask]()
+
+    var requested: [String] { lock.withLock { _requested } }
+
+    func isHolding(_ taskDescription: String) -> Bool {
+      lock.withLock { _gates[taskDescription] != nil }
+    }
+
+    func task(for taskDescription: String) -> URLSessionTask? {
+      lock.withLock { _tasks[taskDescription] }
+    }
+
+    func release(_ taskDescription: String) {
+      let gate = lock.withLock { _gates.removeValue(forKey: taskDescription) }
+      gate?.resume()
+    }
+
+    override func download(
+      request: URLRequest,
+      taskDescription: String?,
+      session: URLSession
+    ) async -> URLSessionTask {
+      let description = taskDescription ?? ""
+      // Never resumed: the test delivers its end through the service's delegate
+      let task = URLSession.shared.downloadTask(with: request)
+      task.taskDescription = description
+      lock.withLock {
+        _requested.append(description)
+        _tasks[description] = task
+      }
+      await withCheckedContinuation { continuation in
+        lock.withLock { _gates[description] = continuation }
+      }
+      return task
+    }
+  }
+
+  private var client: HeldDownloadClient!
+  private var service: SingleFileDownloadService!
+  private var createdFolders = [URL]()
+
+  private let urlA = URL(string: "https://media.example/a.mp3")!
+  private let urlB = URL(string: "https://media.example/b.mp3")!
+  private var descriptionA: String { SingleFileDownloadService.taskDescription(for: urlA) }
+  private var descriptionB: String { SingleFileDownloadService.taskDescription(for: urlB) }
+
+  override func setUp() {
+    super.setUp()
+    client = HeldDownloadClient()
+    service = SingleFileDownloadService(networkClient: client)
+  }
+
+  override func tearDown() {
+    client.release(descriptionA)
+    client.release(descriptionB)
+    for folder in createdFolders {
+      try? FileManager.default.removeItem(at: folder)
+    }
+    service = nil
+    client = nil
+    super.tearDown()
+  }
+
+  func testASecondStartWaitsWhileTheFirstTaskIsBeingCreated() async throws {
+    service.handleDownload(urlA)
+    try await waitUntil { client.isHolding(descriptionA) }
+
+    service.handleDownload(urlB)
+    try await Task.sleep(for: .milliseconds(100))
+
+    XCTAssertEqual(client.requested, [descriptionA], "B must not start while A's task is still being created")
+    XCTAssertTrue(service.isDownloading)
+  }
+
+  func testTheNextDownloadStartsWhenTheCurrentOneEnds() async throws {
+    // No folder: the file goes to Documents itself
+    createdFolders = [DataManager.getDocumentsFolderURL().appendingPathComponent("a.mp3")]
+    service.handleDownload(urlA)
+    service.handleDownload(urlB)
+    try await waitUntil { client.isHolding(descriptionA) }
+    client.release(descriptionA)
+
+    try finish(descriptionA, fileNamed: "a.mp3")
+    try await waitUntil { client.isHolding(descriptionB) }
+
+    XCTAssertEqual(client.requested, [descriptionA, descriptionB])
+  }
+
+  /// A download can end before creating its task returns: it still lands in its own folder,
+  /// and the next one starts
+  func testAFileThatFinishesBeforeItsTaskReturnsGoesToItsOwnFolder() async throws {
+    let folderA = "BP14-A-\(UUID().uuidString)"
+    let folderB = "BP14-B-\(UUID().uuidString)"
+    createdFolders = [folderA, folderB].map { DataManager.getDocumentsFolderURL().appendingPathComponent($0) }
+
+    service.handleDownload(urlA, folderName: folderA)
+    service.handleDownload(urlB, folderName: folderB)
+    try await waitUntil { client.isHolding(descriptionA) }
+
+    try finish(descriptionA, fileNamed: "a.mp3")
+    client.release(descriptionA)
+    try await waitUntil { client.isHolding(descriptionB) }
+    client.release(descriptionB)
+    try finish(descriptionB, fileNamed: "b.mp3")
+
+    let fileManager = FileManager.default
+    XCTAssertTrue(fileManager.fileExists(atPath: createdFolders[0].appendingPathComponent("a.mp3").path))
+    XCTAssertTrue(fileManager.fileExists(atPath: createdFolders[1].appendingPathComponent("b.mp3").path))
+    XCTAssertFalse(fileManager.fileExists(atPath: createdFolders[1].appendingPathComponent("a.mp3").path))
+  }
+
+  // MARK: - Helpers
+
+  /// Delivers the end of a download the way the session's delegate does, with a temporary file
+  private func finish(_ taskDescription: String, fileNamed name: String) throws {
+    let task = try XCTUnwrap(client.task(for: taskDescription))
+    let fileURL = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString)-\(name)")
+    try Data("audio".utf8).write(to: fileURL)
+    service.progressDelegate.didFinishDownloadingTask?(task, fileURL, nil)
+  }
+
+  private func waitUntil(timeout: TimeInterval = 3, _ condition: () -> Bool) async throws {
+    let deadline = Date().addingTimeInterval(timeout)
+    while Date() < deadline {
+      if condition() { return }
+      try await Task.sleep(for: .milliseconds(20))
+    }
+    XCTFail("timed out")
+  }
+}
