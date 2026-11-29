@@ -709,16 +709,26 @@ final class PlayerViewModel: ObservableObject {
       )
     )
 
-    // Hidden, not disabled, when the book isn't on this device or Listen Together is already busy.
-    if let sharePlayService, let item = playerManager.currentItem, sharePlayService.canOfferSharing(item) {
-      actions.append(
-        BPActionItem(
-          title: "listen_together_title".localized,
-          handler: { [weak sharePlayService] in
-            Task { await sharePlayService?.chooseListenTogether(item) }
-          }
+    // Hidden while Listen Together is busy. A book not downloaded here keeps the option, which then
+    // says to download it first (dd0bde92).
+    if let sharePlayService, let item = playerManager.currentItem {
+      if sharePlayService.canOfferSharing(item) {
+        actions.append(
+          BPActionItem(
+            title: "listen_together_title".localized,
+            handler: { [weak sharePlayService] in
+              Task { await sharePlayService?.chooseListenTogether(item) }
+            }
+          )
         )
-      )
+      } else if sharePlayService.canOfferDownloadFirst(item) {
+        actions.append(
+          BPActionItem(
+            title: "listen_together_title".localized,
+            handler: { [weak sharePlayService] in sharePlayService?.chooseListenTogetherNeedingDownload() }
+          )
+        )
+      }
     }
 
     currentAlertOrigin = .more

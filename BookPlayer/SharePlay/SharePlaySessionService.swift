@@ -77,6 +77,9 @@ final class SharePlaySessionService: ObservableObject, BPLogger {
   /// True when the sharer should see the one-time "listening only" note (first share on this device).
   /// It is shown before sharing starts, so it never cuts off the session's announcements.
   @Published private(set) var showsFirstShareNote = false
+  /// "Download this book first": Listen Together was chosen for a book whose files aren't all on this
+  /// device. Shown by `ListenTogetherDownloadFirstAlert`.
+  @Published private(set) var showsDownloadFirst = false
   /// The book to share once the first-share note has been read.
   private var firstShareNoteItem: PlayableItem?
   /// The listener's own copy of the book in the invitation on screen (addendum 2), or nil when the
@@ -655,7 +658,29 @@ final class SharePlaySessionService: ObservableObject, BPLogger {
   /// Whether to offer "Listen Together" for `item` now. Hidden (not disabled) while a share is being
   /// prepared, a session is running or an invitation is waiting, because `startSharing` would do nothing.
   func canOfferSharing(_ item: PlayableItem?) -> Bool {
-    guard canShare(item), !isInSession, !isPreparing, pendingInvitation == nil, !showsFirstShareNote
+    canShare(item) && isFreeToShare
+  }
+
+  /// Whether to offer Listen Together for a book that must be downloaded first: choosing it explains
+  /// that, instead of the option being missing with no reason given.
+  func canOfferDownloadFirst(_ item: PlayableItem?) -> Bool {
+    guard let item, BookSplitter.needsDownloadToShare(item) else { return false }
+    return isFreeToShare
+  }
+
+  /// Listen Together was chosen for a book that isn't downloaded on this device.
+  func chooseListenTogetherNeedingDownload() {
+    Self.logger.info("Listen Together: the book isn't downloaded on this device; asking to download it first")
+    showsDownloadFirst = true
+  }
+
+  /// The download-first alert closed (or the player did before it showed).
+  func acknowledgeDownloadFirst() {
+    showsDownloadFirst = false
+  }
+
+  private var isFreeToShare: Bool {
+    guard !isInSession, !isPreparing, pendingInvitation == nil, !showsFirstShareNote, !showsDownloadFirst
     else { return false }
     switch state {
     case .idle, .needsFaceTime, .ended: return true

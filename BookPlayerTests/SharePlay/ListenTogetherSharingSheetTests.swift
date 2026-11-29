@@ -593,3 +593,32 @@ final class ManualScheduler {
     return items.map(\.action)
   }
 }
+
+// MARK: - dd0bde92: a book not downloaded here says so instead of Listen Together disappearing
+
+@MainActor
+extension ListenTogetherSharingSheetTests {
+  func testABookNotDownloadedHereOffersDownloadFirstInsteadOfSharing() async throws {
+    let service = makeService(presenter: FakeSharingSheetPresenter(outcome: .sent), scheduler: ManualScheduler())
+    let item = makeItem()
+    try FileManager.default.removeItem(at: audioFile)
+
+    XCTAssertFalse(service.canOfferSharing(item))
+    XCTAssertTrue(service.canOfferDownloadFirst(item))
+
+    service.chooseListenTogetherNeedingDownload()
+    XCTAssertTrue(service.showsDownloadFirst)
+    XCTAssertFalse(service.canOfferDownloadFirst(item), "not offered twice while its alert is up")
+    XCTAssertEqual(service.state, ListenTogetherState.idle, "nothing is shared")
+
+    service.acknowledgeDownloadFirst()
+    XCTAssertFalse(service.showsDownloadFirst)
+    XCTAssertTrue(service.canOfferDownloadFirst(item))
+  }
+
+  func testADownloadedBookIsSharedNotSentToDownloadFirst() {
+    let service = makeService(presenter: FakeSharingSheetPresenter(outcome: .sent), scheduler: ManualScheduler())
+    XCTAssertTrue(service.canOfferSharing(makeItem()))
+    XCTAssertFalse(service.canOfferDownloadFirst(makeItem()))
+  }
+}

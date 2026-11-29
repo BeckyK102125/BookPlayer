@@ -38,6 +38,8 @@ protocol ListenTogetherPlaybackTarget: AnyObject {
   func readinessWaitTimedOut()
   /// Code M2: the file for `bookTime` is here (only preparation can be left).
   func hasFile(at bookTime: TimeInterval) -> Bool
+  /// This device is about to coordinate a seek to `bookTime` (sharer: its echo must not move it).
+  func willCoordinateSeek(to bookTime: TimeInterval)
 }
 
 extension ListenTogetherPlaybackTarget {
@@ -47,4 +49,5 @@ extension ListenTogetherPlaybackTarget {
   var holdsGroupForReadiness: Bool { true }
   func readinessWaitTimedOut() {}
   func hasFile(at bookTime: TimeInterval) -> Bool { true }
+  func willCoordinateSeek(to bookTime: TimeInterval) {}
 }

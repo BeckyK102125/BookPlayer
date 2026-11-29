@@ -131,6 +131,13 @@ final class BookSplitterTests: XCTestCase {
     }
   }
 
+  func testNeedsDownloadToShareOnlyWhenAFileIsMissing() throws {
+    let item = try makeItem(paths: ["a.m4a", "b.m4a"], create: true)
+    XCTAssertFalse(BookSplitter.needsDownloadToShare(item), "all here: shareable as it is")
+    try FileManager.default.removeItem(at: item.chapters[1].fileURL)
+    XCTAssertTrue(BookSplitter.needsDownloadToShare(item), "dd0bde92: one file not downloaded")
+  }
+
   // MARK: - sourceFiles layouts
 
   private typealias ChapterSpec = (file: String, start: Double, duration: Double, offset: Double)

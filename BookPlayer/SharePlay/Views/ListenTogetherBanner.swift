@@ -357,3 +357,49 @@ extension View {
     }
   }
 }
+
+/// "Download this book first" (dd0bde92): Listen Together shares from the sharer's own files, so a
+/// book synced from the cloud or streamed from a media server must be downloaded before it can be
+/// shared. Waits a moment like the needs-FaceTime alert, so the closing More menu doesn't drop it.
+struct ListenTogetherDownloadFirstAlert: ViewModifier {
+  @ObservedObject var service: SharePlaySessionService
+  @State private var isPresented = false
+
+  func body(content: Content) -> some View {
+    content
+      .onChange(of: service.showsDownloadFirst, initial: true) { _, showsDownloadFirst in
+        guard showsDownloadFirst else {
+          isPresented = false
+          return
+        }
+        Task {
+          try? await Task.sleep(for: .milliseconds(600))
+          guard service.showsDownloadFirst else { return }
+          isPresented = true
+          service.messages.deliver(
+            .alertShownElsewhere(text: "listen_together_download_first_title".localized, key: "downloadFirst"))
+        }
+      }
+      .onChange(of: isPresented) { _, shown in
+        if !shown { service.acknowledgeDownloadFirst() }
+      }
+      .onDisappear { service.acknowledgeDownloadFirst() }
+      .alert("listen_together_download_first_title".localized, isPresented: $isPresented) {
+        Button("ok_button".localized, role: .cancel) {}
+      } message: {
+        Text("listen_together_download_first_message".localized)
+      }
+  }
+}
+
+extension View {
+  /// Adds the download-first alert when Listen Together is available.
+  @ViewBuilder
+  func listenTogetherDownloadFirstAlert(_ service: SharePlaySessionService?) -> some View {
+    if let service {
+      modifier(ListenTogetherDownloadFirstAlert(service: service))
+    } else {
+      self
+    }
+  }
+}

@@ -80,8 +80,13 @@ final class SharePlayMenuTests: XCTestCase {
 
   func testMoreMenuOffersListenTogetherOnlyWhenShareable() throws {
     let service = makeService()
+    // dd0bde92 (Nov 28): a book not downloaded here keeps the option, which asks to download it first.
     let streamed = makeViewModel(item: PlayableItem.stub(currentTime: 0, duration: 10), service: service)
-    XCTAssertEqual(listenTogetherCount(in: streamed), 0)
+    XCTAssertEqual(listenTogetherCount(in: streamed), 1)
+    streamed.currentAlert?.actionItems.first { $0.title == "listen_together_title".localized }?.handler()
+    XCTAssertTrue(service.showsDownloadFirst)
+    XCTAssertEqual(listenTogetherCount(in: streamed), 0, "not offered again while that alert is up")
+    service.acknowledgeDownloadFirst()
 
     let local = makeViewModel(item: try makeLocalItem(), service: service)
     XCTAssertEqual(listenTogetherCount(in: local), 1)

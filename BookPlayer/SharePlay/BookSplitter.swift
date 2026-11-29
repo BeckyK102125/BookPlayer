@@ -40,6 +40,13 @@ struct BookSplitter {
     }
   }
 
+  /// Shareable but for files not on this device yet (a book synced from the cloud or streamed from a
+  /// media server): the More menu says to download it instead of leaving Listen Together out
+  /// (dd0bde92: Michael's shares, Nov 28).
+  static func needsDownloadToShare(_ item: PlayableItem) -> Bool {
+    !item.chapters.isEmpty && !item.chapters.contains(where: \.isVideo) && !isShareable(item)
+  }
+
   /// One entry per distinct audio file, in book order.
   func sourceFiles(for item: PlayableItem) throws -> [SourceFile] {
     var files: [SourceFile] = []

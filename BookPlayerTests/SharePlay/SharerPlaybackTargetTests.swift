@@ -327,4 +327,49 @@ final class SharerPlaybackTargetTests: XCTestCase {
     target.applyPause(at: 100)
     XCTAssertEqual(mock.pauseCallsCount, 1)
   }
+
+  // MARK: - Repeated words (Nov 28): the sharer's place is read precisely, and its own seeks' echoes never jump
+
+  func testBookTimeReadsThePlayersPreciseTimeOverTheTickedOne() {
+    let target = makeTarget()
+    mock.preciseBookTime = 100.8
+    XCTAssertEqual(target.bookTime, 100.8, "the 1 s tick lags by up to a second")
+    mock.preciseBookTime = nil
+    XCTAssertEqual(target.bookTime, 100, "no precise reading (a seek in flight): the ticked time")
+  }
+
+  func testAGroupPlayComparesWithThePreciseTime() {
+    let target = makeTarget()
+    mock.preciseBookTime = 100.9
+    target.applyPlay(at: 101.0, rate: 1)
+    XCTAssertEqual(mock.jumpToRecordBookmarkCallsCount, 0, "0.1 s from the real place: no jump back")
+  }
+
+  func testTheEchoOfTheSharersOwnSeekNeverJumps() {
+    let target = makeTarget()
+    mock.preciseBookTime = 100.4
+    target.willCoordinateSeek(to: 100.4)
+    mock.preciseBookTime = 101.3 // played on before the echo arrived
+    target.applySeek(to: 100.4)
+    XCTAssertEqual(mock.jumpToRecordBookmarkCallsCount, 0, "jumping back to the echo replays words")
+  }
+
+  func testEachOwnSeekEchoIsUsedOnceAndOthersStillJump() {
+    let target = makeTarget()
+    target.willCoordinateSeek(to: 200)
+    target.applySeek(to: 200)
+    XCTAssertEqual(mock.jumpToRecordBookmarkCallsCount, 0)
+    target.applySeek(to: 200) // a joiner's own seek to the same place
+    XCTAssertEqual(mock.jumpToRecordBookmarkCallsCount, 1)
+    target.applySeek(to: 600)
+    XCTAssertEqual(mock.jumpToRecordBookmarkReceivedArguments?.time, 600)
+  }
+
+  func testAnOwnSeekEchoExpires() {
+    let target = makeTarget()
+    target.willCoordinateSeek(to: 200)
+    clock = clock.addingTimeInterval(SharerPlaybackTarget.ownSeekEchoLifetime + 1)
+    target.applySeek(to: 200)
+    XCTAssertEqual(mock.jumpToRecordBookmarkCallsCount, 1)
+  }
 }

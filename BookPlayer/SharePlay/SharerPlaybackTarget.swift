@@ -73,9 +73,36 @@ final class SharerPlaybackTarget: ListenTogetherPlaybackTarget, BPLogger {
   private var lastSharedBookTime: TimeInterval?
   /// The shared book's place: the player's while it holds that book, else where the share started
   /// (never 0, or another book's time, just because the player holds something else).
+  /// Read from the engine when it can be (the saved time only moves on PlayerManager's 1 s tick, so a
+  /// place asserted from it, or a group time compared with it, was up to a second behind: the sharer
+  /// then jumped back to it and said a word again).
   var bookTime: TimeInterval {
-    if holdsSharedBook, let current = playerManager.currentItem { return current.currentTime }
+    if holdsSharedBook, let current = playerManager.currentItem {
+      return playerManager.preciseBookTime ?? current.currentTime
+    }
     return startPosition ?? 0
+  }
+
+  /// This device's own coordinated seeks (asserts, re-asserts, its person's skips): the coordinator
+  /// sends each back to everyone, this phone included, a moment later. By then the sharer has played
+  /// on, so jumping to the echo would replay what it just said.
+  private var ownSeeks: [(time: TimeInterval, date: Date)] = []
+  /// How long an own seek's echo is expected (a FaceTime round trip, with margin).
+  static let ownSeekEchoLifetime: TimeInterval = 10
+
+  func willCoordinateSeek(to bookTime: TimeInterval) {
+    let date = now()
+    ownSeeks.removeAll { date.timeIntervalSince($0.date) > Self.ownSeekEchoLifetime }
+    ownSeeks.append((bookTime, date))
+  }
+
+  /// `time` is the echo of a recent own seek (taken once: a later seek to the same time is someone's).
+  private func takeOwnSeekEcho(_ time: TimeInterval) -> Bool {
+    let date = now()
+    ownSeeks.removeAll { date.timeIntervalSince($0.date) > Self.ownSeekEchoLifetime }
+    guard let index = ownSeeks.firstIndex(where: { abs($0.time - time) < 0.01 }) else { return false }
+    ownSeeks.remove(at: index)
+    return true
   }
   var isPlaying: Bool { playerManager.isPlaying }
   /// The shared book is playing here (not another book).
@@ -316,6 +343,12 @@ final class SharerPlaybackTarget: ListenTogetherPlaybackTarget, BPLogger {
   }
 
   func applySeek(to bookTime: TimeInterval) {
+    if takeOwnSeekEcho(bookTime) {
+      // Already applied here when it was made; the group comes to this place, nothing moves.
+      Self.logger.info("Listen Together: echo of the sharer's own seek \(bookTime, privacy: .public); no jump")
+      sample(self.bookTime, at: now())
+      return
+    }
     guard acceptsGroupTime(bookTime) else {
       sample(self.bookTime, at: now())
       requestReassert()

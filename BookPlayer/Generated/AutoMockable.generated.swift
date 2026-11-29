@@ -1386,6 +1386,7 @@ class PlayerManagerProtocolMock: PlayerManagerProtocol {
         set(value) { underlyingIsPlaying = value }
     }
     var underlyingIsPlaying: Bool!
+    var preciseBookTime: TimeInterval?
     var syncProgressDelegate: PlaybackSyncProgressDelegate?
     var sleepTimerBelongsToListenTogether: Bool {
         get { return underlyingSleepTimerBelongsToListenTogether }

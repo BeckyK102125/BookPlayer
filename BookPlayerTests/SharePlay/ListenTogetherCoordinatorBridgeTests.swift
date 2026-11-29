@@ -435,4 +435,21 @@ final class ListenTogetherSuspensionLedgerTests: XCTestCase {
     XCTAssertEqual(steps, 3)
     XCTAssertNil(weakThing)
   }
+
+  // MARK: - A Play command's time follows on from when it was issued (Nov 28)
+
+  func testGroupTimeMovesOnByTheTimeSinceTheCommand() {
+    XCTAssertEqual(ListenTogetherCoordinatorBridge.groupTime(itemTime: 100, hostClockTime: 50, rate: 1.5, hostNow: 50.4),
+                   100.6, accuracy: 0.0001)
+  }
+
+  func testGroupTimeNeverMovesBack() {
+    XCTAssertEqual(ListenTogetherCoordinatorBridge.groupTime(itemTime: 100, hostClockTime: 50, rate: 1, hostNow: 49), 100)
+    XCTAssertEqual(ListenTogetherCoordinatorBridge.groupTime(itemTime: 100, hostClockTime: 50, rate: -1, hostNow: 51), 100)
+  }
+
+  func testGroupTimeWithoutAHostTimeIsTheItemTime() {
+    XCTAssertEqual(ListenTogetherCoordinatorBridge.groupTime(itemTime: 100, hostClockTime: nil, rate: 1, hostNow: 60), 100)
+    XCTAssertEqual(ListenTogetherCoordinatorBridge.groupTime(itemTime: 100, hostClockTime: .nan, rate: 1, hostNow: 60), 100)
+  }
 }

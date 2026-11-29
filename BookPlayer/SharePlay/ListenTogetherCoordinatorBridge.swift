@@ -135,8 +135,10 @@ final class ListenTogetherCoordinatorBridge: NSObject, BPLogger {
       Self.logger.info("Listen Together: not asserting the sharer's place (the shared book isn't loaded)")
       return
     }
-    Self.logger.info("Listen Together: asserting the sharer's place \(target.bookTime, privacy: .public)")
-    control.coordinateSeek(to: target.bookTime)
+    let place = target.bookTime
+    Self.logger.info("Listen Together: asserting the sharer's place \(place, privacy: .public)")
+    target.willCoordinateSeek(to: place)
+    control.coordinateSeek(to: place)
     if target.isPlayingForGroup { control.coordinateRateChange(to: target.rate) }
   }
 
@@ -339,6 +341,7 @@ final class ListenTogetherCoordinatorBridge: NSObject, BPLogger {
         }
       }
     case .seeked(let to, _):
+      target?.willCoordinateSeek(to: to)
       control.coordinateSeek(to: to)
     case .rateChanged(let rate):
       if target?.isPlayingForGroup == true { control.coordinateRateChange(to: rate) }
@@ -349,8 +352,10 @@ final class ListenTogetherCoordinatorBridge: NSObject, BPLogger {
       DispatchQueue.main.async { [weak self] in
         MainActor.assumeIsolated {
           guard let self, !self.isInvalidated, let target = self.target, target.canAssertPlace else { return }
-          Self.logger.info("Listen Together: the group was elsewhere; reasserting \(target.bookTime, privacy: .public)")
-          self.control.coordinateSeek(to: target.bookTime)
+          let place = target.bookTime
+          Self.logger.info("Listen Together: the group was elsewhere; reasserting \(place, privacy: .public)")
+          target.willCoordinateSeek(to: place)
+          self.control.coordinateSeek(to: place)
         }
       }
     }
@@ -495,6 +500,21 @@ private final class DelegatingCoordinatorControl: ListenTogetherCoordinatorContr
   }
 }
 
+extension ListenTogetherCoordinatorBridge {
+  /// The place to start at, at `hostNow`, for a play command that says "at `hostClockTime`, be at
+  /// `itemTime` playing at `rate`". Late (the host time has passed): the group has moved on by the time
+  /// since. Early or without a host time: `itemTime` itself, never a place before it, which would
+  /// replay the audio just before a resume.
+  nonisolated static func groupTime(
+    itemTime: TimeInterval, hostClockTime: TimeInterval?, rate: Float, hostNow: TimeInterval
+  ) -> TimeInterval {
+    guard let hostClockTime, hostClockTime.isFinite, hostNow.isFinite, hostNow > hostClockTime else {
+      return itemTime
+    }
+    return itemTime + (hostNow - hostClockTime) * Double(max(rate, 0))
+  }
+}
+
 extension ListenTogetherCoordinatorBridge: AVPlaybackCoordinatorPlaybackControlDelegate {
   /// Runs `work` on the main actor, in the order the commands were issued (M9): the main queue is FIFO,
   /// while separate `Task { @MainActor in }` hops have no ordering guarantee between them.
@@ -508,10 +528,19 @@ extension ListenTogetherCoordinatorBridge: AVPlaybackCoordinatorPlaybackControlD
     completionHandler: @escaping @Sendable () -> Void
   ) {
     let cmTime = playCommand.itemTime
-    let time: TimeInterval? = cmTime.isNumeric ? cmTime.seconds : nil
     let rate = playCommand.rate
+    let hostTime = playCommand.hostClockTime
+    let issuedTime: TimeInterval? = cmTime.isNumeric ? cmTime.seconds : nil
+    let hostSeconds: TimeInterval? = hostTime.isNumeric ? hostTime.seconds : nil
     let matches = playCommand.expectedCurrentItemIdentifier == itemIdentifier
     Self.onMainInOrder {
+      // A command that arrives after its host time is applied where the group is by now, not where it
+      // was then (that place is already behind: playing it would repeat what was just heard).
+      let time = issuedTime.map {
+        Self.groupTime(
+          itemTime: $0, hostClockTime: hostSeconds, rate: rate,
+          hostNow: CMClockGetTime(CMClockGetHostTimeClock()).seconds)
+      }
       Self.logger.info(
         "Listen Together: play command time=\(time ?? -1, privacy: .public) rate=\(rate, privacy: .public) matches=\(matches, privacy: .public)")
       if matches, let time { self.handlePlay(itemTime: time, rate: rate) }

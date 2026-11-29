@@ -31,6 +31,9 @@ public protocol PlayerManagerProtocol: AnyObject {
   var currentItem: PlayableItem? { get set }
   var currentSpeed: Float { get set }
   var isPlaying: Bool { get }
+  /// The loaded book's position read from the engine now (not the 1 s tick); nil while there is no
+  /// trustworthy reading (nothing ready, a seek in flight)
+  var preciseBookTime: TimeInterval? { get }
   var syncProgressDelegate: PlaybackSyncProgressDelegate? { get set }
   /// SR7-07: true while this phone listens to someone else's Listen Together share, whose audio plays
   /// through the session's own player. The sleep timer then belongs to the session: PlayerManager

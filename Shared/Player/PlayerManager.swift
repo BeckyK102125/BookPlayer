@@ -1003,6 +1003,23 @@ public final class PlayerManager: NSObject, PlayerManagerProtocol, ObservableObj
     NotificationCenter.default.post(name: .bookPlaying, object: nil, userInfo: nil)
   }
 
+  /// The loaded book's position read from the engine now, where `currentItem.currentTime` only moves
+  /// on the 1 s tick. Listen Together compares the group's times against it: judged against the tick,
+  /// a group time looked up to a second off and the sharer jumped back over words it had just played.
+  /// Nil when no file is ready, during a seek, or when the reading isn't a position.
+  public var preciseBookTime: TimeInterval? {
+    guard let currentItem, case .ready = itemLoad else { return nil }
+    if case .seeking = clockState { return nil }
+    guard case .valid(var time) = PlayerTimeSample(
+      playerTime: engine.currentTime,
+      expected: clockState.expectedTime
+    ) else { return nil }
+    if currentItem.isBoundBook {
+      time += (currentItem.currentChapter.start - currentItem.currentChapter.chapterOffset)
+    }
+    return time
+  }
+
   // MARK: - Player states
 
   public var isPlaying: Bool {
