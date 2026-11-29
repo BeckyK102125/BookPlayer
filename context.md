@@ -43,7 +43,7 @@ VoiceOver and Zoom. Get develop ready for TestFlight build 7.
 4. Review Codex's Swift 6 SharePlay work when it's posted in chat.md (it may now start from develop).
 5. dd0bde92 (TestFlight 7 blocker): Michael's shares fail; needs Console logs ("Listen Together") from
    Michael's phone.
-5b. BP-12 tested on fix/bp-20261112-12-empty-listing (490b6460): 1973/0, TSan clean; merge with Becky's yes.
+5b. BP-12 merged into develop Nov 29 (c3a5d9ba): 1973/0, TSan clean. Not pushed.
 6. P2 items -11, -13 to -16, -22 next (Safe Alone). Needs Becky: -08, -09, -10, and the
    BP-07 failed-archive message.
 7. Split files over 700 lines: SyncService.swift (1599), SharePlaySessionService.swift, SharePlaySessionService+Session.swift,
