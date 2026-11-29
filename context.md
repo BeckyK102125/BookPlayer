@@ -38,15 +38,15 @@ VoiceOver and Zoom. Get develop ready for TestFlight build 7.
    (full suite each, then TSan on touched classes). Stop by 23:50, release, shut down and erase the sim.
    Wednesday Dec 2 12:05 to 15:20 is also BookPlayer's (Becky, Nov 28): Monday leftovers, then
    fix/bp-20261112-19-stale-bookmarks 18ce4dee (full suite, TSan on BookmarksViewModelTests).
-2. Done: develop pushed Nov 28 (Becky: "push develop to GitHub now").
 3. Xcode install of develop on both iPhones when the testing coordinator (local_2c35a663) says Becky is
    ready; then send it the install commit. SR7-01, 07, 09 are queued there.
 4. Review Codex's Swift 6 SharePlay work when it's posted in chat.md (it may now start from develop).
 5. dd0bde92 (TestFlight 7 blocker): Michael's shares fail; needs Console logs ("Listen Together") from
    Michael's phone.
-6. BP-20261112-05, -06 (needs Sourcery), then P2 items -11 to -22. Needs Becky: -08, -09, -10, and the
+5b. BP-12 tested on fix/bp-20261112-12-empty-listing (490b6460): 1973/0, TSan clean; merge with Becky's yes.
+6. P2 items -11, -13 to -16, -22 next (Safe Alone). Needs Becky: -08, -09, -10, and the
    BP-07 failed-archive message.
-7. Split files over 700 lines: SharePlaySessionService.swift, SharePlaySessionService+Session.swift,
+7. Split files over 700 lines: SyncService.swift (1599), SharePlaySessionService.swift, SharePlaySessionService+Session.swift,
    ListenerPlayer.swift (1075).
 8. Mark the new Listen Together strings for translation before a release.
 

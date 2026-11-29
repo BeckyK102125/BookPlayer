@@ -2394,3 +2394,9 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
   (BP-17/-18), b38d9af1 + 49d4c83c (BP-19). No conflicts; develop's code tree equals the tested branch
   (git diff excluding Notes.md/context.md is empty). Local branch deleted. Not pushed.
 - Nov 29: develop pushed to GitHub at Becky's request (f206d6f7..5863dc63, fast-forward, 8 commits).
+- Nov 29 00:37 to 00:40 (resource lead's slot, take && work): BP-20261112-12 fixed on
+  fix/bp-20261112-12-empty-listing (490b6460): processContentsResponse no longer drops an empty listing when canDelete
+  (list refresh); files still go to Backup before removal. 3 tests in SyncListSessionTests (empty listing removes,
+  failed listing removes nothing, empty listing after logout removes nothing). build-for-testing, then full
+  BookPlayerTests without parallel: 1973 tests, 0 failures. TSan on SyncListSessionTests: 5 tests, clean. Sim
+  erased, slot released 00:40. Not merged. SyncService.swift is 1599 lines (over 700, pre-existing; split later).
