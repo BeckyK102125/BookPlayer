@@ -426,7 +426,11 @@ public final class SyncService: SyncServiceProtocol, BPLogger {
     canDelete: Bool,
     session: Int
   ) async throws {
-    guard !response.content.isEmpty, isSameSyncSession(session) else { return }
+    guard isSameSyncSession(session) else { return }
+    // An empty listing is still the server's answer for this folder: with deletion allowed it
+    // removes every local item there, as a listing missing them would (BP-20261112-12). A failed
+    // request or an undecodable answer throws before here, so it never empties a folder.
+    guard !response.content.isEmpty || canDelete else { return }
 
     var completeItemsDict = Dictionary(response.content.map { ($0.relativePath, $0) }) { first, _ in first }
     var missingUuidsDict: [String: String] = [:]

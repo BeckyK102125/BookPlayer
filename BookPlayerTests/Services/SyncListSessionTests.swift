@@ -22,6 +22,7 @@ final class SyncListSessionTests: XCTestCase {
     private let lock = NSLock()
     private var _content = [[String: Any]]()
     private var _gate: CheckedContinuation<Void, Never>?
+    private var _fails = false
 
     var isHoldingListing: Bool { lock.withLock { _gate != nil } }
 
@@ -31,6 +32,11 @@ final class SyncListSessionTests: XCTestCase {
 
     func setContent(_ content: [[String: Any]]) {
       lock.withLock { _content = content }
+    }
+
+    /// The listing request fails instead of answering
+    func setFails(_ fails: Bool) {
+      lock.withLock { _fails = fails }
     }
 
     func releaseListing() {
@@ -51,6 +57,9 @@ final class SyncListSessionTests: XCTestCase {
       if path == "/v1/library", method == .get {
         await withCheckedContinuation { continuation in
           lock.withLock { _gate = continuation }
+        }
+        if lock.withLock({ _fails }) {
+          throw URLError(.notConnectedToInternet)
         }
         object = ["content": lock.withLock { _content }]
       }
@@ -160,6 +169,52 @@ final class SyncListSessionTests: XCTestCase {
     let localExists = await libraryService.itemExists(for: local.relativePath)
     XCTAssertTrue(remoteExists)
     XCTAssertFalse(localExists)
+  }
+
+  /// BP-20261112-12: the server listing a folder as empty removes what it no longer has
+  func testAnEmptyListingRemovesTheFoldersLocalItems() async throws {
+    let local = rootBook("Local")
+    client.setContent([])
+
+    let refresh = Task { try await sync.syncListContents(at: nil) }
+    try await waitUntil { client.isHoldingListing }
+    client.releaseListing()
+    try await refresh.value
+
+    let localExists = await libraryService.itemExists(for: local.relativePath)
+    XCTAssertFalse(localExists)
+  }
+
+  /// A failed listing is no answer: nothing is removed
+  func testAFailedListingRemovesNothing() async throws {
+    let local = rootBook("Local")
+    client.setFails(true)
+
+    let refresh = Task { try await sync.syncListContents(at: nil) }
+    try await waitUntil { client.isHoldingListing }
+    client.releaseListing()
+    do {
+      try await refresh.value
+      XCTFail("the refresh should throw")
+    } catch {}
+
+    let localExists = await libraryService.itemExists(for: local.relativePath)
+    XCTAssertTrue(localExists)
+  }
+
+  /// An empty listing for a former account changes nothing either
+  func testAnEmptyListingThatArrivesAfterLogoutRemovesNothing() async throws {
+    let local = rootBook("Local")
+    client.setContent([])
+
+    let refresh = Task { try await sync.syncListContents(at: nil) }
+    try await waitUntil { client.isHoldingListing }
+    await sync.logout()
+    client.releaseListing()
+    try await refresh.value
+
+    let localExists = await libraryService.itemExists(for: local.relativePath)
+    XCTAssertTrue(localExists)
   }
 
   // MARK: - Helpers
