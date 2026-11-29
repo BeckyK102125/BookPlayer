@@ -2385,3 +2385,8 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
   bookkeeping, which TSan stops on; not yet decided whether the test double or the VM's call should change. BP-19
   stays unmerged until that's fixed and TSan is clean. Sim erased, slot released 23:27.
 - Rule for every chat (resource lead, Nov 28): join pro-slot take and the heavy work with &&, so a refusal stops it.
+- 23:30 to 23:32 (resource lead's slot, take && test): BP-19 test fixed on test/bp-05-17-18-19 (3a0b249e): a
+  BookmarkSyncServiceMock subclass answers syncBookmarksList without the generated mock's counters (gated for the
+  late-answer test, nil otherwise; the first TSan rerun showed testSelectingThePreviousBooksBookmark races the
+  same way, so every test uses it). Generated file untouched. TSan on BookmarksViewModelTests: 5 tests, 0 failures,
+  clean. Sim erased, slot released. Branch (94ac0680, ceee8685, 8ae35203, 3a0b249e) ready to merge into develop.
