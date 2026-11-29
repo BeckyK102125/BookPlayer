@@ -25,7 +25,7 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
 
 ## Next steps
 0. TestFlight 5.22.2 (7): check 1 (Nov 29) no repeated words on the sharer, but Michael (listener) heard nothing.
-   Asked the Test Coordinator for his Console logs or 5 answers; check 2 (Michael shares) under way.
+   Paused (Nov 29): Michael couldn't import his book. Owed: check 2, check 1's pause/play, his Console log.
 1. BP-05, -12, -17/-18, -19 merged and pushed Nov 29 (suite 1973/0, TSan clean). Pro slots: Monday Nov 30
    22:00 to 23:50 (take at 22:00, no override; if sim 7B46F85F is booted, tell the resource lead). Run BP-14
    (0b27a597): build, full suite, TSan on SingleFileDownloadServiceTests; then BP-16 (3268debd on

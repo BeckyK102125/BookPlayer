@@ -2509,3 +2509,7 @@ until she decides.
   Monday Nov 30 22:00 stays the six fix branches plus the SyncService split; the strict-concurrency baseline
   build (command-line override, develop tip, no project change) goes in the Wednesday Dec 2 12:05 to 15:20 slot
   after the leftovers. Resource lead told.
+- Nov 29 ~11:40: Test Coordinator: TestFlight 7 checks paused; Michael couldn't get his book into BookPlayer last
+  night, so check 2 (dd0bde92) wasn't run. Still owed: check 2, the pause and play part of check 1, the no-audio
+  details and Console log from Michael's phone. Check 1 so far recorded on Start Testing 6bbb77a0. Becky will
+  tell the coordinator when they try again.
