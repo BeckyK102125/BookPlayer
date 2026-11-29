@@ -741,7 +741,8 @@ data, and share the error type `MediaServerIntegration/IntegrationError.swift` (
     already in the library makes another copy (decided; Android to follow), as a file imported again does.
     So a server's book can have several rows: find a link through its item (`findResources(for:)`), never by
     `(providerName, providerId)` alone. Each copy pushes its progress to the same server item, and the chapter
-    refresh fills every copy linked to it.
+    refresh fills every copy linked to it, matched by provider, stored `hostId` and item id
+    (`MediaServerItemKey`): another server's item with the same id is another book (BP-20261112-13).
 - **Hardcover** (`Hardcover/`, `@Observable HardcoverService`, GraphQL): two-way **reading-progress** sync, not a
   media server. Status `HardcoverBook.Status { local=0, library=1, reading=2, read=3 }`; **only 1/2/3 are ever
   POSTed** (`.local` is a local-only marker). Monotonic guards prevent backwards writes; auto-match on import has

@@ -47,7 +47,7 @@ public final class MediaServerChapterRefreshService: MediaServerChapterRefreshin
 
     let byProvider = Dictionary(grouping: resources) { $0.providerName }
 
-    await withTaskGroup(of: (String, [String: [ChapterMetadata]]).self) { group in
+    await withTaskGroup(of: (String, [MediaServerItemKey: [ChapterMetadata]]).self) { group in
       for (providerName, providerResources) in byProvider {
         guard
           let name = ExternalResource.ProviderName(rawValue: providerName),
@@ -62,7 +62,7 @@ public final class MediaServerChapterRefreshService: MediaServerChapterRefreshin
       for await (providerName, chapters) in group where !chapters.isEmpty {
         await libraryService.storeMediaServerChapters(
           providerName: providerName,
-          chaptersByProviderId: chapters
+          chaptersByItem: chapters
         )
       }
     }

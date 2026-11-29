@@ -2449,12 +2449,12 @@ class LibraryServiceExternalResourceTests: XCTestCase {
 
   func testStoreMediaServerChaptersFillsTheLinkedBook() async {
     let book = makeBook("external-chapters-4", duration: 1500)
-    _ = await sut.setExternalResource(providerName: "jellyfin", providerId: "jelly-ch", hostId: nil, for: book.uuid)
+    _ = await sut.setExternalResource(providerName: "jellyfin", providerId: "jelly-ch", hostId: "host-a", for: book.uuid)
     sut.dataManager.getContext().refreshAllObjects()
 
     sut.storeMediaServerChapters(
       providerName: "jellyfin",
-      chaptersByProviderId: ["jelly-ch": chapters([(0, 600), (600, 900)])]
+      chaptersByItem: [MediaServerItemKey(hostId: "host-a", providerId: "jelly-ch"): chapters([(0, 600), (600, 900)])]
     )
 
     sut.dataManager.getContext().refresh(book, mergeChanges: true)
@@ -2466,17 +2466,45 @@ class LibraryServiceExternalResourceTests: XCTestCase {
   /// that issued it.
   func testStoreMediaServerChaptersOnlyTouchesTheNamedProvider() async {
     let book = makeBook("external-7", duration: 200)
-    _ = await sut.setExternalResource(providerName: "jellyfin", providerId: "shared-id", hostId: nil, for: book.uuid)
+    _ = await sut.setExternalResource(providerName: "jellyfin", providerId: "shared-id", hostId: "host-a", for: book.uuid)
     sut.dataManager.getContext().refreshAllObjects()
 
     // Same providerId, different provider: an ABS batch must not fill the Jellyfin-linked book
     sut.storeMediaServerChapters(
       providerName: "audiobookshelf",
-      chaptersByProviderId: ["shared-id": chapters([(0, 100), (100, 100)])]
+      chaptersByItem: [MediaServerItemKey(hostId: "host-a", providerId: "shared-id"): chapters([(0, 100), (100, 100)])]
     )
 
     sut.dataManager.getContext().refresh(book, mergeChanges: true)
     XCTAssertEqual(sut.getChapters(from: book.relativePath)?.count ?? 0, 0, "another provider's answer is not ours")
+  }
+
+  /// Two servers of one provider can each have an item with the same id. Server A's chapters
+  /// fill every book linked to server A's item and no book linked to server B's, wherever it is
+  /// in the library: the ingest has no folder, only the item's identity (BP-20261112-13)
+  func testStoreMediaServerChaptersOnlyTouchesTheServerThatAnswered() async {
+    let bookA = makeBook("server-a-book", duration: 200)
+    let copyA = makeBook("server-a-copy", duration: 200)
+    let bookB = makeBook("server-b-book", duration: 200)
+    let noHost = makeBook("no-host", duration: 200)
+    _ = await sut.setExternalResource(providerName: "jellyfin", providerId: "same", hostId: "server-a", for: bookA.uuid)
+    _ = await sut.setExternalResource(providerName: "jellyfin", providerId: "same", hostId: "server-a", for: copyA.uuid)
+    _ = await sut.setExternalResource(providerName: "jellyfin", providerId: "same", hostId: "server-b", for: bookB.uuid)
+    _ = await sut.setExternalResource(providerName: "jellyfin", providerId: "same", hostId: nil, for: noHost.uuid)
+    sut.dataManager.getContext().refreshAllObjects()
+
+    sut.storeMediaServerChapters(
+      providerName: "jellyfin",
+      chaptersByItem: [MediaServerItemKey(hostId: "server-a", providerId: "same"): chapters([(0, 100), (100, 100)])]
+    )
+
+    for book in [bookA, copyA, bookB, noHost] {
+      sut.dataManager.getContext().refresh(book, mergeChanges: true)
+    }
+    XCTAssertEqual(sut.getChapters(from: bookA.relativePath)?.count, 2, "server A's book")
+    XCTAssertEqual(sut.getChapters(from: copyA.relativePath)?.count, 2, "a copy of the same server item")
+    XCTAssertEqual(sut.getChapters(from: bookB.relativePath)?.count ?? 0, 0, "server B's book with the same id")
+    XCTAssertEqual(sut.getChapters(from: noHost.relativePath)?.count ?? 0, 0, "a link with no host is no server's answer")
   }
 
   func testInsertItemsFromResourcesCreatesExternalBooks() async throws {
@@ -2648,7 +2676,7 @@ class LibraryServiceExternalResourceTests: XCTestCase {
 
     sut.storeMediaServerChapters(
       providerName: "audiobookshelf",
-      chaptersByProviderId: ["li_d": chapters([(0, 150), (150, 150)])]
+      chaptersByItem: [MediaServerItemKey(hostId: "https://abs.example.com", providerId: "li_d"): chapters([(0, 150), (150, 150)])]
     )
 
     XCTAssertEqual(sut.getChapters(from: copy1.relativePath)?.count, 2)
