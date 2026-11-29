@@ -11,9 +11,7 @@ VoiceOver and Zoom. Get develop ready for TestFlight build 7.
 - November 28: Listen Together repeated words on the sharer fixed (precise sharer time, own seek echoes ignored,
   Play uses the command's host time) and "Download This Book First" instead of Listen Together vanishing for a
   book not on the phone (dd0bde92, Michael). Commit 28921549, fast-forwarded into develop.
-- November 25: both tested fix branches merged into develop. Code merged without conflicts (the branches
-  touch different files; merged code equals the union of the two tested trees). Notes.md combined in date
-  order; context.md rewritten.
+- November 25: both tested fix branches merged into develop (no conflicts; notes combined in date order).
 - November 24: fix/bp-20261112-high tested (BP-20261112-03 backup name clash, -04 stale sync session,
   -07 archive removal); fix/sr6-01-rejoin-other-audio tested (rejoin waits for Play instead of cutting off
   other audio). Both pushed to GitHub as branches; Start Testing items moved to Testing.
@@ -36,17 +34,18 @@ VoiceOver and Zoom. Get develop ready for TestFlight build 7.
    fix/bp-20261112-16-hardcover-status-order): TSan on Hardcover tests; then BP-11 (1e56ece0 on
    fix/bp-20261112-11-backup-snapshot): TSan on DatabaseBackupTests; then BP-13 (1a2aa8e1 on
    fix/bp-20261112-13-chapter-server-identity); then BP-15 (7f0a41e8 on fix/bp-20261112-15-login-rollback):
-   TSan on AccountSignInTests; then BP-22 (6746a15b on fix/bp-20261112-22-share-staging). Full suite each. Stop by 23:50, erase, release.
+   TSan on AccountSignInTests; then BP-22 (6746a15b on fix/bp-20261112-22-share-staging); then the
+   SyncService split. Full suite each. Stop by 23:50, erase, release.
    Wednesday Dec 2 12:05 to 15:20 (Becky, Nov 28): leftovers.
 3. Xcode install of develop on both iPhones when the testing coordinator (local_2c35a663) says Becky is
    ready; then send it the install commit. SR7-01, 07, 09 are queued there.
 4. Review Codex's Swift 6 SharePlay work when it's posted in chat.md (it may now start from develop).
 5. dd0bde92 (TestFlight 7 blocker): Michael's shares fail; needs Console logs ("Listen Together") from
    Michael's phone.
-5b. BP-12 merged into develop Nov 29 (c3a5d9ba): 1973/0, TSan clean. Pushed Nov 29.
 6. Safe Alone P2 queue written (all wait for the Monday slot). Needs Becky: -08, -09, -10, and the
    BP-07 failed-archive message.
-7. Split files over 700 lines: SyncService.swift (1599), HardcoverService.swift (1026), SharePlaySessionService.swift, SharePlaySessionService+Session.swift,
+7. Split files over 700 lines: SyncService.swift split on refactor/split-sync-service (4f8a80d3, untested;
+   build both Kits). Still to do: HardcoverService.swift (1026, after BP-16 merges), SharePlaySessionService.swift, SharePlaySessionService+Session.swift,
    ListenerPlayer.swift (1075).
 8. Mark the new Listen Together strings for translation before a release.
 

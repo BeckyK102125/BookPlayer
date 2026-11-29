@@ -2458,3 +2458,10 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
   (5 tests). Run in the Monday slot with the full suite; also build the share extension target. Real
   share-sheet check needs Becky's phone later. Not changed: sharedItems is appended from loadItem's callback
   queue (pre-existing).
+- Nov 29 ~11:00: SyncService.swift (1599 lines) split on refactor/split-sync-service (4f8a80d3), NOT built
+  (Pro closed). No behaviour change; code moved along its sections: SyncService.swift 641 (protocol, state,
+  setup, list/library sync, enable/logout), +Downloads 618, +Scheduling 160, +MissingItems 212. Members used
+  across files lost `private` (23 stored properties + MediaServerDownload in the main file,
+  handleFinishedDownload, 7 sync-session helpers). A script compared line multisets: every original line present
+  once, only access and file headers differ. New files in both Kits' Sources (plutil OK). No other branch touches
+  SyncService.swift. Run in a slot: build both Kits (the watch scheme too) and the full suite.
