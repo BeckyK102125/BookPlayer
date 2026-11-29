@@ -768,7 +768,9 @@ data, and share the error type `MediaServerIntegration/IntegrationError.swift` (
 ## Import · library · search · settings
 
 - **Import** (`Import/`): files enter from the document picker / drag-drop, the **share extension** (writes into
-  the App Group folder, picked up by a `DirectoryWatcher`), URL-open/intents, and remote downloads — all
+  the App Group folder through `SharedFileStager`, picked up by a `DirectoryWatcher`; a taken name becomes
+  "name 2.ext", and a failed copy is listed in an alert before the extension closes, never skipped
+  silently), URL-open/intents, and remote downloads — all
   converging on `ImportManager` (`ObservableObject`). Picked, dropped and opened files are first copied into
   Documents while their URLs still carry access, and the Documents watcher queues the copy. A file another app
   opens in place (iCloud Drive, On My iPhone) travels as the URL the system handed over (`Action.fileURL`; one
