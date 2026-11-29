@@ -36,7 +36,8 @@ the severity rubric is in `.github/claude/review-guide.md`.
 
 3. Aquila files its audit findings in Start Testing instead of Review.md,
    to save usage for everyone: organization Techopolis, LLC, project
-   "BookPlayer - Listen together" (697bd58a-bca7-47f3-83c5-4cc076a741f6,
+   "BookPlayer app - Becky Fork" (697bd58a-bca7-47f3-83c5-4cc076a741f6,
+   renamed from "BookPlayer - Listen together" on Nov 29 2026; it holds every issue for the fork,
    linked to github.com/BeckyK102125/BookPlayer).
    - One item per finding. The title starts with the finding number (for
      example `BP-01:`). The description gives the severity, the branch and

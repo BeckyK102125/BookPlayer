@@ -2465,3 +2465,42 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
   handleFinishedDownload, 7 sync-session helpers). A script compared line multisets: every original line present
   once, only access and file headers differ. New files in both Kits' Sources (plutil OK). No other branch touches
   SyncService.swift. Run in a slot: build both Kits (the watch scheme too) and the full suite.
+
+## 2026-11-29 (Pro, BookPlayer Lead): Becky's Swift 6 decision, Start Testing renamed, migration plan
+Becky asked (Nov 29, Sunday) for BookPlayer restructured on current Swift and ready for iOS 27, same design,
+Listen Together working well, no data races, ownership, state or error-handling problems, a separate code
+reviewer, files under 700 lines, and a Start Testing project "BookPlayer app - Becky Fork" for every issue.
+Her answers to four questions:
+- Swift 6: migrate in place, one target at a time (not a rewrite). This REVERSES the Nov 23 decision to stay
+  in Swift 5 mode as upstream does; upstream PRs get harder. Toolchain: Xcode 27.1, Swift 6.4.2.
+- Start Testing: renamed "BookPlayer - Listen together" to "BookPlayer app - Becky Fork" (same id
+  697bd58a-bca7-47f3-83c5-4cc076a741f6, all 45 open/testing items kept). agents.md rule 3 updated.
+- PlayerManager.swift and the playback engine: concurrency-only changes approved (isolation, Sendable),
+  behaviour unchanged, guarded by PlayerManagerCharacterizationTests; any behaviour change still goes to her.
+- Codex's Nov 23 Listen Together Swift 6 brief withdrawn (chat.md, 11:10); Claude does it. Codex never made
+  the codex/shareplay-swift6 branch, so nothing to reuse.
+Facts measured: 755 tracked Swift files, ~128,000 lines; all 27 build configurations SWIFT_VERSION 5.0, no
+SWIFT_STRICT_CONCURRENCY set; 34 Swift files over 700 lines (14 app/Kit sources, the rest tests), the largest
+LibraryService.swift 3541, LibraryServiceTests 3087, PlayerManager.swift 1990, SharePlaySessionService+Session
+1816, SharePlaySessionService 1770. No build today: Sunday is Becky's time.
+
+Plan (branch swift6/migration from develop once the Monday-slot fix branches are tested and merged):
+1. Baseline: build every scheme with SWIFT_STRICT_CONCURRENCY=complete passed on the xcodebuild command line
+   (no project change) and count warnings per target; record the counts here.
+2. Splits: every source and test file over 700 lines split along its sections into extensions in sibling
+   files, both Kits' Sources for Shared/ files; no behaviour change, line-multiset check, full suite.
+3. Targets leaf first: BookPlayerKit + BookPlayerWatchKit (Shared/), then the widgets and share extension,
+   the app, the watch app, the tests. Per target: strict concurrency Complete, fix each warning at its cause
+   (actor isolation, Sendable value types, no @unchecked Sendable / nonisolated(unsafe) without a comment
+   saying why it is safe), then SWIFT_VERSION 6. Default MainActor isolation not turned on in the same step.
+4. Listen Together (BookPlayer/SharePlay) in its own pass, with TSan on every SharePlay test class, folding in
+   the open SR items it touches (SR7-12, -13, -14, SR8-01, SR9-01, -02, SR10-01, -02).
+5. Audit pass for try/catch/throw (swallowed errors, try? on remote data, try! on decoded data), ownership
+   (retain cycles, unowned flows) and SwiftUI state (@State/@StateObject ownership, environment defaults).
+6. iOS 27: build with the iOS 27.1 SDK (already required), release check on iOS 26 and 27; deployment target
+   stays 26.0.
+7. Separate reviewer: a swift-reviewer chat (Opus) reviews each phase's commits into Review.md and Start
+   Testing before the next phase; fixes go through Start Testing like any other finding.
+Every phase: full suite plus TSan on the changed classes, behind pro-slot, outside Becky's time. Open question
+for Becky: the project CLAUDE.md says XCTest only (upstream), the global rules say Swift Testing; kept XCTest
+until she decides.

@@ -1,23 +1,21 @@
 # context.md - current snapshot
 
 Date: 2026-11-29
-Branch: `develop`, pushed to GitHub Nov 29 at Becky's request (f206d6f7..5863dc63, fast-forward).
+Branch: `develop` (local commits ahead of GitHub: notes only, plus fix branches waiting for the Monday slot).
 
 ## Goal
-Listen Together: share downloaded audiobooks, keep playback and own-copy progress in sync, and support
-VoiceOver and Zoom. Get develop ready for TestFlight build 7.
+Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid, no data races, files under
+700 lines (Becky, Nov 29; plan in Notes.md Nov 29). Meanwhile: TestFlight build 7.
 
 ## Last work
+- November 29: Becky's decisions: Swift 6 migrated in place target by target (reverses Nov 23), concurrency-only
+  PlayerManager changes approved, Claude takes Listen Together Swift 6 from Codex (told in chat.md). Start
+  Testing project renamed "BookPlayer app - Becky Fork" (same id). No build (Becky's time).
 - November 28: Listen Together repeated words on the sharer fixed (precise sharer time, own seek echoes ignored,
   Play uses the command's host time) and "Download This Book First" instead of Listen Together vanishing for a
   book not on the phone (dd0bde92, Michael). Commit 28921549, fast-forwarded into develop.
-- November 25: both tested fix branches merged into develop (no conflicts; notes combined in date order).
-- November 24: fix/bp-20261112-high tested (BP-20261112-03 backup name clash, -04 stale sync session,
-  -07 archive removal); fix/sr6-01-rejoin-other-audio tested (rejoin waits for Play instead of cutting off
-  other audio). Both pushed to GitHub as branches; Start Testing items moved to Testing.
-- November 23: Becky chose Swift 5 mode kept (as upstream); Codex makes the SharePlay code Swift 6 clean
-  (brief ~/.codex/handoffs/claude-to-codex-bookplayer-shareplay-swift6-2026-11-23.md), Claude reviews.
-  iPhones get develop by an Xcode install, not TestFlight 7. AQL10-02 closed (false positive, SE-0316).
+- November 24: fix/bp-20261112-high and fix/sr6-01-rejoin-other-audio tested; items moved to Testing.
+- November 23: iPhones get develop by an Xcode install, not TestFlight 7. AQL10-02 closed (SE-0316).
 
 ## Test results
 - 2026-11-28 develop 28921549 (includes everything merged Nov 25), sim 7B46F85F, no parallel: 1962 tests, 0
@@ -39,7 +37,8 @@ VoiceOver and Zoom. Get develop ready for TestFlight build 7.
    Wednesday Dec 2 12:05 to 15:20 (Becky, Nov 28): leftovers.
 3. Xcode install of develop on both iPhones when the testing coordinator (local_2c35a663) says Becky is
    ready; then send it the install commit. SR7-01, 07, 09 are queued there.
-4. Review Codex's Swift 6 SharePlay work when it's posted in chat.md (it may now start from develop).
+4. Swift 6 migration (Notes.md Nov 29 plan): after the fix branches merge, branch swift6/migration; first a
+   strict-concurrency baseline build (command-line override) in the next free slot; ask the resource lead.
 5. dd0bde92 (TestFlight 7 blocker): Michael's shares fail; needs Console logs ("Listen Together") from
    Michael's phone.
 6. Safe Alone P2 queue written (all wait for the Monday slot). Needs Becky: -08, -09, -10, and the
@@ -51,9 +50,10 @@ VoiceOver and Zoom. Get develop ready for TestFlight build 7.
 
 ## Open questions for Becky
 - dd0bde92: Michael's free storage, iOS version and BookPlayer build.
+- Tests: keep XCTest (project rule, upstream) or move new tests to Swift Testing (global rule)?
 
 ## Constraints
 - Pro heavy work: `pro-slot take ... && <build/test>`, never `;`: a refused take must stop the work (Nov 28).
-- PlayerManager.swift and PlaybackEngine: Becky approves before implementation changes.
+- PlayerManager.swift and PlaybackEngine: Becky approves behaviour changes; concurrency-only OK (Nov 29).
 - Never commit BuildConfiguration/Debug.xcconfig or Release.xcconfig. Leave the untracked .nova/ alone.
 - Simulator: iPhone 18 Pro 7B46F85F, behind ~/.local/bin/pro-slot.
