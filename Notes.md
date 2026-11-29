@@ -2401,3 +2401,4 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
   BookPlayerTests without parallel: 1973 tests, 0 failures. TSan on SyncListSessionTests: 5 tests, clean. Sim
   erased, slot released 00:40. Not merged. SyncService.swift is 1599 lines (over 700, pre-existing; split later).
 - Nov 29 (Becky: "Yes, merge"): BP-12 cherry-picked onto develop as c3a5d9ba; code tree equals the tested branch. Branch deleted. Not pushed.
+- Nov 29: develop pushed at Becky's request (4624d5a1..BP-12, fast-forward).
