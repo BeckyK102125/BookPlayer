@@ -54,7 +54,7 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
 - Tests: keep XCTest (project rule, upstream) or move new tests to Swift Testing (global rule)?
 
 ## Constraints
-- Pro heavy work: `pro-slot take ... && <build/test>`, never `;`: a refused take must stop the work (Nov 28).
+- Pro heavy work: `pro-slot take "BookPlayer lead" "<what>" && <build/test>` (exact name: bookings), never `;`.
 - PlayerManager.swift and PlaybackEngine: Becky approves behaviour changes; concurrency-only OK (Nov 29).
 - Never commit BuildConfiguration/Debug.xcconfig or Release.xcconfig. Leave the untracked .nova/ alone.
 - Simulator: iPhone 18 Pro 7B46F85F, behind ~/.local/bin/pro-slot.
