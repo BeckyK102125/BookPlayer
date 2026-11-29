@@ -2427,3 +2427,13 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
   before); a backup already made the same second is kept. Restore still copies files (nothing writes to a
   backup). New init parameter backupFolderURL for tests. New DatabaseBackupTests (3 tests, added to
   project.pbxproj next to DataManagerTests). Run in the Monday slot with the full suite and TSan on the class.
+- Nov 29 ~09:00: BP-20261112-13 written on fix/bp-20261112-13-chapter-server-identity (1a2aa8e1), NOT built or
+  tested (Pro closed). New MediaServerItemKey (stored hostId + providerId); chaptersByServer keys each answer by
+  the asking resource's own hostId, and LibraryService.storeMediaServerChapters(providerName:chaptersByItem:)
+  fills only rows with the same provider, hostId and id. Copies of the same server item still all filled
+  (decided in CLAUDE.md; the audit's "only originating resources" not taken). Host-less links get nothing (they
+  never resolve). Mocks regenerated: `sourcery --config .sourcery.yml --cacheBasePath
+  /private/tmp/agents/claude/bookplayer-sourcery` (only storeMediaServerChapters changed). CLAUDE.md updated.
+  Tests: testTheSameIdOnTwoServersKeepsEachServersChapters (ImportOperationTests),
+  testStoreMediaServerChaptersOnlyTouchesTheServerThatAnswered (LibraryServiceTests); existing ingest tests now
+  pass a host. Run in the Monday slot with the full suite.
