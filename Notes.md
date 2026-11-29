@@ -2358,3 +2358,8 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
   has no Apple account signed in on the Pro). Needs Becky to sign in (Xcode, Settings, Accounts), then rerun the
   build-6 recipe with CURRENT_PROJECT_VERSION=7 MARKETING_VERSION=5.22.2. Worktree, archive, logs deleted; sim
   erased; pro-slot released.
+- Correction, same day (22:40): Becky signed in to Xcode ("Signed in, go ahead"). The first two retries still said
+  "No Accounts"; after her "Retry now" the archive of 28921549 succeeded: app.techopolis.BookPlayer-together 5.22.2
+  (7). Exported app-store-connect/upload, internal testing only: "Upload succeeded". No automatic release. Worktree,
+  archive, export and logs deleted; pro-slot released. Next: Test Coordinator checks (repeated words, Michael's
+  share / Download This Book First).

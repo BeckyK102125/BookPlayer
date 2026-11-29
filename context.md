@@ -28,9 +28,8 @@ VoiceOver and Zoom. Get develop ready for TestFlight build 7.
   -parallel-testing-enabled NO` on sim 7B46F85F, behind pro-slot.
 
 ## Next steps
-0. TestFlight 5.22.2 (7) from 28921549: archive failed, Xcode has no Apple account on the Pro. After Becky signs
-   in (Xcode, Settings, Accounts), take pro-slot, archive with CURRENT_PROJECT_VERSION=7 MARKETING_VERSION=5.22.2
-   (recipe in Notes.md, build 6), upload internal only, then send the Test Coordinator the two scenarios.
+0. TestFlight 5.22.2 (7) from 28921549 uploaded Nov 28 (internal, Listen Together group). Test Coordinator has the
+   repeated-words and Michael's-share checks; record results in Start Testing.
 1. Booked Pro slot (resource lead, Nov 26): Monday Nov 30 22:00 to 23:50, unit tests only. Take pro-slot at
    22:00 (no override); if sim 7B46F85F is still booted, tell the resource lead, don't shut it down. Run
    develop 961d9827, fix/bp-20261112-05-logout-admission 8356e8b1, fix/bp-20261112-17-18-fetch-slot ee856c2b
@@ -51,7 +50,6 @@ VoiceOver and Zoom. Get develop ready for TestFlight build 7.
 8. Mark the new Listen Together strings for translation before a release.
 
 ## Open questions for Becky
-- Sign in to Xcode on the Pro so TestFlight 7 can be uploaded.
 - dd0bde92: Michael's free storage, iOS version and BookPlayer build.
 
 ## Constraints
