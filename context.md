@@ -34,11 +34,12 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
    fix/bp-20261112-13-chapter-server-identity); then BP-15 (7f0a41e8 on fix/bp-20261112-15-login-rollback):
    TSan on AccountSignInTests; then BP-22 (6746a15b on fix/bp-20261112-22-share-staging); then the
    SyncService split. Full suite each. Stop by 23:50, erase, release.
-   Wednesday Dec 2 12:05 to 15:20 (Becky, Nov 28): leftovers.
+   Wednesday Dec 2 12:05 to 15:20 (Becky, Nov 28): leftovers, then the Swift 6 baseline (item 4).
 3. Xcode install of develop on both iPhones when the testing coordinator (local_2c35a663) says Becky is
    ready; then send it the install commit. SR7-01, 07, 09 are queued there.
-4. Swift 6 migration (Notes.md Nov 29 plan): after the fix branches merge, branch swift6/migration; first a
-   strict-concurrency baseline build (command-line override) in the next free slot; ask the resource lead.
+4. Swift 6 migration (Notes.md Nov 29 plan; this lead owns it): strict-concurrency baseline build (command-line
+   override, no project change) on the develop tip in the Wednesday Dec 2 slot; branch swift6/migration once
+   the fix branches merge (merging needs Becky's yes), then the splits, then target by target.
 5. dd0bde92 (TestFlight 7 blocker): Michael's shares fail; needs Console logs ("Listen Together") from
    Michael's phone.
 6. Safe Alone P2 queue written (all wait for the Monday slot). Needs Becky: -08, -09, -10, and the

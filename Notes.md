@@ -2504,3 +2504,8 @@ Plan (branch swift6/migration from develop once the Monday-slot fix branches are
 Every phase: full suite plus TSan on the changed classes, behind pro-slot, outside Becky's time. Open question
 for Becky: the project CLAUDE.md says XCTest only (upstream), the global rules say Swift Testing; kept XCTest
 until she decides.
+- Nov 29 ~11:20: BookPlayer lead took over the Swift 6 migration from the "Swift 6 restructure" chat
+  (local_1346143f, which recorded Becky's decisions in 8d71c03d and stops touching BookPlayer files). Slot plan:
+  Monday Nov 30 22:00 stays the six fix branches plus the SyncService split; the strict-concurrency baseline
+  build (command-line override, develop tip, no project change) goes in the Wednesday Dec 2 12:05 to 15:20 slot
+  after the leftovers. Resource lead told.
