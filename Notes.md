@@ -2446,3 +2446,15 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
   PurchasesIdentityProviding (Shared/Services/Account/PurchasesIdentity.swift, both Kits in project.pbxproj).
   New AccountSignInTests (6 tests: each path failing, success, sign-out mid sign-in, sign-out while RevenueCat
   fails). AccountService.swift 692 lines. Run in the Monday slot: full suite, TSan on AccountSignInTests.
+- Nov 29 ~10:30: BP-20261112-22 written on fix/bp-20261112-22-share-staging (6746a15b), NOT built or tested
+  (Pro closed). New SharedFileStager (Shared/Services, both Kits): copies each share-sheet file into SharedBP
+  under a free name ("chapter 2.mp3", "My Book 2"); the copy itself refuses a taken name (fileWriteFileExists ->
+  next number, up to 1000), so a file waiting to be imported is never replaced; one outcome per file.
+  ShareViewController copies off the main thread and, on any failure, stops the loading indicator and shows an
+  alert listing each failed file with its error; OK completes the request if anything was copied, else cancels
+  (new ShareExtensionError.copyFailed). Three new keys (share_copy_failed_title, share_copy_all_failed_title,
+  share_copy_failed_message) appended to all 26 Localizable.strings in English; Localizable.strings added to the
+  share extension's Resources phase (it had none). CLAUDE.md Import line updated. New SharedFileStagerTests
+  (5 tests). Run in the Monday slot with the full suite; also build the share extension target. Real
+  share-sheet check needs Becky's phone later. Not changed: sharedItems is appended from loadItem's callback
+  queue (pre-existing).
