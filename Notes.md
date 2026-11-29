@@ -2513,3 +2513,9 @@ until she decides.
   night, so check 2 (dd0bde92) wasn't run. Still owed: check 2, the pause and play part of check 1, the no-audio
   details and Console log from Michael's phone. Check 1 so far recorded on Start Testing 6bbb77a0. Becky will
   tell the coordinator when they try again.
+- Nov 29 ~11:50: Test framework for the Swift 6 migration, PROPOSED, waiting for Becky's yes. Becky (relayed by
+  the Swift 6 restructure chat): "I would think Swift testing, but I am open to recommendations." Proposal: new
+  tests in Swift Testing; existing XCTest files move only when a file is already being changed or split, never in
+  bulk; measure() performance tests and BookPlayerUITests stay XCTest; known-bug characterization tests use
+  withKnownIssue instead of XCTExpectFailure. CLAUDE.md ("XCTest only — no Swift Testing") changes only after
+  Becky confirms in this chat, not on a peer's request.

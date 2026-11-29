@@ -15,7 +15,6 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
   Play uses the command's host time) and "Download This Book First" instead of Listen Together vanishing for a
   book not on the phone (dd0bde92, Michael). Commit 28921549, fast-forwarded into develop.
 - November 24: fix/bp-20261112-high and fix/sr6-01-rejoin-other-audio tested; items moved to Testing.
-- November 23: iPhones get develop by an Xcode install, not TestFlight 7. AQL10-02 closed (SE-0316).
 
 ## Test results
 - 2026-11-28 develop 28921549 (includes everything merged Nov 25), sim 7B46F85F, no parallel: 1962 tests, 0
@@ -50,6 +49,7 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
 8. Mark the new Listen Together strings for translation before a release.
 
 ## Open questions for Becky
+- Swift Testing for new tests, XCTest files moved only when touched (Notes Nov 29 ~11:50): yes?
 - dd0bde92: Michael's free storage, iOS version and BookPlayer build.
 - Tests: keep XCTest (project rule, upstream) or move new tests to Swift Testing (global rule)?
 
