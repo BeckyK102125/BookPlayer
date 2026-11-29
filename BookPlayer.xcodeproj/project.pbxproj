@@ -933,7 +933,9 @@
 		9F7B64742803217400895ECC /* Account+CoreDataClass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F7B64732803217400895ECC /* Account+CoreDataClass.swift */; };
 		9F7B64752803217400895ECC /* Account+CoreDataClass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F7B64732803217400895ECC /* Account+CoreDataClass.swift */; };
 		9F7B64772803B0B000895ECC /* AccountService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F7B64762803B0B000895ECC /* AccountService.swift */; };
+		608D31E025D541C69BFA302F /* PurchasesIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCF3AE416A376FF591EA4C89 /* PurchasesIdentity.swift */; };
 		9F7B64782803B0B000895ECC /* AccountService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F7B64762803B0B000895ECC /* AccountService.swift */; };
+		8121A9961191BB90A8A81798 /* PurchasesIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCF3AE416A376FF591EA4C89 /* PurchasesIdentity.swift */; };
 		9F7C47532A2C15D300F9A500 /* AutoMockable.generated.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F7C47522A2C15D300F9A500 /* AutoMockable.generated.swift */; };
 		9F82DF6927DE93A2001B0EA8 /* SkipIntervalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F82DF6827DE93A2001B0EA8 /* SkipIntervalView.swift */; };
 		9F82DF6B27DE9792001B0EA8 /* NowPlayingMediaControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F82DF6A27DE9792001B0EA8 /* NowPlayingMediaControlsView.swift */; };
@@ -990,6 +992,7 @@
 		9FC1E4602814F66F00522FA8 /* AccountAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FC1E45E2814F66F00522FA8 /* AccountAPI.swift */; };
 		9FC1E4632814F80000522FA8 /* AccountServiceMock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FC1E4622814F80000522FA8 /* AccountServiceMock.swift */; };
 		9FC1E4672815091A00522FA8 /* AccountServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FC1E4662815091A00522FA8 /* AccountServiceTests.swift */; };
+		FD74C224B41ECC8DBBE2B31B /* AccountSignInTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECF13712428A4380E67CB2B7 /* AccountSignInTests.swift */; };
 		E2C38F227319804D0AEC2AD9 /* HardcoverServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C882A5C82657C48D2A1C74EF /* HardcoverServiceTests.swift */; };
 		4D8664086866E712E48B96B9 /* HardcoverOAuthTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F90777034DF8A5F6E4EB183 /* HardcoverOAuthTests.swift */; };
 		9FC1E46928150ECC00522FA8 /* NetworkClientMock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FC1E46828150ECC00522FA8 /* NetworkClientMock.swift */; };
@@ -2135,6 +2138,7 @@
 		9F7B64702803216100895ECC /* Account+CoreDataProperties.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Account+CoreDataProperties.swift"; sourceTree = "<group>"; };
 		9F7B64732803217400895ECC /* Account+CoreDataClass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Account+CoreDataClass.swift"; sourceTree = "<group>"; };
 		9F7B64762803B0B000895ECC /* AccountService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountService.swift; sourceTree = "<group>"; };
+		CCF3AE416A376FF591EA4C89 /* PurchasesIdentity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurchasesIdentity.swift; sourceTree = "<group>"; };
 		9F7C47522A2C15D300F9A500 /* AutoMockable.generated.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = AutoMockable.generated.swift; path = BookPlayer/Generated/AutoMockable.generated.swift; sourceTree = SOURCE_ROOT; };
 		9F82DF6827DE93A2001B0EA8 /* SkipIntervalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkipIntervalView.swift; sourceTree = "<group>"; };
 		9F82DF6A27DE9792001B0EA8 /* NowPlayingMediaControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingMediaControlsView.swift; sourceTree = "<group>"; };
@@ -2178,6 +2182,7 @@
 		9FC1E45E2814F66F00522FA8 /* AccountAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountAPI.swift; sourceTree = "<group>"; };
 		9FC1E4622814F80000522FA8 /* AccountServiceMock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountServiceMock.swift; sourceTree = "<group>"; };
 		9FC1E4662815091A00522FA8 /* AccountServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountServiceTests.swift; sourceTree = "<group>"; };
+		ECF13712428A4380E67CB2B7 /* AccountSignInTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSignInTests.swift; sourceTree = "<group>"; };
 		C882A5C82657C48D2A1C74EF /* HardcoverServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HardcoverServiceTests.swift; sourceTree = "<group>"; };
 		9F90777034DF8A5F6E4EB183 /* HardcoverOAuthTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HardcoverOAuthTests.swift; sourceTree = "<group>"; };
 		9FC1E46828150ECC00522FA8 /* NetworkClientMock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkClientMock.swift; sourceTree = "<group>"; };
@@ -3723,6 +3728,7 @@
 				53AE3D4C955A493470C8EAA9 /* QueryTimeSortSpikeTests.swift */,
 				F448E8BBF01860FC65EB697A /* SortCharacterizationTests.swift */,
 				9FC1E4662815091A00522FA8 /* AccountServiceTests.swift */,
+				ECF13712428A4380E67CB2B7 /* AccountSignInTests.swift */,
 				C882A5C82657C48D2A1C74EF /* HardcoverServiceTests.swift */,
 				9F90777034DF8A5F6E4EB183 /* HardcoverOAuthTests.swift */,
 				F6291BA47A38D043A49CE7AA /* LibraryOrganizerTests.swift */,
@@ -4213,6 +4219,7 @@
 				6399EA382F12BB690077BB13 /* PasskeyModels.swift */,
 				9F2DC9E32A01313C006CDF1F /* PricingModel.swift */,
 				9F7B64762803B0B000895ECC /* AccountService.swift */,
+				CCF3AE416A376FF591EA4C89 /* PurchasesIdentity.swift */,
 				9FC1E45E2814F66F00522FA8 /* AccountAPI.swift */,
 			);
 			path = Account;
@@ -5184,6 +5191,7 @@
 				4140EA80227289D50009F794 /* Folder+CoreDataClass.swift in Sources */,
 				63AD93D22E3C1BA70077E73A /* SimpleAccount.swift in Sources */,
 				9F7B64782803B0B000895ECC /* AccountService.swift in Sources */,
+				8121A9961191BB90A8A81798 /* PurchasesIdentity.swift in Sources */,
 				4140EA78227289BC0009F794 /* PlaybackRecord+CoreDataClass.swift in Sources */,
 				4140EA79227289BF0009F794 /* PlaybackRecord+CoreDataProperties.swift in Sources */,
 				639AC98A2AD9F1D50053AFC6 /* BPDownloadURLSession.swift in Sources */,
@@ -5819,6 +5827,7 @@
 				FED52673ACD975949EF9E219 /* PreferencesSyncServiceTests.swift in Sources */,
 				9FC1E4632814F80000522FA8 /* AccountServiceMock.swift in Sources */,
 				9FC1E4672815091A00522FA8 /* AccountServiceTests.swift in Sources */,
+				FD74C224B41ECC8DBBE2B31B /* AccountSignInTests.swift in Sources */,
 				E2C38F227319804D0AEC2AD9 /* HardcoverServiceTests.swift in Sources */,
 				4D8664086866E712E48B96B9 /* HardcoverOAuthTests.swift in Sources */,
 				E60060C58E5E4B24A431C381 /* LibraryOrganizerTests.swift in Sources */,
@@ -5963,6 +5972,7 @@
 				3FF5BA662E10EA6F00B82BCC /* HardcoverBook+CoreDataProperties.swift in Sources */,
 				62CADBAB2725C23A00A4A98F /* ArtworkService.swift in Sources */,
 				9F7B64772803B0B000895ECC /* AccountService.swift in Sources */,
+				608D31E025D541C69BFA302F /* PurchasesIdentity.swift in Sources */,
 				41A1B128226F88C500EA0400 /* Library+CoreDataProperties.swift in Sources */,
 				4138CE1126E5542C0014F11E /* Bookmark+CoreDataClass.swift in Sources */,
 				41A90C4827564DAA00C30394 /* BookPlayerError.swift in Sources */,

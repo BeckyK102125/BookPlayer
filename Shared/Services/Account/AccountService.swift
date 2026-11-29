@@ -21,6 +21,8 @@ public enum AccountError: Error {
   case missingToken
   /// In-app purchases are disabled in TestFlight builds
   case testFlightPurchasesDisabled
+  /// The user signed out while a sign-in was still on its way, so it was dropped
+  case signInInterrupted
 }
 
 public enum SecondOnboardingError: Error {
@@ -48,6 +50,8 @@ extension AccountError: LocalizedError {
         "We couldn't find an active subscription for your account. If you believe this is an error, please contact us at support@bookplayer.app"
     case .testFlightPurchasesDisabled:
       return "In-app purchases are disabled in TestFlight builds. Please download the app from the App Store for donations or new subscriptions."
+    case .signInInterrupted:
+      return "You signed out before signing in finished. Please sign in again."
     }
   }
 }
@@ -114,6 +118,9 @@ public final class AccountService: AccountServiceProtocol {
   var keychain: KeychainServiceProtocol!
   public var account: SimpleAccount!
   private var provider: NetworkProvider<AccountAPI>!
+  @ObservationIgnored private var purchasesIdentity: PurchasesIdentityProviding = RevenueCatIdentity()
+  /// Bumped by every sign-out, on the main actor, so a sign-in that started before it is dropped
+  @ObservationIgnored private var signInGeneration = 0
 
   public var accessLevel: AccessLevel!
 
@@ -122,11 +129,13 @@ public final class AccountService: AccountServiceProtocol {
   public func setup(
     dataManager: DataManager,
     client: NetworkClientProtocol = NetworkClient(),
-    keychain: KeychainServiceProtocol = KeychainService()
+    keychain: KeychainServiceProtocol = KeychainService(),
+    purchasesIdentity: PurchasesIdentityProviding = RevenueCatIdentity()
   ) {
     self.dataManager = dataManager
     self.client = client
     self.keychain = keychain
+    self.purchasesIdentity = purchasesIdentity
     self.provider = NetworkProvider(client: client)
     self.accessLevel = getAccessLevel()
 
@@ -467,27 +476,25 @@ public final class AccountService: AccountServiceProtocol {
   /// updated on the view context. Only the requests run off the main thread
   @MainActor
   public func login(with token: String) async throws -> Account? {
+    let generation = signInGeneration
     let response: LoginResponse = try await provider.request(.login(token: token))
-
-    try self.keychain.set(response.token, key: .token)
 
     // Identify to RevenueCat with the server's canonical id (the account's
     // external_id) as the single source of truth, so a user signing in with
     // Apple lands on the same RevenueCat user as their other credentials, and the
     // server checks entitlements against the same customer
     let rcUserId = response.revenuecatId
-    let (customerInfo, _) = try await Purchases.shared.logIn(rcUserId)
-    UserDefaults.sharedDefaults.set(rcUserId, forKey: "rcUserId")
+    let purchases = try await signIn(token: response.token, revenueCatId: rcUserId, since: generation)
 
     if let existingAccount = self.getAccount() {
       // Preserve donation made flag from stored account
-      let donationMade = existingAccount.donationMade || !customerInfo.nonSubscriptions.isEmpty
+      let donationMade = existingAccount.donationMade || purchases.hasDonated
 
       self.updateAccount(
         id: rcUserId,
         email: response.email,
         donationMade: donationMade,
-        hasSubscription: !customerInfo.activeSubscriptions.isEmpty
+        hasSubscription: purchases.hasActiveSubscription
       )
     }
 
@@ -496,21 +503,17 @@ public final class AccountService: AccountServiceProtocol {
 
   @MainActor
   public func handlePasskeyLogin(response: PasskeyLoginResponse) async throws {
-    // Store the token
-    try self.keychain.set(response.token, key: .token)
-
     // Use revenuecat_id for RevenueCat (Apple ID if exists, otherwise public_id)
     let userId = response.revenuecatId
-    let (customerInfo, _) = try await Purchases.shared.logIn(userId)
-    UserDefaults.sharedDefaults.set(userId, forKey: "rcUserId")
+    let purchases = try await signIn(token: response.token, revenueCatId: userId, since: signInGeneration)
 
     // Update local account with subscription status from server
     let existingDonationMade = self.getAccount()?.donationMade ?? false
     self.updateAccount(
       id: userId,
       email: response.email,
-      donationMade: existingDonationMade || !customerInfo.nonSubscriptions.isEmpty,
-      hasSubscription: !customerInfo.activeSubscriptions.isEmpty
+      donationMade: existingDonationMade || purchases.hasDonated,
+      hasSubscription: purchases.hasActiveSubscription
     )
   }
 
@@ -522,21 +525,63 @@ public final class AccountService: AccountServiceProtocol {
     hasSubscription: Bool,
     donationMade: Bool
   ) async throws -> Account? {
-    // Store the token
-    try self.keychain.set(token, key: .token)
-    // Log in to RevenueCat
-    let (customerInfo, _) = try await Purchases.shared.logIn(accountId)
-    UserDefaults.sharedDefaults.set(accountId, forKey: "rcUserId")
+    let purchases = try await signIn(token: token, revenueCatId: accountId, since: signInGeneration)
 
     // Update local account
     self.updateAccount(
       id: accountId,
       email: email,
-      donationMade: donationMade || !customerInfo.nonSubscriptions.isEmpty,
-      hasSubscription: hasSubscription || !customerInfo.activeSubscriptions.isEmpty
+      donationMade: donationMade || purchases.hasDonated,
+      hasSubscription: hasSubscription || purchases.hasActiveSubscription
     )
 
     return self.getAccount()
+  }
+
+  /// Stores the server's token and signs RevenueCat in as `revenueCatId`, as one step: if
+  /// RevenueCat fails, the token that was there before comes back, and if the user signed out
+  /// meanwhile (`generation` is no longer current) neither is kept. So the server, RevenueCat and
+  /// the local account never end up on different users (BP-20261112-15). The token goes in
+  /// first: RevenueCat's customer update during its sign-in can turn sync on, and sync needs it
+  @MainActor
+  private func signIn(
+    token: String,
+    revenueCatId: String,
+    since generation: Int
+  ) async throws -> PurchasesSignIn {
+    guard generation == signInGeneration else { throw AccountError.signInInterrupted }
+
+    let previousToken: String? = try? keychain.get(.token)
+    try keychain.set(token, key: .token)
+
+    let purchases: PurchasesSignIn
+    do {
+      purchases = try await purchasesIdentity.logIn(revenueCatId)
+    } catch {
+      // After a sign-out the token is already gone, and must stay gone
+      if generation == signInGeneration {
+        restoreToken(previousToken)
+      }
+      throw error
+    }
+
+    guard generation == signInGeneration else {
+      // The sign-out removed the token and reset the account; RevenueCat signed in after it
+      try? keychain.remove(.token)
+      purchasesIdentity.logOut()
+      throw AccountError.signInInterrupted
+    }
+
+    UserDefaults.sharedDefaults.set(revenueCatId, forKey: "rcUserId")
+    return purchases
+  }
+
+  private func restoreToken(_ token: String?) {
+    if let token {
+      try? keychain.set(token, key: .token)
+    } else {
+      try? keychain.remove(.token)
+    }
   }
 
   public func loginIfUserExists(delegate: PurchasesDelegate) {
@@ -557,6 +602,7 @@ public final class AccountService: AccountServiceProtocol {
   }
 
   public func logout() throws {
+    signInGeneration += 1
     try self.keychain.remove(.token)
 
     self.updateAccount(
@@ -565,7 +611,7 @@ public final class AccountService: AccountServiceProtocol {
       hasSubscription: false
     )
 
-    Purchases.shared.logOut { _, _ in }
+    purchasesIdentity.logOut()
     UserDefaults.sharedDefaults.removeObject(forKey: "rcUserId")
 
     NotificationCenter.default.post(name: .logout, object: self)
