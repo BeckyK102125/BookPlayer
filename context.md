@@ -1,7 +1,7 @@
 # context.md - current snapshot
 
 Date: 2026-11-29
-Branch: `develop` (local commits ahead of GitHub: notes only, plus fix branches waiting for the Monday slot).
+Branch: `develop`, pushed Nov 29 at Becky's request (..d9eb1130); seven untested fix branches local only.
 
 ## Goal
 Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid, no data races, files under

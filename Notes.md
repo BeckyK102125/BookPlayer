@@ -2524,3 +2524,6 @@ until she decides.
   BookPlayerUITests stay XCTest; known bugs pinned with withKnownIssue (XCTExpectFailure in unmoved files).
   Migration plan: each target's step moves the test files it touches; Swift Testing runs under the same
   "Unit Tests" plan and -only-testing:BookPlayerTests (check CI picks it up on the first converted file).
+- Nov 29 ~12:15: develop pushed to GitHub at Becky's request (3ce97ca9..d9eb1130, fast-forward, 13 commits: notes,
+  context, CLAUDE.md Swift Testing rule). The seven untested branches (BP-14, -16, -11, -13, -15, -22, SyncService
+  split) stay local until tested.
