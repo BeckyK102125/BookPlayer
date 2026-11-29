@@ -2409,3 +2409,13 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
   finishes (the move must happen before the callback returns); the end matches by description, so a download
   that ends before its task returns still starts the next. New SingleFileDownloadServiceTests (3 tests, added to
   project.pbxproj next to SyncListSessionTests; plutil OK). Run: full suite, then TSan on the new class.
+- Nov 29 ~01:30: BP-20261112-16 written on fix/bp-20261112-16-hardcover-status-order (3268debd), NOT built or
+  tested (Pro closed). HardcoverService: each book's status updates are chained per relative path on the main
+  actor (statusUpdates, token clears the entry), so Read waits for an in-flight Currently Reading; after
+  InsertUserBook it re-reads the local Hardcover reference and keeps a link chosen meanwhile (id changed or
+  unlinked); local status uses max(current, new). updateExternalResources is internal for tests. Tests: new
+  HardcoverStatusOrderTests (order [2, 3] ends .read; link changed to 999 mid-request stands); HardcoverAPIStub
+  and HardcoverAPITestCase moved to BookPlayerTests/Support/HardcoverAPIStub.swift (non-private, per-request
+  delay, makeLibraryService hook). Both files added to project.pbxproj; plutil OK. Run in the Monday slot: full
+  suite, then TSan on HardcoverStatusOrderTests and the other Hardcover classes. HardcoverService.swift is 1026
+  lines (over 700 before this change; split later).

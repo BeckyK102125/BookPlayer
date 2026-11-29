@@ -1,6 +1,6 @@
 # context.md - current snapshot
 
-Date: 2026-11-28
+Date: 2026-11-29
 Branch: `develop`, pushed to GitHub Nov 29 at Becky's request (f206d6f7..5863dc63, fast-forward).
 
 ## Goal
@@ -32,7 +32,8 @@ VoiceOver and Zoom. Get develop ready for TestFlight build 7.
    Asked the Test Coordinator for his Console logs or 5 answers; check 2 (Michael shares) under way.
 1. BP-05, -12, -17/-18, -19 merged and pushed Nov 29 (suite 1973/0, TSan clean). Pro slots: Monday Nov 30
    22:00 to 23:50 (take at 22:00, no override; if sim 7B46F85F is booted, tell the resource lead). Run BP-14
-   (0b27a597): build, full suite, TSan on SingleFileDownloadServiceTests. Stop by 23:50, erase, release.
+   (0b27a597): build, full suite, TSan on SingleFileDownloadServiceTests; then BP-16 (3268debd on
+   fix/bp-20261112-16-hardcover-status-order): full suite, TSan on Hardcover tests. Stop by 23:50, erase, release.
    Wednesday Dec 2 12:05 to 15:20 (Becky, Nov 28): leftovers.
 3. Xcode install of develop on both iPhones when the testing coordinator (local_2c35a663) says Becky is
    ready; then send it the install commit. SR7-01, 07, 09 are queued there.
@@ -40,9 +41,9 @@ VoiceOver and Zoom. Get develop ready for TestFlight build 7.
 5. dd0bde92 (TestFlight 7 blocker): Michael's shares fail; needs Console logs ("Listen Together") from
    Michael's phone.
 5b. BP-12 merged into develop Nov 29 (c3a5d9ba): 1973/0, TSan clean. Pushed Nov 29.
-6. P2 items -11, -13, -15, -16, -22 next (Safe Alone). Needs Becky: -08, -09, -10, and the
+6. P2 items -11, -13, -15, -22 next (Safe Alone). Needs Becky: -08, -09, -10, and the
    BP-07 failed-archive message.
-7. Split files over 700 lines: SyncService.swift (1599), SharePlaySessionService.swift, SharePlaySessionService+Session.swift,
+7. Split files over 700 lines: SyncService.swift (1599), HardcoverService.swift (1026), SharePlaySessionService.swift, SharePlaySessionService+Session.swift,
    ListenerPlayer.swift (1075).
 8. Mark the new Listen Together strings for translation before a release.
 
