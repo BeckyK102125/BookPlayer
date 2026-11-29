@@ -28,23 +28,19 @@ VoiceOver and Zoom. Get develop ready for TestFlight build 7.
   -parallel-testing-enabled NO` on sim 7B46F85F, behind pro-slot.
 
 ## Next steps
-0. TestFlight 5.22.2 (7) from 28921549 uploaded Nov 28 (internal, Listen Together group). Test Coordinator has the
-   repeated-words and Michael's-share checks; record results in Start Testing.
-0b. Done Nov 29 (Becky's yes): BP-05, BP-17/-18, BP-19 merged into develop (131e5d5b..49d4c83c); suite 1970/0,
-   TSan clean. Pushed Nov 29. The Nov 30 and Dec 2 slots no longer need these branches.
-1. Booked Pro slot (resource lead, Nov 26): Monday Nov 30 22:00 to 23:50, unit tests only. Take pro-slot at
-   22:00 (no override); if sim 7B46F85F is still booted, tell the resource lead, don't shut it down. Run
-   develop 961d9827, fix/bp-20261112-05-logout-admission 8356e8b1, fix/bp-20261112-17-18-fetch-slot ee856c2b
-   (full suite each, then TSan on touched classes). Stop by 23:50, release, shut down and erase the sim.
-   Wednesday Dec 2 12:05 to 15:20 is also BookPlayer's (Becky, Nov 28): Monday leftovers, then
-   fix/bp-20261112-19-stale-bookmarks 18ce4dee (full suite, TSan on BookmarksViewModelTests).
+0. TestFlight 5.22.2 (7): check 1 (Nov 29) no repeated words on the sharer, but Michael (listener) heard nothing.
+   Asked the Test Coordinator for his Console logs or 5 answers; check 2 (Michael shares) under way.
+1. BP-05, -12, -17/-18, -19 merged and pushed Nov 29 (suite 1973/0, TSan clean). Pro slots: Monday Nov 30
+   22:00 to 23:50 (take at 22:00, no override; if sim 7B46F85F is booted, tell the resource lead). Run BP-14
+   (0b27a597): build, full suite, TSan on SingleFileDownloadServiceTests. Stop by 23:50, erase, release.
+   Wednesday Dec 2 12:05 to 15:20 (Becky, Nov 28): leftovers.
 3. Xcode install of develop on both iPhones when the testing coordinator (local_2c35a663) says Becky is
    ready; then send it the install commit. SR7-01, 07, 09 are queued there.
 4. Review Codex's Swift 6 SharePlay work when it's posted in chat.md (it may now start from develop).
 5. dd0bde92 (TestFlight 7 blocker): Michael's shares fail; needs Console logs ("Listen Together") from
    Michael's phone.
 5b. BP-12 merged into develop Nov 29 (c3a5d9ba): 1973/0, TSan clean. Pushed Nov 29.
-6. P2 items -11, -13 to -16, -22 next (Safe Alone). Needs Becky: -08, -09, -10, and the
+6. P2 items -11, -13, -15, -16, -22 next (Safe Alone). Needs Becky: -08, -09, -10, and the
    BP-07 failed-archive message.
 7. Split files over 700 lines: SyncService.swift (1599), SharePlaySessionService.swift, SharePlaySessionService+Session.swift,
    ListenerPlayer.swift (1075).

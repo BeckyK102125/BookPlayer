@@ -2402,3 +2402,10 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
   erased, slot released 00:40. Not merged. SyncService.swift is 1599 lines (over 700, pre-existing; split later).
 - Nov 29 (Becky: "Yes, merge"): BP-12 cherry-picked onto develop as c3a5d9ba; code tree equals the tested branch. Branch deleted. Not pushed.
 - Nov 29: develop pushed at Becky's request (4624d5a1..BP-12, fast-forward).
+- Nov 29 ~01:00: BP-20261112-14 written on fix/bp-20261112-14-download-ownership (0b27a597), NOT built or tested
+  (resource lead: no Pro after 01:15, Aquila from 02:00). SingleFileDownloadService: currentDownload (task
+  description) set on the main actor before awaiting networkClient.download, so a second start queues; folder per
+  task description in a Mutex (Synchronization, iOS 18+; app target only), read in the delegate when that task
+  finishes (the move must happen before the callback returns); the end matches by description, so a download
+  that ends before its task returns still starts the next. New SingleFileDownloadServiceTests (3 tests, added to
+  project.pbxproj next to SyncListSessionTests; plutil OK). Run: full suite, then TSan on the new class.
