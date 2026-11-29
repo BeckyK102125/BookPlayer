@@ -30,6 +30,8 @@ VoiceOver and Zoom. Get develop ready for TestFlight build 7.
 ## Next steps
 0. TestFlight 5.22.2 (7) from 28921549 uploaded Nov 28 (internal, Listen Together group). Test Coordinator has the
    repeated-words and Michael's-share checks; record results in Start Testing.
+0b. BP-05 and BP-17/-18 (cherry-picked on local test/bp-05-17-18-19): full suite 1970/0 with BP-19, TSan clean; ready
+   to merge with Becky's yes. BP-19: TSan race in its new test's mock (Notes.md, Nov 28); fix the test, rerun TSan.
 1. Booked Pro slot (resource lead, Nov 26): Monday Nov 30 22:00 to 23:50, unit tests only. Take pro-slot at
    22:00 (no override); if sim 7B46F85F is still booted, tell the resource lead, don't shut it down. Run
    develop 961d9827, fix/bp-20261112-05-logout-admission 8356e8b1, fix/bp-20261112-17-18-fetch-slot ee856c2b
@@ -52,6 +54,7 @@ VoiceOver and Zoom. Get develop ready for TestFlight build 7.
 - dd0bde92: Michael's free storage, iOS version and BookPlayer build.
 
 ## Constraints
+- Pro heavy work: `pro-slot take ... && <build/test>`, never `;`: a refused take must stop the work (Nov 28).
 - PlayerManager.swift and PlaybackEngine: Becky approves before implementation changes.
 - Never commit BuildConfiguration/Debug.xcconfig or Release.xcconfig. Leave the untracked .nova/ alone.
 - Simulator: iPhone 18 Pro 7B46F85F, behind ~/.local/bin/pro-slot.

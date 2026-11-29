@@ -2377,3 +2377,11 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
   lead at once; sim shut down and erased, files deleted. Fix: take and work are joined with && from now on.
 - Still to do before merging: TSan on the touched classes (BP-05 and BP-17/18 are concurrency changes), when the
   resource lead gives the slot.
+- TSan (23:24 to 23:27, slot from the resource lead, take && work): MediaServerFetchSlotTests (BP-17/-18) and
+  SyncQueueAdmissionTests (BP-05): 6 tests, clean. BookmarksViewModelTests (BP-19): "Swift access race" on
+  SyncServiceProtocolMock.syncBookmarksListRelativePathCallsCount, written from two generic-executor threads by the
+  overlapping A and B calls in testLateBookmarkSyncForPreviousBook_doesNotReplaceTheNewBooksList (the VM is main
+  actor; the protocol method is nonisolated async, so each call runs off main). The race is in the generated mock's
+  bookkeeping, which TSan stops on; not yet decided whether the test double or the VM's call should change. BP-19
+  stays unmerged until that's fixed and TSan is clean. Sim erased, slot released 23:27.
+- Rule for every chat (resource lead, Nov 28): join pro-slot take and the heavy work with &&, so a refusal stops it.
