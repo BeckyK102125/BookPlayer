@@ -2527,3 +2527,7 @@ until she decides.
 - Nov 29 ~12:15: develop pushed to GitHub at Becky's request (3ce97ca9..d9eb1130, fast-forward, 13 commits: notes,
   context, CLAUDE.md Swift Testing rule). The seven untested branches (BP-14, -16, -11, -13, -15, -22, SyncService
   split) stay local until tested.
+- Nov 29 ~12:20: at Becky's request the seven untested branches were pushed to GitHub as new branches, with
+  tracking: fix/bp-20261112-14-download-ownership, -16-hardcover-status-order, -11-backup-snapshot,
+  -13-chapter-server-identity, -15-login-rollback, -22-share-staging, refactor/split-sync-service. Still untested
+  (Monday slot); any fix from the test run goes on top as a new commit, pushed fast-forward.
