@@ -38,7 +38,8 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
    ready; then send it the install commit. SR7-01, 07, 09 are queued there.
 4. Swift 6 migration (Notes.md Nov 29 plan; this lead owns it): strict-concurrency baseline build (command-line
    override, no project change) on the develop tip in the Wednesday Dec 2 slot; branch swift6/migration once
-   the fix branches merge (merging needs Becky's yes), then the splits, then target by target.
+   the fix branches merge (merging needs Becky's yes), then the splits, then target by target. New tests in
+   Swift Testing (Becky, Nov 29; CLAUDE.md).
 5. dd0bde92 (TestFlight 7 blocker): Michael's shares fail; needs Console logs ("Listen Together") from
    Michael's phone.
 6. Safe Alone P2 queue written (all wait for the Monday slot). Needs Becky: -08, -09, -10, and the
@@ -49,7 +50,6 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
 8. Mark the new Listen Together strings for translation before a release.
 
 ## Open questions for Becky
-- Swift Testing for new tests, XCTest files moved only when touched (Notes Nov 29 ~11:50): yes?
 - dd0bde92: Michael's free storage, iOS version and BookPlayer build.
 - Tests: keep XCTest (project rule, upstream) or move new tests to Swift Testing (global rule)?
 

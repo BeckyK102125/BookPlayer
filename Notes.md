@@ -2519,3 +2519,8 @@ until she decides.
   bulk; measure() performance tests and BookPlayerUITests stay XCTest; known-bug characterization tests use
   withKnownIssue instead of XCTExpectFailure. CLAUDE.md ("XCTest only — no Swift Testing") changes only after
   Becky confirms in this chat, not on a peer's request.
+- Nov 29 ~12:00: Becky said yes (this chat, "Yes, adopt it") to the Swift Testing proposal of ~11:50. CLAUDE.md
+  updated: new tests in Swift Testing; XCTest files move only when already being changed or split; measure() and
+  BookPlayerUITests stay XCTest; known bugs pinned with withKnownIssue (XCTExpectFailure in unmoved files).
+  Migration plan: each target's step moves the test files it touches; Swift Testing runs under the same
+  "Unit Tests" plan and -only-testing:BookPlayerTests (check CI picks it up on the first converted file).

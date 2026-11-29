@@ -440,8 +440,9 @@ The four skip-interval statics are `nonisolated`.
 - **Characterization tests pin load and playback** (`PlayerManagerCharacterizationTests`). They inject
   `ControlledPlayer` / `ControlledPlayerItem` (`BookPlayerTests/Support/PlayerTestDoubles.swift`) through the
   `engine` init parameter (an `AVPlayerEngine(makePlayer:makePlayerItem:)`), and every test ends checking each item's
-  `status` observers were added and removed in pairs. Known bugs are asserted correct inside `XCTExpectFailure`; a fix makes
-  that expectation fail, so remove it in the same change.
+  `status` observers were added and removed in pairs. Known bugs are asserted correct inside `XCTExpectFailure`
+  (`withKnownIssue` once the file moves to Swift Testing); a fix makes that expectation fail, so remove it in the
+  same change.
 - **Chapter ends are observed, not polled.** When a file reaches the player, `observeChapterEnds(inFileOf:)`
   registers engine boundary observers at the ends of the chapters in that file, all but its last, which
   `playerDidFinishPlaying` takes. With the end-of-chapter timer on, a crossing (`handleChapterEnd`) saves the next
@@ -901,7 +902,11 @@ data, and share the error type `MediaServerIntegration/IntegrationError.swift` (
 - **Mocks are Sourcery `AutoMockable`:** mark a protocol `/// sourcery: AutoMockable`; output is
   `BookPlayer/Generated/AutoMockable.generated.swift` (**DO NOT EDIT**, SwiftLint-excluded, regenerate via
   Sourcery over `Templates/AutoMockable.stencil`). A protocol change needs regeneration or the test target won't
-  build. **New service logic should come with a test** in `BookPlayerTests/` (XCTest only — no Swift Testing).
+  build. **New service logic should come with a test** in `BookPlayerTests/`. **New tests use Swift Testing**
+  (Becky, Nov 29 2026). Existing XCTest files stay, and move to Swift Testing only when a file is already being
+  changed or split, never in bulk. Performance tests (`measure`) and `BookPlayerUITests` stay XCTest (Swift
+  Testing has no equivalent). A known bug is pinned with `withKnownIssue` in Swift Testing (`XCTExpectFailure`
+  in a file not yet moved).
 - **App Group correctness:** data/defaults/files shared with widgets/watch/extension must use the App Group
   container / `UserDefaults.sharedDefaults`, not `.standard`. The App Group id
   `group.$(BP_BUNDLE_IDENTIFIER).files` must stay consistent across the app, watch, widgets, and share-extension
