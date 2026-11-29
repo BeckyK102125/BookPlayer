@@ -1,14 +1,16 @@
 # context.md - current snapshot
 
-Date: 2026-11-25
-Branch: `develop`, local, not pushed. Becky said "Yes, merge both" today: fix/bp-20261112-high (229dfd63,
-6be026a4) and fix/sr6-01-rejoin-other-audio (c64cdaf7) merged in with --no-ff. origin/develop is c6057686.
+Date: 2026-11-28
+Branch: `develop` at 28921549 plus notes, local, not pushed (origin/develop c6057686).
 
 ## Goal
 Listen Together: share downloaded audiobooks, keep playback and own-copy progress in sync, and support
 VoiceOver and Zoom. Get develop ready for TestFlight build 7.
 
 ## Last work
+- November 28: Listen Together repeated words on the sharer fixed (precise sharer time, own seek echoes ignored,
+  Play uses the command's host time) and "Download This Book First" instead of Listen Together vanishing for a
+  book not on the phone (dd0bde92, Michael). Commit 28921549, fast-forwarded into develop.
 - November 25: both tested fix branches merged into develop. Code merged without conflicts (the branches
   touch different files; merged code equals the union of the two tested trees). Notes.md combined in date
   order; context.md rewritten.
@@ -22,6 +24,8 @@ VoiceOver and Zoom. Get develop ready for TestFlight build 7.
 - November 17 to 18: SR7 audit fixes (SR7-01 to -11) on develop.
 
 ## Test results
+- 2026-11-28 develop 28921549 (includes everything merged Nov 25), sim 7B46F85F, no parallel: 1962 tests, 0
+  failures; TSan on 6 SharePlay and player classes: 155 clean.
 - 2026-11-24 fix/bp-20261112-high 24d5f366, iPhone 18 Pro sim, no parallel testing: 1949 tests, 0
   failures; TSan on the 4 touched classes: 18 tests clean.
 - 2026-11-24 fix/sr6-01-rejoin-other-audio, same setup: 1939 tests, 0 failures; TSan on ListenerPlayerTests
@@ -31,6 +35,9 @@ VoiceOver and Zoom. Get develop ready for TestFlight build 7.
   -parallel-testing-enabled NO` on sim 7B46F85F, behind pro-slot.
 
 ## Next steps
+0. TestFlight 5.22.2 (7) from 28921549: archive failed, Xcode has no Apple account on the Pro. After Becky signs
+   in (Xcode, Settings, Accounts), take pro-slot, archive with CURRENT_PROJECT_VERSION=7 MARKETING_VERSION=5.22.2
+   (recipe in Notes.md, build 6), upload internal only, then send the Test Coordinator the two scenarios.
 1. Booked Pro slot (resource lead, Nov 26): Monday Nov 30 22:00 to 23:50, unit tests only. Take pro-slot at
    22:00 (no override); if sim 7B46F85F is still booted, tell the resource lead, don't shut it down. Run
    develop 961d9827, fix/bp-20261112-05-logout-admission 8356e8b1, fix/bp-20261112-17-18-fetch-slot ee856c2b
@@ -51,6 +58,7 @@ VoiceOver and Zoom. Get develop ready for TestFlight build 7.
 8. Mark the new Listen Together strings for translation before a release.
 
 ## Open questions for Becky
+- Sign in to Xcode on the Pro so TestFlight 7 can be uploaded.
 - dd0bde92: Michael's free storage, iOS version and BookPlayer build.
 
 ## Constraints

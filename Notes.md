@@ -2331,3 +2331,30 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
 
 - Becky: "Tell them you get wednesday". Told the resource lead: Wednesday Dec 2 12:05 to 15:20 is a firm BookPlayer
   slot (headless unit tests, sim 7B46F85F) for Monday leftovers and the BP-19 branch 18ce4dee. Monday's slot stays.
+
+## 2026-11-28 (Pro, BookPlayer Lead): repeated words and Michael's shares; TestFlight 7 blocked on Xcode sign-in
+
+- Becky (TestFlight 6): sharing with Michael, both with the book, her phone (the sharer) repeats a word in most
+  sentences; and Michael can't share. She gave permission to do whatever is needed now and asked for a TestFlight
+  build when ready. Pro used during her time with PRO_SLOT_BECKY_SAID=1 after Codex Circuit 42 released it; resource
+  lead told.
+- Repeated words, cause: SharerPlaybackTarget.bookTime came from PlayerManager's 1 s tick (up to 1 s behind the
+  audio). Asserts and re-asserts coordinated seeks to that old place; their echoes came back as seek commands and the
+  sharer jumped back more than 0.5 s, replaying words. Play commands also ignored hostClockTime.
+- Fix (branch fix/listen-together-repeated-words, 28921549, fast-forwarded into develop):
+  PlayerManager.preciseBookTime (engine clock, nil while not ready or seeking; mock regenerated with Sourcery);
+  sharer remembers its own coordinated seeks (10 s, each used once) and ignores their echoes; bridge Play moves the
+  item time on by the time since the command (groupTime, never back).
+- Tried and abandoned: the same echo skip on the listener. Two tests failed
+  (testListenerJumpIntoMissingPieceIsCoordinatedBeforeSuspending, testListenerAsksForTheMissingPieceAndTheSharerSendsItFirst):
+  the listener relies on the echo of its own seek to move into a piece it doesn't have yet. Listener left unchanged.
+- dd0bde92 (Michael can't share): the More menu left Listen Together out, with no reason, when any file of the book
+  isn't on the phone (synced from the cloud or streamed). Matches Becky's Oct 12 decision "streamed-book Download this
+  book first": the option now stays and shows "Download This Book First" (English in every locale, needs
+  translating). Unconfirmed that this is Michael's case: needs him to retest.
+- Tests: full suite 1962 tests, 0 failures (sim 7B46F85F, no parallel); TSan on SharerPlaybackTarget, bridge,
+  SharingSheet, SharePlayMenu, BookSplitter, PlayerManagerCharacterization tests: 155 clean.
+- TestFlight 5.22.2 (7) archive from 28921549 failed: "No Accounts: Add a new account in Accounts settings" (Xcode
+  has no Apple account signed in on the Pro). Needs Becky to sign in (Xcode, Settings, Accounts), then rerun the
+  build-6 recipe with CURRENT_PROJECT_VERSION=7 MARKETING_VERSION=5.22.2. Worktree, archive, logs deleted; sim
+  erased; pro-slot released.
