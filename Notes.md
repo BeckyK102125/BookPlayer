@@ -2365,3 +2365,15 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
   share / Download This Book First).
 - Becky: "push develop to GitHub now". Fetched; origin/develop c6057686 was an ancestor, so pushed fast-forward:
   c6057686..575d85a2 (24 commits, tested at 28921549: 1962 tests, 0 failures).
+
+## 2026-11-28 (Pro, BookPlayer Lead): BP-05, -17/-18, -19 tested together; ran without the Pro lock (mistake)
+
+- Becky: "work on the next Safe Alone item while we wait". BP-20261112-06 is already fixed upstream (ee856c2b note),
+  so the next work was testing the three untested fix branches. Test branch test/bp-05-17-18-19 from develop
+  f206d6f7 with only their code commits cherry-picked (3cd57f4f, 8c9931db, 18ce4dee -> 94ac0680, ceee8685, 8ae35203;
+  the branches' own notes commits left out). Full suite, sim 7B46F85F, no parallel: 1970 tests, 0 failures.
+- Mistake: pro-slot take was refused ("Held: Claude Benthos Braille ... since Sat 23:20") but the command went on
+  (take and build joined with ;), so the build and tests ran alongside Benthos for about 6 minutes. Told the resource
+  lead at once; sim shut down and erased, files deleted. Fix: take and work are joined with && from now on.
+- Still to do before merging: TSan on the touched classes (BP-05 and BP-17/18 are concurrency changes), when the
+  resource lead gives the slot.
