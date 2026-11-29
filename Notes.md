@@ -2363,3 +2363,5 @@ Becky said "Yes, fix them" for the two High findings of the SR7 audit (Review.md
   (7). Exported app-store-connect/upload, internal testing only: "Upload succeeded". No automatic release. Worktree,
   archive, export and logs deleted; pro-slot released. Next: Test Coordinator checks (repeated words, Michael's
   share / Download This Book First).
+- Becky: "push develop to GitHub now". Fetched; origin/develop c6057686 was an ancestor, so pushed fast-forward:
+  c6057686..575d85a2 (24 commits, tested at 28921549: 1962 tests, 0 failures).

@@ -1,7 +1,7 @@
 # context.md - current snapshot
 
 Date: 2026-11-28
-Branch: `develop` at 28921549 plus notes, local, not pushed (origin/develop c6057686).
+Branch: `develop`, pushed to GitHub Nov 28 at Becky's request (c6057686..575d85a2, fast-forward).
 
 ## Goal
 Listen Together: share downloaded audiobooks, keep playback and own-copy progress in sync, and support
@@ -36,8 +36,7 @@ VoiceOver and Zoom. Get develop ready for TestFlight build 7.
    (full suite each, then TSan on touched classes). Stop by 23:50, release, shut down and erase the sim.
    Wednesday Dec 2 12:05 to 15:20 is also BookPlayer's (Becky, Nov 28): Monday leftovers, then
    fix/bp-20261112-19-stale-bookmarks 18ce4dee (full suite, TSan on BookmarksViewModelTests).
-2. Push develop (fast-forward) once its Nov 30 suite passes: Becky said yes on Nov 28. If anything fails,
-   don't push; report it.
+2. Done: develop pushed Nov 28 (Becky: "push develop to GitHub now").
 3. Xcode install of develop on both iPhones when the testing coordinator (local_2c35a663) says Becky is
    ready; then send it the install commit. SR7-01, 07, 09 are queued there.
 4. Review Codex's Swift 6 SharePlay work when it's posted in chat.md (it may now start from develop).
