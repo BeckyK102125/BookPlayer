@@ -361,11 +361,21 @@ public final class SyncService: SyncServiceProtocol, BPLogger {
     // Taken before asking: a logout or a lapse while the answer is on its way ends the session,
     // and the old account's listing must then leave the library alone (BP-20261112-04)
     let session = currentSyncSession()
+    // Also before asking: an item imported or moved here while the listing is on its way isn't in
+    // it, and must not be removed as one the server dropped (SR11-02)
+    let localItemsBeforeRequest = await libraryService.getItemIdentifiers(at: relativePath)
     let response = try await fetchContents(at: relativePath)
 
-    try await processContentsResponse(response, parentFolder: relativePath, canDelete: true, session: session)
+    let removalsDeferred = try await processContentsResponse(
+      response,
+      parentFolder: relativePath,
+      canDelete: true,
+      session: session,
+      localItemsBeforeRequest: localItemsBeforeRequest
+    )
 
-    guard isSameSyncSession(session) else { return }
+    // Deferred removals leave the timestamp unset, so the next refresh isn't throttled
+    guard !removalsDeferred, isSameSyncSession(session) else { return }
     UserDefaults.standard.set(
       Date().timeIntervalSince1970,
       forKey: "\(Constants.UserDefaults.lastSyncTimestamp)_\(relativePath ?? "library")"
@@ -420,17 +430,21 @@ public final class SyncService: SyncServiceProtocol, BPLogger {
   /// Applies a listing to the library. Each step first checks that `session` (taken before the
   /// listing was asked for) is still the current one: after a logout or a lapse it stops, so an
   /// old account's listing can't change the library or queue work for the next account.
+  /// With `canDelete`, only items in `localItemsBeforeRequest` (when given) may be removed. Returns
+  /// true when removals were left for a later refresh because sync work was queued meanwhile.
+  @discardableResult
   func processContentsResponse(
     _ response: ContentsResponse,
     parentFolder: String?,
     canDelete: Bool,
-    session: Int
-  ) async throws {
-    guard isSameSyncSession(session) else { return }
+    session: Int,
+    localItemsBeforeRequest: Set<String>? = nil
+  ) async throws -> Bool {
+    guard isSameSyncSession(session) else { return false }
     // An empty listing is still the server's answer for this folder: with deletion allowed it
     // removes every local item there, as a listing missing them would (BP-20261112-12). A failed
     // request or an undecodable answer throws before here, so it never empties a folder.
-    guard !response.content.isEmpty || canDelete else { return }
+    guard !response.content.isEmpty || canDelete else { return false }
 
     var completeItemsDict = Dictionary(response.content.map { ($0.relativePath, $0) }) { first, _ in first }
     var missingUuidsDict: [String: String] = [:]
@@ -451,25 +465,37 @@ public final class SyncService: SyncServiceProtocol, BPLogger {
 
     await libraryService.updateInfo(for: filteredItemsDict, parentFolder: parentFolder)
 
-    guard isSameSyncSession(session) else { return }
+    guard isSameSyncSession(session) else { return false }
     await libraryService.storeNewItems(from: completeItemsDict, parentFolder: parentFolder)
 
+    var removalsDeferred = false
     if canDelete {
-      guard isSameSyncSession(session) else { return }
-      await libraryService.removeItems(notIn: Array(completeItemsDict.keys), parentFolder: parentFolder)
+      guard isSameSyncSession(session) else { return false }
+      // A refresh starts only with the sync lane empty. Work queued since (an import's upload, a
+      // move) can name items the listing predates: the next refresh, which waits for it, removes
+      if await jobManager.queuedJobsCount() > 0 {
+        removalsDeferred = true
+      } else {
+        await libraryService.removeItems(
+          notIn: Array(completeItemsDict.keys),
+          parentFolder: parentFolder,
+          onlyAmong: localItemsBeforeRequest
+        )
+      }
     }
 
     /// Only handle if the last item played is stored in the local library
     /// Note: we cannot just store the item, because we lack the info of the possible parent folders
-    guard isSameSyncSession(session) else { return }
+    guard isSameSyncSession(session) else { return removalsDeferred }
     if let lastItemPlayed = response.lastItemPlayed,
       await libraryService.itemExists(for: lastItemPlayed.relativePath)
     {
       try await handleSyncedLastPlayed(item: lastItemPlayed)
     }
 
-    guard isSameSyncSession(session) else { return }
+    guard isSameSyncSession(session) else { return removalsDeferred }
     await jobManager.scheduleMatchUuidsJob(uuidsDict: missingUuidsDict)
+    return removalsDeferred
   }
 
   func handleSyncedLastPlayed(item: SyncableItem) async throws {
