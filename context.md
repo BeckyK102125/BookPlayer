@@ -1,6 +1,6 @@
 # context.md - current snapshot
 
-Date: 2026-11-29
+Date: 2026-11-30
 Branch: `develop`, pushed Nov 29 at Becky's request; the seven untested fix branches pushed too (Becky).
 
 ## Goal
@@ -8,6 +8,9 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
 700 lines (Becky, Nov 29; plan in Notes.md Nov 29). Meanwhile: TestFlight build 7.
 
 ## Last work
+- November 30: reviewed Anti-Gravity's swift6/antigravity-refactor (8 commits, local only, untested): faithful
+  splits, pbxproj right, 1758 tests kept; clashes with BP-16 and BP-13 (Notes.md Nov 30). SR11-02 fix a57c7d28 on
+  fix/sr11-02-refresh-race (stacked on the split); SR11-01 Needs Becky (BP-07 wording).
 - November 29: Becky's decisions: Swift 6 migrated in place target by target (reverses Nov 23), concurrency-only
   PlayerManager changes approved, Claude takes Listen Together Swift 6 from Codex (told in chat.md). Start
   Testing project renamed "BookPlayer app - Becky Fork" (same id). No build (Becky's time).
@@ -32,7 +35,8 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
    fix/bp-20261112-11-backup-snapshot): TSan on DatabaseBackupTests; then BP-13 (1a2aa8e1 on
    fix/bp-20261112-13-chapter-server-identity); then BP-15 (7f0a41e8 on fix/bp-20261112-15-login-rollback):
    TSan on AccountSignInTests; then BP-22 (6746a15b on fix/bp-20261112-22-share-staging); then the
-   SyncService split. Full suite each. Stop by 23:50, erase, release.
+   SyncService split, then SR11-02 (a57c7d28, on top of it): TSan on SyncListSessionTests and
+   LibraryServiceBackupTests. Full suite each. Stop by 23:50, erase, release.
    Wednesday Dec 2 12:05 to 15:20 (Becky, Nov 28): leftovers, then the Swift 6 baseline (item 4).
 3. Xcode install of develop on both iPhones when the testing coordinator (local_2c35a663) says Becky is
    ready; then send it the install commit. SR7-01, 07, 09 are queued there.
@@ -45,13 +49,13 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
 6. Safe Alone P2 queue written (all wait for the Monday slot). Needs Becky: -08, -09, -10, and the
    BP-07 failed-archive message.
 7. Split files over 700 lines: SyncService.swift split on refactor/split-sync-service (4f8a80d3, untested;
-   build both Kits). Still to do: HardcoverService.swift (1026, after BP-16 merges), SharePlaySessionService.swift, SharePlaySessionService+Session.swift,
-   ListenerPlayer.swift (1075).
+   build both Kits). Anti-Gravity has split everything else on swift6/antigravity-refactor (untested); redo its
+   HardcoverService and LibraryService splits after BP-16 and BP-13 merge.
 8. Mark the new Listen Together strings for translation before a release.
 
 ## Open questions for Becky
 - dd0bde92: Michael's free storage, iOS version and BookPlayer build.
-- Tests: keep XCTest (project rule, upstream) or move new tests to Swift Testing (global rule)?
+- Merge order: fix branches into develop first, then rebase Anti-Gravity's splits (redo the two that clash)?
 
 ## Constraints
 - Pro heavy work: `pro-slot take "BookPlayer lead" "<what>" && <build/test>` (exact name: bookings), never `;`.

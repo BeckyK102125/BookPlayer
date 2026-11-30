@@ -2531,3 +2531,33 @@ until she decides.
   tracking: fix/bp-20261112-14-download-ownership, -16-hardcover-status-order, -11-backup-snapshot,
   -13-chapter-server-identity, -15-login-rollback, -22-share-staging, refactor/split-sync-service. Still untested
   (Monday slot); any fix from the test run goes on top as a new commit, pushed fast-forward.
+
+## 2026-11-30 (Pro, BookPlayer lead)
+
+- Reviewed Anti-Gravity's swift6/antigravity-refactor (8 commits c502a378..901fa1df, local only, authored as
+  Becky with no agent trailer, no notes entries, main checkout left on that branch). Method: per-commit line
+  multiset of removed vs added Swift lines (scratchpad ag/ms.py), pbxproj build-file counts per new file,
+  test-function counts, `git merge-tree` against each fix branch, iOS 26 SDK header for NSUserDefaults.
+  Right: every non-generated Swift file <= 700 lines; moves verbatim apart from private -> internal and the
+  listed concurrency edits; every new file registered once, Shared/ ones in both Kits; plutil OK; no build
+  settings touched; 1758 XCTest functions before and after, same names; KeychainKeys Sendable, per-call JSON
+  coders, six static var -> let with no writers, UserDefaults nonisolated(unsafe) justified (not Sendable in
+  the SDK, commented); SyncService split identical to refactor/split-sync-service (merges clean).
+  Wrong / open: never built or tested; conflicts with BP-16 (HardcoverService + tests + pbxproj) and BP-13
+  (LibraryService, LibraryServiceTests, ImportOperationTests); ~200 private members widened (PlayerManager
+  itemLoad/retryBudget/clockState/playableChapterSubscription; SharePlaySessionService @Published setters now
+  internal(set) app-wide); project CLAUDE.md still says PlayerManager ~2000 lines; SyncableItem and
+  SyncableExternalResource keep static var fetchRequestProperties. Nothing changed on its branch. Asked Becky:
+  merge the fix branches first, then redo the two clashing splits.
+- Morning hand-off received. Start Testing triage: SR11-01 (failed archive offered again) Needs Becky (BP-07
+  wording), commented. SR11-02 Safe Alone, fixed.
+- SR11-02 (ef203102): fix/sr11-02-refresh-race, a57c7d28, worktree ../BookPlayer-sr11-02, stacked on
+  refactor/split-sync-service (so it applies to the split files). syncListContents reads the level's paths
+  before asking; LibraryService.removeItems(notIn:parentFolder:onlyAmong:) removes only items from that
+  snapshot, read and deleted in one background-context step (new LibrarySyncProtocol methods; not
+  AutoMockable, LibraryService is the only conformer); processContentsResponse re-checks the sync lane before
+  removing and, if work was queued meanwhile, defers removals and leaves the throttle timestamp unset. No new
+  Core Data field (a creation date would need model v13). Two XCTest tests added to the existing
+  SyncListSessionTests class (kept XCTest: the class's held-listing setup is shared; it moves to Swift Testing
+  with the whole file). `swiftc -parse` OK; not built. Monday slot: after the split, TSan on
+  SyncListSessionTests and LibraryServiceBackupTests.
