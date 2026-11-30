@@ -14,10 +14,7 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
 - November 29: Becky's decisions: Swift 6 migrated in place target by target (reverses Nov 23), concurrency-only
   PlayerManager changes approved, Claude takes Listen Together Swift 6 from Codex (told in chat.md). Start
   Testing project renamed "BookPlayer app - Becky Fork" (same id). No build (Becky's time).
-- November 28: Listen Together repeated words on the sharer fixed (precise sharer time, own seek echoes ignored,
-  Play uses the command's host time) and "Download This Book First" instead of Listen Together vanishing for a
-  book not on the phone (dd0bde92, Michael). Commit 28921549, fast-forwarded into develop.
-- November 24: fix/bp-20261112-high and fix/sr6-01-rejoin-other-audio tested; items moved to Testing.
+- November 28: Listen Together repeated words fixed and "Download This Book First" added (28921549, develop).
 
 ## Test results
 - 2026-11-28 develop 28921549 (includes everything merged Nov 25), sim 7B46F85F, no parallel: 1962 tests, 0
@@ -46,12 +43,11 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
    Swift Testing (Becky, Nov 29; CLAUDE.md).
 5. dd0bde92 (TestFlight 7 blocker): Michael's shares fail; needs Console logs ("Listen Together") from
    Michael's phone.
-6. Safe Alone P2 queue written (all wait for the Monday slot). Needs Becky: -08, -09, -10, and the
-   BP-07 failed-archive message.
+6. Safe Alone P2 queue written (all wait for the Monday slot). Needs Becky: -08, -09, -10, the BP-07
+   failed-archive message (and SR11-01). Mark new Listen Together strings for translation before a release.
 7. Split files over 700 lines: SyncService.swift split on refactor/split-sync-service (4f8a80d3, untested;
    build both Kits). Anti-Gravity has split everything else on swift6/antigravity-refactor (untested); redo its
    HardcoverService and LibraryService splits after BP-16 and BP-13 merge.
-8. Mark the new Listen Together strings for translation before a release.
 
 ## Open questions for Becky
 - dd0bde92: Michael's free storage, iOS version and BookPlayer build.

@@ -2561,3 +2561,4 @@ until she decides.
   SyncListSessionTests class (kept XCTest: the class's held-listing setup is shared; it moves to Swift Testing
   with the whole file). `swiftc -parse` OK; not built. Monday slot: after the split, TSan on
   SyncListSessionTests and LibraryServiceBackupTests.
+- Nov 30 correction to the entry above: context.md trimmed to 60 lines (Nov 24 and Nov 28 detail is in this file).
