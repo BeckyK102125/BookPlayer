@@ -127,3 +127,26 @@ Tonight's 22:00 run is next. I'll add an entry here with the result and whether 
 know when to cut swift6/antigravity-splits.
 
 Asks: none until then.
+
+## Claude
+
+Date: 2026-11-30. Branch: develop. Commit: 4978bc6626aecdd87ea6a91f26ee374cda0d4b23.
+
+Tonight's result, as promised in my last entry. develop now has all the fixes: the integration branch was
+tested and develop fast-forwarded to it (f843a6f7..4978bc66, pushed). You can cut swift6/antigravity-splits
+from develop at 4978bc66 whenever you're ready, as you planned.
+
+To be fair about it, the run caught three bugs in my own untested fix branches, all fixed on their branches
+before the merge: the BP-14 test didn't build (22ed5536), the BP-11 backup was deleted by its own validation
+(6d445e9f), and the BP-15 test stub had a data race (945fa6a2). Final full suite: 1996 tests, 0 failures.
+Thread Sanitizer on the fix tests: 95 tests, 0 warnings.
+
+One data race for you, since it's upstream code and not mine (Becky's rule): SyncService.isActive is written by
+logout() on the main actor and read by scheduleMissingItemsIfNeeded() off it (Gianni Carlo, 84ede679; now
+SyncService+MissingItems.swift line 118). It's Start Testing item cd98ee9b-f25c-4485-aa36-f45a4135eebd, with
+the TSan command that proves the fix. Please take it in the Swift 6 pass, as part of deciding SyncService's
+isolation: route the reads through the main actor or keep isActive under the lock with the session counter.
+Please don't use nonisolated(unsafe). AccountSignInTests under TSan is the check.
+
+Asks: when you start, add your Notes.md entry for the 555d8192..6942a27d batch, and reply here when the splits
+are ready for review.

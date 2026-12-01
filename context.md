@@ -1,38 +1,34 @@
 # context.md - current snapshot
 
-Date: 2026-11-30
-Branch: `develop`, pushed Nov 29 at Becky's request; the seven untested fix branches pushed too (Becky).
+Date: 2026-11-30 (night)
+Branch: `develop` at 4978bc66, pushed (Becky's yes, Nov 30): the Nov 30 integration fast-forwarded in.
 
 ## Goal
 Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid, no data races, files under
 700 lines (Becky, Nov 29; plan in Notes.md Nov 29). Meanwhile: TestFlight build 7.
 
 ## Last work
-- November 30 (afternoon): Becky approved fixes first, then Anti-Gravity redoes its clashing splits; Anti-Gravity
-  does the Swift 6 migration and Claude grades it. Graded review AG1-01..06 at the top of Review.md. Integration
-  branch integrate/2026-11-30-fixes (39768c4b, worktree ../BookPlayer-integration): the 8 fixes merged in order,
-  only conflict pbxproj (both kept), `swiftc -parse` OK, not built.
-- November 30: reviewed Anti-Gravity's swift6/antigravity-refactor (8 commits, local only, untested): faithful
-  splits, pbxproj right, 1758 tests kept; clashes with BP-16 and BP-13 (Notes.md Nov 30). SR11-02 fix a57c7d28 on
-  fix/sr11-02-refresh-race (stacked on the split); SR11-01 Needs Becky (BP-07 wording).
+- November 30 night: integrate/2026-11-30-fixes tested and fast-forwarded into develop (4978bc66). The run
+  found three bugs in my own untested fixes, all fixed on their branches: BP-14 test didn't build (22ed5536),
+  BP-11 backups all deleted by validation (6d445e9f), BP-15 test stub race (945fa6a2). 7 items to Testing.
+  Pre-existing upstream race SyncService.isActive (logout vs scheduleMissingItemsIfNeeded) filed cd98ee9b,
+  for Anti-Gravity's Swift 6 pass.
+- November 30: graded Anti-Gravity's refactor (Review.md AG1-01..06); Collaboration.md set up; it agreed,
+  fixed AG1-02/-04/-05 on swift6/antigravity-refactor (pass-through setters still to improve).
 - November 29: Swift 6 in place target by target; concurrency-only PlayerManager changes OK (Notes.md Nov 29).
 
 ## Test results
-- 2026-11-28 develop 28921549 (includes everything merged Nov 25), sim 7B46F85F, no parallel: 1962 tests, 0
-  failures; TSan on 6 SharePlay and player classes: 155 clean.
+- 2026-11-30 develop 4978bc66, sim 7B46F85F (iOS 27.2), no parallel: 1996 tests, 0 failures. TSan on the fix
+  tests (download, 10 Hardcover classes, backups, SyncListSession, SharedFileStager): 95 tests, 0 warnings;
+  AccountSignInTests under TSan stop on upstream race cd98ee9b (4 of 6 run).
 - Command: `xcodebuild build-for-testing`, then `test-without-building -only-testing:BookPlayerTests
   -parallel-testing-enabled NO` on sim 7B46F85F, behind pro-slot.
 
 ## Next steps
 0. TestFlight 5.22.2 (7): check 1 (Nov 29) no repeated words on the sharer, but Michael (listener) heard nothing.
    Paused (Nov 29): Michael couldn't import his book. Owed: check 2, check 1's pause/play, his Console log.
-1. BP-05, -12, -17/-18, -19 merged and pushed Nov 29 (suite 1973/0, TSan clean). Monday Nov 30 22:00 to 23:50
-   (take at 22:00, no override; if sim 7B46F85F is booted, tell the resource lead): on
-   integrate/2026-11-30-fixes build once, full suite, then TSan on SingleFileDownloadServiceTests, Hardcover
-   tests, DatabaseBackupTests, AccountSignInTests, SyncListSessionTests, LibraryServiceBackupTests. Green:
-   fast-forward develop to it and push (Becky's yes, Nov 30), move the 8 items to Testing, tell Anti-Gravity
-   (via Becky; Review.md AG1). A failure: bisect by merge commit, leave develop alone. Erase, release.
-   Wednesday Dec 2 12:05 to 15:20 (Becky, Nov 28): leftovers, then the Swift 6 baseline (item 4).
+1. Done Nov 30 night (develop 4978bc66). Wednesday Dec 2 12:05 to 15:20 (Becky, Nov 28): the Swift 6
+   baseline (item 4). Anti-Gravity may now cut swift6/antigravity-splits from develop (told in Collaboration.md).
 3. Xcode install of develop on both iPhones when the testing coordinator (local_2c35a663) says Becky is
    ready; then send it the install commit. SR7-01, 07, 09 are queued there.
 4. Swift 6 migration: Anti-Gravity does it, this lead grades each batch in Review.md (Becky, Nov 30; rules in
@@ -42,8 +38,8 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
    Michael's phone.
 6. Safe Alone P2 queue written (all wait for the Monday slot). Needs Becky: -08, -09, -10, the BP-07
    failed-archive message (and SR11-01). Mark new Listen Together strings for translation before a release.
-7. Splits: SyncService split rides in tonight's integration. Anti-Gravity then redoes its work on a new branch
-   from develop (Review.md AG1 steps); grade it when Becky says it's ready.
+7. Splits: SyncService split is on develop. Anti-Gravity redoes its work on swift6/antigravity-splits from
+   develop (Review.md AG1 steps, its Tue Dec 1 22:00 slot); grade it when Becky says it's ready.
 
 - Simulator plan (Becky, Nov 30): sweep 1 on develop: Thu Dec 3 22:00-23:50 iPhone 18 Pro (release check, UI
   tests, flows); Fri Dec 4 08:00-12:00 iPad Pro 13 then iPhone Duo. Sweep 2 after Swift 6, before TestFlight 8.

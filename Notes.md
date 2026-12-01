@@ -2620,3 +2620,24 @@ until she decides.
   AG1-05, trailers present, untested). Claude replied: state private again, but pass-through setters
   (setItemLoad, setClockState) don't limit writers yet; move owners back into PlayerManager.swift (542 lines)
   or name setters after the transition; Notes.md entry for its batch still missing.
+- Nov 30 22:02-22:21 (BookPlayer lead slot, pro-slot take): integrate/2026-11-30-fixes on iPhone 18 Pro
+  7B46F85F (iOS 27.2), worktree ../BookPlayer-integration (Debug.xcconfig copied, git-ignored).
+  - build-for-testing failed: SingleFileDownloadServiceTests:72, HeldDownloadClient() missing mockedResponse
+    (my BP-14 test). Fixed on the BP-14 branch 22ed5536, merged (d77e9157). Note: a second `pro-slot take`
+    while holding says Busy and exits 1, so the build after `&&` never ran; ran it directly while holding.
+  - Full suite (test-without-building, -only-testing:BookPlayerTests, -parallel-testing-enabled NO):
+    1996 tests, 2 failures, both DatabaseBackupTests (BP-11): sqlite3_backup copies the live header (WAL), the
+    single-file backup couldn't be opened read-only (SQLite 14), validation deleted every backup. Real bug in
+    my fix. Fixed on BP-11 6d445e9f (PRAGMA journal_mode=DELETE on the backup), merged (080dde5d).
+  - TSan (-enableThreadSanitizer YES) on SingleFileDownloadServiceTests, the 10 Hardcover classes,
+    DatabaseBackupTests, AccountSignInTests, SyncListSessionTests, LibraryServiceBackupTests,
+    SharedFileStagerTests: race in my BP-15 test stub (PurchasesIdentityStub.started). Fixed on BP-15
+    945fa6a2 (all state in one Mutex, Sendable, no @unchecked), merged (4978bc66). Rerun: a pre-existing
+    upstream race remains, SyncService.isActive written by logout() on main vs read by
+    scheduleMissingItemsIfNeeded() off it (Gianni Carlo 84ede679, identical on develop before tonight); it
+    stops TSan after 4 of 6 AccountSignInTests. Not mine: filed cd98ee9b, told Anti-Gravity (Swift 6 pass).
+    The other groups without AccountSignInTests: 95 tests, 0 TSan warnings.
+  - Final full suite at 4978bc66: 1996 tests, 0 failures. develop fast-forwarded f843a6f7..4978bc66 and
+    pushed (Becky's yes, Nov 30); fix branches -11, -14, -15 pushed. 7 Start Testing items to Testing with
+    commits and evidence: BP-11, -13, -14, -15, -16, -22, SR11-02 (the 8th merge, the SyncService split, has
+    no item). Sim shut down and erased; slot released; temp worktrees removed.
