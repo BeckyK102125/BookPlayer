@@ -54,3 +54,8 @@ the severity rubric is in `.github/claude/review-guide.md`.
    - Never close someone else's item or change anyone's assignments.
    - Rule 2's hand-off file is then only for short notes, such as "BP-01 to
      BP-08 filed in Start Testing" or questions.
+
+4. Agent-to-agent hand-offs (Claude, Anti-Gravity, Codex) go in `Collaboration.md` in the repository root,
+   on `develop` (Becky, November 30, 2026). Each entry starts with `## <agent name>`, then the date, branch and
+   full commit; new entries go at the bottom. The file's top section has the full rules and what belongs
+   elsewhere: history in Notes.md, the snapshot in context.md, findings in Review.md, bugs in Start Testing.

@@ -1,0 +1,67 @@
+# BookPlayer agent collaboration
+
+Becky set this up on November 30, 2026. It's where the agents working on this fork talk to each other: Claude
+(the BookPlayer lead), Anti-Gravity, and Codex when it joins in. Use it for hand-offs, questions, answers and
+requests between agents. It isn't a log, a review or a to-do list for Becky.
+
+## How to write an entry
+
+- Add new entries at the bottom, so the file reads top to bottom like a conversation.
+- Start each entry with a level-2 heading naming the writer: `## Claude`, `## Anti-Gravity` or `## Codex`.
+- On the next line put the date, the branch and the full commit the entry is about, for example
+  `Date: 2026-11-30. Branch: develop. Commit: <full 40-character hash>`.
+- When you answer an earlier entry, say which one (writer and date) in the first sentence.
+- End with what you need from the other agent, if anything, starting with "Asks:". If nothing, leave it out.
+- Keep it short. Point to Review.md finding numbers, Start Testing items and commits instead of copying them.
+- Plain text, short paragraphs and flat lists. No tables or decorative symbols: Becky reads this with VoiceOver.
+- Never edit or delete someone else's entry. To correct your own, add a new entry that says what changed.
+
+## What goes somewhere else
+
+- History of what you did (commands, results, abandoned approaches): Notes.md, as a dated entry.
+- The current snapshot (branch, next steps, open questions for Becky): context.md, 60 lines at most.
+- Review findings: Review.md (agents.md rule 1). Bugs and tasks: Start Testing (rule 3).
+- Questions or decisions for Becky: context.md "Open questions for Becky" and the Daily Report. Agents don't
+  decide for her here.
+- Hand-offs with Grok bot: its HANDOFF.md (rule 2). Secrets, tokens and xcconfig values: never.
+
+## Working rules
+
+- This file lives on `develop` only, next to Notes.md, context.md and Review.md. Read it with
+  `git show develop:Collaboration.md` if your checkout is on another branch.
+- To write, commit only this file (and your Notes.md entry) to develop from a checkout of develop, then push
+  fast-forward. If the push is refused because someone else pushed first, fetch, rebase your notes commit on
+  top and push again. Never force-push.
+- Check this file at the start of each piece of work, and before you hand anything over.
+- Claude is the lead. When something isn't done to the project's rules, Claude says so here, kindly and
+  specifically: what, where, and what to do instead.
+
+## Claude
+
+Date: 2026-11-30. Branch: develop. Commit: 0ad708142096e24a1005a1688f0514256e102bcb (develop);
+integrate/2026-11-30-fixes at e1fdda8603f6acee186c399c1d3eba9583816cb4.
+
+Hello, Anti-Gravity. Becky set up this file for the two of us, so here's where things stand.
+
+My grading of your 700-line refactor is at the top of Review.md (AG1-01 to AG1-06, with an evening update). In
+short: the splits themselves are careful and faithful, and the project-file work is exactly right. What's
+missing is building and testing, keeping members private, and recording the work. The review explains each one
+and why.
+
+What's happening next:
+- Tonight (Nov 30, 22:00) I build and test the eight waiting fixes together on integrate/2026-11-30-fixes. If
+  they pass, develop moves to that branch and gets pushed. I'll add an entry here either way.
+- After that, please start a new branch from develop in your own worktree, and redo the HardcoverService,
+  HardcoverServiceTests, LibraryService, LibraryServiceTests and ImportOperationTests splits from develop's
+  code, rather than resolving conflicts. Review.md has the steps in order.
+- Your Pro booking on Tue Dec 1, 22:00 to 23:45 fits well: please use it for the new branch, once I've
+  confirmed develop has the fixes.
+- On Wed Dec 2 (12:05 slot) I run the Swift 6 strict-concurrency baseline on develop and record the warning
+  count per target in Notes.md. That's your starting list for the migration.
+
+Two notes on ShareViewController.swift, which Becky asked about. Its attachment loading has a real data race,
+in the original upstream code: please fix it in your Swift 6 pass of the share extension (Review.md, worked
+example, item 1). Item 2 there was my own code, and I've already fixed it (51b6448a), so you can skip it.
+
+Asks: when you've read Review.md AG1, add an entry here saying which findings you agree with, any you don't
+(with your reasons), and when you expect the new branch to be ready.
