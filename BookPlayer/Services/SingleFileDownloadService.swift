@@ -8,6 +8,7 @@
 
 import BookPlayerKit
 import Combine
+import Synchronization
 
 final class SingleFileDownloadService: ObservableObject {
   public enum ErrorKind: Error {
@@ -25,13 +26,21 @@ final class SingleFileDownloadService: ObservableObject {
   public var eventsPublisher = PassthroughSubject<Events, Never>()
 
   private let networkClient: NetworkClientProtocol
-  private var progressDelegate = BPTaskDownloadDelegate()
+  /// Internal so tests can deliver a finished download
+  let progressDelegate = BPTaskDownloadDelegate()
   private var disposeBag = Set<AnyCancellable>()
 
-  public var isDownloading: Bool { !downloadQueue.isEmpty || currentTask != nil }
+  public var isDownloading: Bool { !downloadQueue.isEmpty || currentDownload != nil }
   public private(set) var downloadQueue: [(request: URLRequest, folderName: String?)] = []
 
-  private var currentTask: (task: URLSessionTask, folderName: String?)?
+  /// The task description of the download being started or running, on the main actor only. It's set
+  /// before creating the task is awaited, so a second start while the first is still being
+  /// created waits in the queue instead of starting alongside it (BP-20261112-14).
+  private var currentDownload: String?
+  /// Each download's folder by task description, written before its task is created and read
+  /// on the session's delegate queue when it finishes: the file has to be moved before that
+  /// callback returns, and it goes where ITS request asked, never where the current one did.
+  private let folderNames = Mutex<[String: String]>([:])
   private lazy var downloadSession: URLSession = {
     URLSession(
       configuration: URLSessionConfiguration.background(withIdentifier: "SingleFileDownloadService"),
@@ -88,21 +97,27 @@ final class SingleFileDownloadService: ObservableObject {
 
   private func processNextDownload() {
     Task { @MainActor in
-      guard currentTask == nil, !downloadQueue.isEmpty else { return }
+      guard currentDownload == nil, !downloadQueue.isEmpty else { return }
 
       let downloadItem = downloadQueue.removeFirst()
       /// Every `handleDownload` overload wraps a known URL, so `request.url` is non-nil.
       /// A nil here would break dedupe (task description collides) — crash early instead.
       let url = downloadItem.request.url!
+      let taskDescription = Self.taskDescription(for: url)
+      currentDownload = taskDescription
+      folderNames.withLock { $0[taskDescription] = downloadItem.folderName }
       sendEvent(.starting(url: url))
 
-      let task = await networkClient.download(
+      _ = await networkClient.download(
         request: downloadItem.request,
-        taskDescription: "SingleFileDownload-\(url.absoluteString)",
+        taskDescription: taskDescription,
         session: downloadSession
       )
-      currentTask = (task: task, folderName: downloadItem.folderName)
     }
+  }
+
+  static func taskDescription(for url: URL) -> String {
+    "SingleFileDownload-\(url.absoluteString)"
   }
 
   private func bindObservers() {
@@ -119,16 +134,21 @@ final class SingleFileDownloadService: ObservableObject {
 
       self.sendEvent(.finished(task: task))
       if let error {
+        if let description = task.taskDescription {
+          _ = self.folderNames.withLock { $0.removeValue(forKey: description) }
+        }
         self.sendEvent(.error(.network, task: task, underlyingError: error))
       } else if let fileURL {
         self.handleSingleDownloadTaskFinished(task, fileURL: fileURL)
       }
 
-      if task === self.currentTask?.task {
-        Task { @MainActor in
-          self.currentTask = nil
-          self.processNextDownload()
-        }
+      // Only the current download's end starts the next one (a task left from an earlier
+      // launch can finish too). Matched by description: it can end before its task returns.
+      let finishedDescription = task.taskDescription
+      Task { @MainActor in
+        guard let finishedDescription, self.currentDownload == finishedDescription else { return }
+        self.currentDownload = nil
+        self.processNextDownload()
       }
     }
   }
@@ -139,8 +159,12 @@ final class SingleFileDownloadService: ObservableObject {
       ?? task.originalRequest?.url?.lastPathComponent
       ?? fileURL.lastPathComponent
 
+    let folderName = task.taskDescription.flatMap { description in
+      folderNames.withLock { $0.removeValue(forKey: description) }
+    }
+
     var destinationURL: URL
-    if let folderName = currentTask?.folderName {
+    if let folderName {
       let folderURL = DataManager.getDocumentsFolderURL().appendingPathComponent(folderName)
       destinationURL = folderURL.appendingPathComponent(filename)
 
