@@ -185,13 +185,19 @@ class ShareViewController: UIViewController {
     let items = sharedItems
     let stager = SharedFileStager(folder: sharedFolder)
 
-    // Off the main thread, so the loading indicator shows while large files copy
-    DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-      let outcomes = stager.stage(items)
-      DispatchQueue.main.async {
-        self?.finishSaving(outcomes)
-      }
+    Task {
+      let outcomes = await Self.stage(items, with: stager)
+      finishSaving(outcomes)
     }
+  }
+
+  /// Copies off the main actor, so the loading indicator shows while large files copy
+  @concurrent
+  private nonisolated static func stage(
+    _ items: [URL],
+    with stager: SharedFileStager
+  ) async -> [SharedFileStager.Outcome] {
+    stager.stage(items)
   }
 
   /// Completes the request when every file was copied. Otherwise says which files weren't, and

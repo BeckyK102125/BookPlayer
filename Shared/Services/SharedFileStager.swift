@@ -11,9 +11,9 @@ import Foundation
 /// (BP-20261112-22). Every selected file gets its own name there: when its name is taken (by
 /// another selected file or one still waiting to be imported) it's copied as "name 2.ext",
 /// "name 3.ext"… A copy that fails is reported for that file, never skipped silently
-public struct SharedFileStager {
+public struct SharedFileStager: Sendable {
   /// What happened to one selected file
-  public struct Outcome {
+  public struct Outcome: Sendable {
     public let source: URL
     public let result: Result<URL, Error>
   }
@@ -22,13 +22,13 @@ public struct SharedFileStager {
   static let maxNameAttempts = 1000
 
   private let folder: URL
-  private let copyItem: (URL, URL) throws -> Void
+  private let copyItem: @Sendable (URL, URL) throws -> Void
 
   /// - Parameter copyItem: copies the first URL to the second, throwing
   ///   `CocoaError.fileWriteFileExists` when the second is taken (as `FileManager.copyItem` does)
   public init(
     folder: URL,
-    copyItem: @escaping (URL, URL) throws -> Void = { try FileManager.default.copyItem(at: $0, to: $1) }
+    copyItem: @escaping @Sendable (URL, URL) throws -> Void = { try FileManager.default.copyItem(at: $0, to: $1) }
   ) {
     self.folder = folder
     self.copyItem = copyItem
