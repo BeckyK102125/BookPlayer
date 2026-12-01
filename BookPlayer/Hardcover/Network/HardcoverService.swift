@@ -91,6 +91,11 @@ final class HardcoverService: BPLogger, HardcoverServiceProtocol {
   /// per-user limits (5,000 a day, 60 a minute)
   @ObservationIgnored private var progressChanges = HardcoverProgressChanges()
 
+  /// Each book's latest status update, by relative path: the next one waits for it, so a book's
+  /// updates reach Hardcover and the library in the order they were asked for (BP-20261112-16).
+  /// The token tells the last update it's still the latest, so it can clear its entry
+  @MainActor @ObservationIgnored private var statusUpdates = [String: (token: UUID, task: Task<Void, Never>)]()
+
   /// Bumped whenever the cached account is cleared, so a `me` lookup that started for the previous
   /// credentials doesn't cache their account after an unlink, a sign-in or a key change
   private let connectedUserGeneration = OSAllocatedUnfairLock(initialState: 0)
@@ -643,11 +648,35 @@ extension HardcoverService {
 
   /// Push the new status to the item's Hardcover link(s), if any — reading-status
   /// actions only exist for Hardcover; other providers' progress rides the
-  /// externalUpdate queue instead.
-  private func updateExternalResources(
+  /// externalUpdate queue instead. One book's updates run one at a time, in order:
+  /// the progress feed asks for Currently Reading every few seconds, and Read can be
+  /// asked for while one of those is still on its way
+  func updateExternalResources(
     for relativePath: String,
     to status: HardcoverBook.Status
   ) async {
+    await enqueueStatusUpdate(for: relativePath, to: status).value
+  }
+
+  @MainActor
+  private func enqueueStatusUpdate(
+    for relativePath: String,
+    to status: HardcoverBook.Status
+  ) -> Task<Void, Never> {
+    let previous = statusUpdates[relativePath]?.task
+    let token = UUID()
+    let task = Task { @MainActor [weak self] in
+      await previous?.value
+      await self?.pushStatusToLinks(status, for: relativePath)
+      if self?.statusUpdates[relativePath]?.token == token {
+        self?.statusUpdates[relativePath] = nil
+      }
+    }
+    statusUpdates[relativePath] = (token: token, task: task)
+    return task
+  }
+
+  private func pushStatusToLinks(_ status: HardcoverBook.Status, for relativePath: String) async {
     let resources = await libraryService.getExternalResources(for: relativePath)
 
     for resource in resources
@@ -674,14 +703,22 @@ extension HardcoverService {
       Self.logger.info("Updating Hardcover API: book \(bookID) to '\(String(describing: status))' status")
       let response = try await insertUserBook(bookID: bookID, status: status, userBookID: existing?.userBookID)
 
-      var updated = existing ?? SimpleHardcoverBook(
+      // The book may have been matched to another Hardcover book, or unlinked, while the request
+      // was on its way: then that choice stands, and this answer is no longer the book's
+      let current = await libraryService.getHardcoverBook(for: relativePath)
+      guard current?.id == existing?.id else {
+        Self.logger.info("Kept the Hardcover link chosen while book \(bookID)'s status was being updated")
+        return
+      }
+
+      var updated = current ?? SimpleHardcoverBook(
         id: bookID,
         artworkURL: nil,
         title: "",
         author: "",
         status: status
       )
-      updated.status = status
+      updated.status = max(updated.status, status)
       if updated.userBookID == nil {
         updated.userBookID = response.insertUserBook.id
       }

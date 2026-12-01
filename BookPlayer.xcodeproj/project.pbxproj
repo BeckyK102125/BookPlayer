@@ -972,6 +972,7 @@
 		9FB7C48D2835A2C1003B917E /* PlayerManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FB7C48C2835A2C1003B917E /* PlayerManagerTests.swift */; };
 		C971525AD46B48B55482FEA4 /* PlayerManagerCharacterizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B48EF6558F5E64938DC104E6 /* PlayerManagerCharacterizationTests.swift */; };
 		5534F8AC73AF3CD2B266F496 /* PlayerTestDoubles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13C0CBF5AF94002DAE352E49 /* PlayerTestDoubles.swift */; };
+		FACF7E2ED8AA893B17BBE03C /* HardcoverAPIStub.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78634F404363CE64311CE562 /* HardcoverAPIStub.swift */; };
 		9FBDBC792879409600D315A2 /* SyncableItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FBDBC782879409600D315A2 /* SyncableItem.swift */; };
 		9FBDBC7D287940D900D315A2 /* ContentsResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FBDBC7C287940D900D315A2 /* ContentsResponse.swift */; };
 		9FBDBC7E287940D900D315A2 /* ContentsResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FBDBC7C287940D900D315A2 /* ContentsResponse.swift */; };
@@ -992,6 +993,7 @@
 		9FC1E4632814F80000522FA8 /* AccountServiceMock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FC1E4622814F80000522FA8 /* AccountServiceMock.swift */; };
 		9FC1E4672815091A00522FA8 /* AccountServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FC1E4662815091A00522FA8 /* AccountServiceTests.swift */; };
 		E2C38F227319804D0AEC2AD9 /* HardcoverServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C882A5C82657C48D2A1C74EF /* HardcoverServiceTests.swift */; };
+		FF0E8EB8C6BEEA01239F8CBA /* HardcoverStatusOrderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADF3097569EA14F554DE826B /* HardcoverStatusOrderTests.swift */; };
 		4D8664086866E712E48B96B9 /* HardcoverOAuthTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F90777034DF8A5F6E4EB183 /* HardcoverOAuthTests.swift */; };
 		9FC1E46928150ECC00522FA8 /* NetworkClientMock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FC1E46828150ECC00522FA8 /* NetworkClientMock.swift */; };
 		9FC1E46C2815A8CA00522FA8 /* LibraryAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FC1E46A2815A8A800522FA8 /* LibraryAPI.swift */; };
@@ -2169,6 +2171,7 @@
 		9FB7C48C2835A2C1003B917E /* PlayerManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerManagerTests.swift; sourceTree = "<group>"; };
 		B48EF6558F5E64938DC104E6 /* PlayerManagerCharacterizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerManagerCharacterizationTests.swift; sourceTree = "<group>"; };
 		13C0CBF5AF94002DAE352E49 /* PlayerTestDoubles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerTestDoubles.swift; sourceTree = "<group>"; };
+		78634F404363CE64311CE562 /* HardcoverAPIStub.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HardcoverAPIStub.swift; sourceTree = "<group>"; };
 		9FBDBC782879409600D315A2 /* SyncableItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncableItem.swift; sourceTree = "<group>"; };
 		9FBDBC7C287940D900D315A2 /* ContentsResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentsResponse.swift; sourceTree = "<group>"; };
 		9FBDBC7F2879C6C900D315A2 /* UploadItemResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploadItemResponse.swift; sourceTree = "<group>"; };
@@ -2181,6 +2184,7 @@
 		9FC1E4622814F80000522FA8 /* AccountServiceMock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountServiceMock.swift; sourceTree = "<group>"; };
 		9FC1E4662815091A00522FA8 /* AccountServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountServiceTests.swift; sourceTree = "<group>"; };
 		C882A5C82657C48D2A1C74EF /* HardcoverServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HardcoverServiceTests.swift; sourceTree = "<group>"; };
+		ADF3097569EA14F554DE826B /* HardcoverStatusOrderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HardcoverStatusOrderTests.swift; sourceTree = "<group>"; };
 		9F90777034DF8A5F6E4EB183 /* HardcoverOAuthTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HardcoverOAuthTests.swift; sourceTree = "<group>"; };
 		9FC1E46828150ECC00522FA8 /* NetworkClientMock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkClientMock.swift; sourceTree = "<group>"; };
 		9FC1E46A2815A8A800522FA8 /* LibraryAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryAPI.swift; sourceTree = "<group>"; };
@@ -3686,6 +3690,7 @@
 				1C6581B92E4D292C2AFC361A /* SyncResponseFixtures.swift */,
 				2AF448F75392B02FC5451289 /* SortIntegrationHarness.swift */,
 				13C0CBF5AF94002DAE352E49 /* PlayerTestDoubles.swift */,
+				78634F404363CE64311CE562 /* HardcoverAPIStub.swift */,
 			);
 			path = Support;
 			sourceTree = "<group>";
@@ -3727,6 +3732,7 @@
 				F448E8BBF01860FC65EB697A /* SortCharacterizationTests.swift */,
 				9FC1E4662815091A00522FA8 /* AccountServiceTests.swift */,
 				C882A5C82657C48D2A1C74EF /* HardcoverServiceTests.swift */,
+				ADF3097569EA14F554DE826B /* HardcoverStatusOrderTests.swift */,
 				9F90777034DF8A5F6E4EB183 /* HardcoverOAuthTests.swift */,
 				F6291BA47A38D043A49CE7AA /* LibraryOrganizerTests.swift */,
 				8126A7C769E7B3304A16427B /* ImportPlacementModelTests.swift */,
@@ -5804,6 +5810,7 @@
 				9FB7C48D2835A2C1003B917E /* PlayerManagerTests.swift in Sources */,
 				C971525AD46B48B55482FEA4 /* PlayerManagerCharacterizationTests.swift in Sources */,
 				5534F8AC73AF3CD2B266F496 /* PlayerTestDoubles.swift in Sources */,
+				FACF7E2ED8AA893B17BBE03C /* HardcoverAPIStub.swift in Sources */,
 				B0B0F11E5EA1CA27D0000006 /* PlayerTimeSampleTests.swift in Sources */,
 				FEEDBABE0000000000000005 /* SharedWidgetStoreTests.swift in Sources */,
 				8AF18A3B2CF0E92F00238F8D /* KeychainServiceMock.swift in Sources */,
@@ -5824,6 +5831,7 @@
 				9FC1E4632814F80000522FA8 /* AccountServiceMock.swift in Sources */,
 				9FC1E4672815091A00522FA8 /* AccountServiceTests.swift in Sources */,
 				E2C38F227319804D0AEC2AD9 /* HardcoverServiceTests.swift in Sources */,
+				FF0E8EB8C6BEEA01239F8CBA /* HardcoverStatusOrderTests.swift in Sources */,
 				4D8664086866E712E48B96B9 /* HardcoverOAuthTests.swift in Sources */,
 				E60060C58E5E4B24A431C381 /* LibraryOrganizerTests.swift in Sources */,
 				B759C623225F1797DDA0A16D /* ImportPlacementModelTests.swift in Sources */,
