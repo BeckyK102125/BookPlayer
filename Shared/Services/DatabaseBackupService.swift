@@ -227,6 +227,12 @@ public class DatabaseBackupService: BPLogger {
     guard result == SQLITE_DONE, finishResult == SQLITE_OK else {
       throw Self.sqliteError(destination, "The backup stopped (step \(result), finish \(finishResult))")
     }
+
+    // The copied header still says WAL, and a WAL database with no -wal beside it can't be opened
+    // read-only (validation, restore). Make the backup one self-contained file.
+    guard sqlite3_exec(destination, "PRAGMA journal_mode=DELETE", nil, nil, nil) == SQLITE_OK else {
+      throw Self.sqliteError(destination, "Couldn't make the backup a single file")
+    }
   }
 
   private static func sqliteError(_ connection: OpaquePointer?, _ description: String) -> NSError {
