@@ -15,10 +15,7 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
 - November 30: reviewed Anti-Gravity's swift6/antigravity-refactor (8 commits, local only, untested): faithful
   splits, pbxproj right, 1758 tests kept; clashes with BP-16 and BP-13 (Notes.md Nov 30). SR11-02 fix a57c7d28 on
   fix/sr11-02-refresh-race (stacked on the split); SR11-01 Needs Becky (BP-07 wording).
-- November 29: Becky's decisions: Swift 6 migrated in place target by target (reverses Nov 23), concurrency-only
-  PlayerManager changes approved, Claude takes Listen Together Swift 6 from Codex (told in chat.md). Start
-  Testing project renamed "BookPlayer app - Becky Fork" (same id). No build (Becky's time).
-- November 28: Listen Together repeated words fixed and "Download This Book First" added (28921549, develop).
+- November 29: Swift 6 in place target by target; concurrency-only PlayerManager changes OK (Notes.md Nov 29).
 
 ## Test results
 - 2026-11-28 develop 28921549 (includes everything merged Nov 25), sim 7B46F85F, no parallel: 1962 tests, 0
