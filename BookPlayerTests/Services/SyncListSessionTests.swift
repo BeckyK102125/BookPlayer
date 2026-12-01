@@ -14,6 +14,7 @@ import XCTest
 
 /// BP-20261112-04: a list refresh's answer is applied only if no logout or lapse happened while it
 /// was on its way, so a former account's listing can't change the library of the next one.
+/// SR11-02: nor does it remove what arrived at the level meanwhile.
 /// Main actor: the tests use the main-queue view context (see LibraryServiceTests).
 @MainActor
 final class SyncListSessionTests: XCTestCase {
@@ -215,6 +216,53 @@ final class SyncListSessionTests: XCTestCase {
 
     let localExists = await libraryService.itemExists(for: local.relativePath)
     XCTAssertTrue(localExists)
+  }
+
+  // MARK: - SR11-02: items that arrive while the listing is on its way
+
+  /// A book added to the level after the listing was asked for isn't in it, and stays
+  func testAnItemAddedWhileTheListingIsOnItsWayStays() async throws {
+    let old = rootBook("Old")
+    client.setContent([])
+
+    let refresh = Task { try await sync.syncListContents(at: nil) }
+    try await waitUntil { client.isHoldingListing }
+    let added = rootBook("Added")
+    client.releaseListing()
+    try await refresh.value
+
+    let oldExists = await libraryService.itemExists(for: old.relativePath)
+    let addedExists = await libraryService.itemExists(for: added.relativePath)
+    XCTAssertFalse(oldExists, "an item from before the request that the server doesn't list still goes")
+    XCTAssertTrue(addedExists, "an item added during the request must stay")
+  }
+
+  /// Sync work queued while the listing was on its way holds back every removal, and leaves the
+  /// refresh unthrottled so the next one removes once that work is done
+  func testSyncWorkQueuedWhileTheListingIsOnItsWayHoldsRemovals() async throws {
+    let timestampKey = "\(Constants.UserDefaults.lastSyncTimestamp)_library"
+    let savedTimestamp = UserDefaults.standard.object(forKey: timestampKey)
+    UserDefaults.standard.removeObject(forKey: timestampKey)
+    defer { UserDefaults.standard.set(savedTimestamp, forKey: timestampKey) }
+
+    let local = rootBook("Local")
+    client.setContent([])
+
+    let refresh = Task { try await sync.syncListContents(at: nil) }
+    try await waitUntil { client.isHoldingListing }
+    try await queue.taskContainer.storeTask(parameters: [
+      "id": UUID().uuidString,
+      "uuid": UUID().uuidString,
+      "jobType": SyncJobType.update.rawValue,
+      "queueKey": TaskQueueKey.sync,
+      "relativePath": local.relativePath,
+    ])
+    client.releaseListing()
+    try await refresh.value
+
+    let localExists = await libraryService.itemExists(for: local.relativePath)
+    XCTAssertTrue(localExists)
+    XCTAssertNil(UserDefaults.standard.object(forKey: timestampKey), "the refresh must not be throttled")
   }
 
   // MARK: - Helpers

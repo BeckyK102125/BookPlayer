@@ -22,8 +22,11 @@ public protocol LibrarySyncProtocol {
   func updateInfo(for item: SyncableItem, ignoreCurrentTime: Bool) async
   /// Create new items from synced info
   func storeNewItems(from itemsDict: [String: SyncableItem], parentFolder: String?) async
-  /// Remove local items that were not in the remote identifiers
-  func removeItems(notIn identifiers: [String], parentFolder: String?) async
+  /// Remove local items that were not in the remote identifiers. With `candidates`, only items
+  /// among them may go: what was at the level before the listing was asked for (SR11-02)
+  func removeItems(notIn identifiers: [String], parentFolder: String?, onlyAmong candidates: Set<String>?) async
+  /// The relative paths of the level's local items, as stored now
+  func getItemIdentifiers(at parentFolder: String?) async -> Set<String>
   
   /// Get last played library item
   func fetchLibraryLastItem() async -> SimpleLibraryItem?

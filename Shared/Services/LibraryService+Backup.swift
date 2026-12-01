@@ -14,15 +14,23 @@ extension LibraryService {
   /// Removes the level's local items the server no longer lists. Each file goes to Backup first, and an
   /// item whose file couldn't be moved there is kept until a later sync.
   public func removeItems(notIn identifiers: [String], parentFolder: String?) async {
+    await removeItems(notIn: identifiers, parentFolder: parentFolder, onlyAmong: nil)
+  }
+
+  /// As `removeItems(notIn:parentFolder:)`, limited to `candidates` when given. A list refresh passes
+  /// the level's items from before it asked, so one imported or moved there while the listing was on
+  /// its way (and so missing from it) stays (SR11-02). Read and removed in one step on the context.
+  public func removeItems(notIn identifiers: [String], parentFolder: String?, onlyAmong candidates: Set<String>?) async {
     return await withCheckedContinuation { continuation in
       let context = dataManager.getBackgroundContext()
       context.perform { [unowned self, context] in
         guard
-          let items = getItems(notIn: identifiers, parentFolder: parentFolder, context: context)
+          let fetchedItems = getItems(notIn: identifiers, parentFolder: parentFolder, context: context)
         else {
           continuation.resume()
           return
         }
+        let items = fetchedItems.filter { candidates?.contains($0.relativePath) ?? true }
 
         let backupFolderURL = DataManager.getBackupFolderURL()
         let processedFolderURL = DataManager.getProcessedFolderURL()
@@ -40,6 +48,16 @@ extension LibraryService {
 
         try? delete(removableItems, mode: .deep, context: context)
         continuation.resume()
+      }
+    }
+  }
+
+  public func getItemIdentifiers(at parentFolder: String?) async -> Set<String> {
+    return await withCheckedContinuation { continuation in
+      let context = dataManager.getBackgroundContext()
+      context.perform { [unowned self, context] in
+        let items = getItems(notIn: [], parentFolder: parentFolder, context: context) ?? []
+        continuation.resume(returning: Set(items.map(\.relativePath)))
       }
     }
   }
