@@ -7,6 +7,7 @@
 
 @testable import BookPlayer
 @testable import BookPlayerKit
+import Synchronization
 import XCTest
 
 /// A sign-in commits the server token, the RevenueCat user and the local account together, or
@@ -161,29 +162,54 @@ final class AccountSignInTests: XCTestCase {
   }
 }
 
-/// RevenueCat's user without the SDK: answers, fails, or waits on a gate. Used on the main actor
-private final class PurchasesIdentityStub: PurchasesIdentityProviding {
-  var answer = PurchasesSignIn(hasDonated: false, hasActiveSubscription: false)
-  var failure: Error?
-  var gate: AsyncGate?
-  private(set) var loggedIn = [String]()
-  private(set) var logOutCount = 0
-  private var started = false
+/// RevenueCat's user without the SDK: answers, fails, or waits on a gate. The test sets it up and
+/// reads it on the main actor while `logIn` runs off it, so all of its state is behind one Mutex
+private final class PurchasesIdentityStub: PurchasesIdentityProviding, Sendable {
+  private struct State {
+    var answer = PurchasesSignIn(hasDonated: false, hasActiveSubscription: false)
+    var failure: (any Error)?
+    var gate: AsyncGate?
+    var loggedIn = [String]()
+    var logOutCount = 0
+    var started = false
+  }
+
+  private let state = Mutex(State())
+
+  var answer: PurchasesSignIn {
+    get { state.withLock { $0.answer } }
+    set { state.withLock { $0.answer = newValue } }
+  }
+  var failure: (any Error)? {
+    get { state.withLock { $0.failure } }
+    set { state.withLock { $0.failure = newValue } }
+  }
+  var gate: AsyncGate? {
+    get { state.withLock { $0.gate } }
+    set { state.withLock { $0.gate = newValue } }
+  }
+  var loggedIn: [String] { state.withLock { $0.loggedIn } }
+  var logOutCount: Int { state.withLock { $0.logOutCount } }
 
   func logIn(_ appUserID: String) async throws -> PurchasesSignIn {
-    started = true
+    let gate = state.withLock { state in
+      state.started = true
+      return state.gate
+    }
     await gate?.wait()
-    if let failure { throw failure }
-    loggedIn.append(appUserID)
-    return answer
+    return try state.withLock { state in
+      if let failure = state.failure { throw failure }
+      state.loggedIn.append(appUserID)
+      return state.answer
+    }
   }
 
   func logOut() {
-    logOutCount += 1
+    state.withLock { $0.logOutCount += 1 }
   }
 
   func waitUntilLogInStarts() async {
-    while !started {
+    while !state.withLock({ $0.started }) {
       await Task.yield()
     }
   }
