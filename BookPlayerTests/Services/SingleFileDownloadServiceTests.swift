@@ -69,7 +69,7 @@ final class SingleFileDownloadServiceTests: XCTestCase {
 
   override func setUp() {
     super.setUp()
-    client = HeldDownloadClient()
+    client = HeldDownloadClient(mockedResponse: Empty())
     service = SingleFileDownloadService(networkClient: client)
   }
 
