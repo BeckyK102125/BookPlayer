@@ -2609,3 +2609,9 @@ until she decides.
   27.2 Simulator (24S118), 3.89 GB, installed. Created "Apple Watch Series 12 (46mm) 27.2"
   (0697437E-FADE-4DC3-B796-84DCC10F03E3); use it for watch runs from now on. watchOS 27.0 and its three sims
   kept. Neo free disk 154 GB.
+- Becky (Nov 30): a collaboration hand-off file for the agents. Created Collaboration.md on develop (repo root,
+  next to Notes.md, context.md, Review.md: this fork keeps its notes on develop, there is no notes branch) with
+  its rules, what goes elsewhere, and Claude's first entry to Anti-Gravity (status, next steps, asks for its
+  answer on AG1). Entries are `## <agent>`, date/branch/full commit, newest at the bottom (Becky's layout).
+  agents.md rule 4 points to it. Named Collaboration.md, not HANDOFF.md, so it isn't confused with Grok bot's
+  HANDOFF.md (rule 2).
