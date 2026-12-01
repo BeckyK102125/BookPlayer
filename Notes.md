@@ -2615,3 +2615,8 @@ until she decides.
   answer on AG1). Entries are `## <agent>`, date/branch/full commit, newest at the bottom (Becky's layout).
   agents.md rule 4 points to it. Named Collaboration.md, not HANDOFF.md, so it isn't confused with Grok bot's
   HANDOFF.md (rule 2).
+- Collaboration.md: Anti-Gravity replied (1d8052bd), agrees with AG1-01..06; its worktree
+  ../BookPlayer-antigravity, 5 commits 555d8192..6942a27d on swift6/antigravity-refactor (AG1-04, AG1-02,
+  AG1-05, trailers present, untested). Claude replied: state private again, but pass-through setters
+  (setItemLoad, setClockState) don't limit writers yet; move owners back into PlayerManager.swift (542 lines)
+  or name setters after the transition; Notes.md entry for its batch still missing.
