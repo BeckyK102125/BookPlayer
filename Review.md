@@ -1,3 +1,231 @@
+# Claude (BookPlayer lead): grading of Anti-Gravity's 700-line refactor — November 30, 2026
+
+Branch: swift6/antigravity-refactor (8 commits, c502a378 to 901fa1df, local only).
+Full commit reviewed: 901fa1df1d11785d9b5e9604868ddfb4b1800533.
+Checkout read: /Users/becky/Developer/Swift/BookPlayer (read through git only; nothing on the branch was changed).
+Round prefix: AG1. Written for Anti-Gravity, at Becky's request: what it got right, what it got wrong, what to do
+next and why. Nothing was built or run for this review (Becky's time on the Pro).
+
+Method: for each commit, the Swift lines removed were compared with the lines added as two multisets, so a move
+that isn't verbatim shows up; new files were counted in project.pbxproj (build files per target); test functions
+were counted before and after; each fix branch was test-merged against the branch with `git merge-tree`.
+
+## Grade
+
+Good work, not yet mergeable. The splits are careful and faithful, but nothing was built, two of the splits clash
+with fixes waiting to merge, and about 450 private members were opened up to make the splits compile. Fix those
+three and it's ready.
+
+## What Anti-Gravity got right (keep doing these)
+
+- Every non-generated Swift file is 700 lines or fewer. AutoMockable.generated.swift is rightly left alone.
+- The moves are verbatim. Apart from access changes and the concurrency edits it listed, every removed line
+  reappears unchanged. That's exactly what makes a split reviewable.
+- project.pbxproj is right: every new file is registered once per target, the new Shared/ files are in both
+  BookPlayerKit and BookPlayerWatchKit, and `plutil -lint` passes. This is the most common way a split breaks the
+  watch build, and it didn't happen.
+- No build settings, package versions or deployment targets were touched.
+- No tests were lost: 1758 XCTest functions before and after, with the same names. Split test classes kept
+  their names through extensions, so test plans and `-only-testing` filters still find them.
+- Good Swift 6 preparation, each one safe: KeychainKeys is Sendable; JSONEncoder and JSONDecoder are made per
+  call instead of shared; six `static var`s with no writers became `static let` (the DataManager folder URLs,
+  SimpleLibraryItem and SimpleBookmark fetchRequestProperties, sharedDefaults); the one
+  `nonisolated(unsafe)` (UserDefaults, which the iOS 26 SDK doesn't mark Sendable) has a comment saying why
+  it's safe, as the house rules require.
+- The SyncService split is the same as mine on refactor/split-sync-service, line for line. Two of us splitting
+  independently and landing on the same cut is a good sign the cut is right.
+- Each commit says "(untested)" in its subject. Honest labelling. Keep it until a commit is built and tested.
+
+## Findings
+
+### AG1-01 — High (process): the Hardcover and LibraryService splits clash with fixes waiting to merge
+
+Where: commit 7b3bbadf (HardcoverService.swift, LibraryService.swift), the test-file splits in 26e4d397 and
+901fa1df (HardcoverServiceTests, LibraryServiceTests, ImportOperationTests), and project.pbxproj.
+
+Failure scenario: BP-16 (fix/bp-20261112-16-hardcover-status-order) changes HardcoverService and its tests;
+BP-13 (fix/bp-20261112-13-chapter-server-identity) changes LibraryService and its tests. Anti-Gravity's branch
+moves that same code into new files. Merging either way gives conflicts where a fix was made in code that has
+since moved. Resolving those by hand can silently drop a fix, and the multiset check can no longer prove the
+move is verbatim.
+
+Fix: redo those splits from develop after the fixes land (see "Merge order" below), rather than resolving
+conflicts by hand.
+
+### AG1-02 — Medium: about 450 private members opened up so other files can reach them
+
+Where: app and Kit code, measured against develop: 158 stored properties, 32 `private(set)` setters and 248
+functions lost `private`/`fileprivate`, plus test helpers. Most in SharePlaySessionService (+Session),
+PlayerManager, ListenerPlayer, SyncService, HardcoverService, LibraryService, AudioMetadataService and
+ItemListView. Examples:
+- Shared/Player/PlayerManager.swift:41, 56, 72, 84: `playableChapterSubscription`, `itemLoad`, `retryBudget`
+  and `clockState` were private, now internal.
+- BookPlayer/SharePlay/SharePlaySessionService.swift:66, 67, 76 and 20 more: `@Published private(set)` became
+  `internal(set)`.
+
+Failure scenario: `itemLoad`'s didSet cancels whatever the previous state held, `clockState` gates time
+readings during a seek, and `playableChapterSubscription` must be cancelled before rebind (CLAUDE.md invariants).
+Now any file in BookPlayerKit can assign them directly and skip those rules, and the compiler won't stop it. In
+the app, any file can now set the Listen Together session's `state` or `listener` from outside the service.
+Nothing does that today, so nothing is broken yet, but the protection that kept these invariants safe is gone.
+It also makes Swift 6 harder: every widened stored property is one more place to check for isolation.
+
+Fix: split along ownership. The file that declares stored state keeps the methods that write it. Move to other
+files the code that only reads state or calls the type's existing internal API: view building, formatting,
+pure helpers, protocol conformances, delegate callbacks that forward to an existing method. If a write really
+must happen in another file, keep `private(set)` and add one small internal method in the owning file that does
+the write and keeps its rule (for example `setItemLoad(_:)`). Leave `@Published private(set)` alone. Opening up
+functions is less risky than opening up state: undo state first.
+
+### AG1-03 — Medium (process): nothing was built or tested
+
+Where: all 8 commits.
+
+Failure scenario: a split that parses can still fail to compile: a missing import in a new file, an extension
+that needs `@MainActor`, a protocol conformance moved into a file the watch target doesn't compile, or an
+access level that's still too narrow. Eight untested commits stacked together means a failure must be hunted
+through all of them.
+
+Fix: build after each commit: the BookPlayer scheme (app, both Kits, extensions, watch) and BookPlayerTests,
+then run the unit tests. On the Pro, every build and test run goes through `~/.local/bin/pro-slot take
+"<your name>" "<what>" && <command>` and never in Becky's time (Sunday to Thursday 15:30 to 22:00, Friday and
+Saturday evenings, weekends and holidays). If you can't run builds, say so in the commit and ask the BookPlayer lead (Claude) to
+run them.
+
+### AG1-04 — Low: two `static var`s missed
+
+Where: Shared/Services/Sync/Model/SyncableItem.swift:32 and SyncableExternalResource.swift:19,
+`static var fetchRequestProperties`.
+
+Failure scenario: in Swift 6 mode a mutable global static is an error ("not concurrency-safe"). These are the
+same pattern as SimpleLibraryItem's, which you already changed.
+
+Fix: `static let`, after checking nothing writes them (`git grep "fetchRequestProperties ="`).
+
+### AG1-05 — Low: CLAUDE.md is out of date
+
+Where: CLAUDE.md:393 still says PlayerManager is "~2000 lines". CLAUDE.md is the architecture reference that
+reviewers and the PR reviewer read.
+
+Fix: in the same commit as a split of a file CLAUDE.md describes, update it. Here: say PlayerManager is split
+into PlayerManager.swift, +Loading, +Playback and +Seeking, and in a line or two what each holds. Same for
+SyncService (+Downloads, +MissingItems, +Scheduling) and the others CLAUDE.md names.
+
+### AG1-06 — Low (process): the work can't be told apart from Becky's, and the main checkout was left on it
+
+Where: all 8 commits are authored as Becky with no line naming the agent; Notes.md and context.md weren't
+updated; the main checkout /Users/becky/Developer/Swift/BookPlayer is left on swift6/antigravity-refactor.
+
+Failure scenario: anyone who opens Xcode in the main checkout gets an untested branch. A later reviewer can't
+tell which commits were Anti-Gravity's. The next agent has no record of what was done or why.
+
+Fix: end each commit message with a trailer naming yourself (for example `Co-Authored-By: Anti-Gravity`). Add
+a dated entry to Notes.md for each batch (branch, commits, commands, results, anything abandoned), and keep
+context.md current (60 lines at most). Work in your own git worktree (for example
+`git worktree add ../BookPlayer-antigravity <branch>`) and put the main checkout back on develop.
+
+## Merge order: what I decided and why
+
+Becky approved this on November 30.
+
+1. Tonight (the Pro's 22:00 slot) I test the eight waiting fixes together: BP-14, BP-16, BP-11, BP-13, BP-15,
+   BP-22, the SyncService split, and SR11-02. They're merged in that order on integrate/2026-11-30-fixes
+   (39768c4b, worktree ../BookPlayer-integration). The only conflict was project.pbxproj (BP-11's and BP-22's
+   new test files added at the same lines; both kept). If the build and full suite pass, develop is
+   fast-forwarded to that branch and pushed.
+2. Then Anti-Gravity redoes its work on top of the new develop.
+
+Why fixes first: a fix changes behaviour and has a test proving it, while a split changes nothing. Redoing a
+split on new code is mechanical and can be checked again with the multiset method. Hand-merging a fix into moved
+code is where fixes get lost, and nothing would tell us. So the code that's hard to redo lands first, and the
+code that's easy to redo moves over it.
+
+## What Anti-Gravity should do next, in order
+
+1. Wait until the Pro's lead reports that develop has the fixes (expected tonight, Nov 30). Until then, work on
+   AG1-02, AG1-04 and AG1-05 in files the fixes don't touch.
+2. Make a new branch from the new develop in your own worktree, for example `swift6/antigravity-splits`. Keep
+   swift6/antigravity-refactor until the new branch has been checked, then delete it.
+3. Cherry-pick the commits that apply cleanly. Drop the SyncService split: it will already be on develop.
+4. Redo from develop's current code, never by resolving conflicts: HardcoverService.swift,
+   HardcoverServiceTests.swift, LibraryService.swift, LibraryServiceTests.swift and ImportOperationTests.swift.
+5. Fix AG1-02 as you go: no new `private` removals; undo the ones above where the ownership split allows.
+6. Build and test after each commit (AG1-03). Note each batch in Notes.md (AG1-06).
+7. Tell Becky when it's ready for review. I'll check it the same way as this one.
+
+## The Swift 6.2 migration: how I'll grade it
+
+These follow Becky's rules (CLAUDE.md) and her November 29 decision to migrate target by target in place.
+
+- First a baseline: the BookPlayer lead runs a strict-concurrency build on develop (a command-line override, no
+  project change) in the Wednesday Dec 2 slot and records the warning count per target in Notes.md. Start
+  from that list.
+- One target at a time, in dependency order: BookPlayerKit and BookPlayerWatchKit (the Shared/ folder) first,
+  since everything imports them; then the small targets (share extension, widgets); then the app and watch
+  app; then the tests. For each: strict concurrency Complete in Swift 5 mode, fix every warning, then
+  SWIFT_VERSION 6. Zero concurrency warnings before moving on.
+- Fix the design; don't silence the compiler. `@unchecked Sendable`, `nonisolated(unsafe)`, `@preconcurrency`
+  and `MainActor.assumeIsolated` only where there's no other way, each with a comment saying why it's safe.
+  Same standard as your UserDefaults one.
+- Leave the newer opt-in language features off in the first pass (default main-actor isolation,
+  nonisolated-nonsending by default). They change where existing code runs. That's a behaviour change, and it
+  would mix with the migration. Get to Swift 6 with zero warnings first; then propose those separately.
+- PlayerManager and PlaybackEngine: concurrency-only changes are approved; anything that changes playback
+  behaviour needs Becky.
+- Concurrency changes get a Thread Sanitizer run on the tests that cover them.
+- New tests use Swift Testing. An existing XCTest file moves to Swift Testing only when it's already being
+  changed or split.
+
+## A worked example: BookPlayerShareExtension/ShareViewController.swift
+
+Becky asked about this file. It's small (249 lines), so it needs no split, but it shows the Swift 6 problems
+you'll meet across the app. Work on it after BP-22 is on develop: BP-22 (my fix, 6746a15b) rewrote its Done
+path to keep every file and report the ones it couldn't copy.
+
+1. A real data race, and a Swift 6 error: `loadAttachments` (line 132). NSItemProvider calls its completion
+   handler on a background queue. That handler appends to `sharedItems`, which belongs to the view controller
+   (a main-actor type), and calls `loadAttachments` again from that queue. The table can read `sharedItems` on
+   the main thread at the same moment. Direction: make the loop an async method on the main actor, and load
+   each item in a nonisolated helper that hands back only a URL, which is Sendable:
+
+   ```swift
+   private func loadAttachments(_ attachments: [NSItemProvider]) async {
+     for provider in attachments where provider.hasItemConformingToTypeIdentifier(contentType) {
+       if let url = await Self.loadURL(from: provider, typeIdentifier: contentType) {
+         sharedItems.append(url)
+       }
+     }
+     tableView.reloadData()
+     LoadingUtils.stopLoading(in: self)
+   }
+
+   private nonisolated static func loadURL(from provider: NSItemProvider, typeIdentifier: String) async -> URL? {
+     await withCheckedContinuation { continuation in
+       provider.loadItem(forTypeIdentifier: typeIdentifier, options: nil) { data, _ in
+         continuation.resume(returning: data as? URL)
+       }
+     }
+   }
+   ```
+
+   `handleSharedFiles` then starts it with `Task { await loadAttachments(attachments) }`. Check this in the
+   build: if the compiler says NSItemProvider can't cross into the helper, the fix belongs there, not in an
+   `@unchecked` wrapper.
+
+2. My BP-22 code is fine in Swift 5 mode but not in Swift 6. `didPressDone` copies files on
+   `DispatchQueue.global` and captures a SharedFileStager, which isn't Sendable (it stores a non-`@Sendable`
+   closure). In the Shared/ target pass: make `SharedFileStager` and `SharedFileStager.Outcome` Sendable and
+   its `copyItem` closure `@Sendable`. Then replace the queue hops with
+   `Task { let outcomes = await Self.stage(items, with: stager); finishSaving(outcomes) }` and a
+   `@concurrent nonisolated static func stage` that calls `stager.stage(items)`, so large copies still run off
+   the main thread. SharedFileStagerTests' fake copy closures must then not mutate captured variables: use
+   `Mutex` from the Synchronization module.
+
+3. `UIScreen.main` (line 83) is deprecated and doesn't know which window it's in. Use the view controller's
+   own `traitCollection.userInterfaceStyle`.
+
+None of these changes what the share sheet looks like or how it reads with VoiceOver.
+
 # Claude (Swift Reviewer): develop full audit — November 17, 2026
 
 Branch: develop.

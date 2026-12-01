@@ -2562,3 +2562,22 @@ until she decides.
   with the whole file). `swiftc -parse` OK; not built. Monday slot: after the split, TSan on
   SyncListSessionTests and LibraryServiceBackupTests.
 - Nov 30 correction to the entry above: context.md trimmed to 60 lines (Nov 24 and Nov 28 detail is in this file).
+- Nov 30 afternoon. Becky: fixes first, then Anti-Gravity redoes its clashing splits; Anti-Gravity will do the
+  Swift 6 migration and Claude grades it, telling it what it got right and wrong. Built
+  integrate/2026-11-30-fixes from develop 330a8447 in worktree ../BookPlayer-integration, `--no-ff` merges in
+  order: BP-14, BP-16, BP-11, BP-13, BP-15, BP-22, then fix/sr11-02-refresh-race (brings the SyncService
+  split). Tip 39768c4b. One conflict, project.pbxproj at BP-22: four hunks, each BP-11's DatabaseBackupTests
+  and BP-22's SharedFileStagerTests added at the same line, empty base (checked with --conflict=diff3); kept
+  both, plutil OK, ids counted. None of the fixes touches the files the SyncService split moves. `swiftc
+  -parse` on every changed Swift file OK. Not built (Becky's time). Tonight: one build and full suite on the
+  integration branch instead of eight separate ones, TSan subsets; green -> fast-forward develop and push.
+  BP-05, -17/-18, -19 show as unmerged only because their notes commits differ; their code is on develop.
+- Graded review of Anti-Gravity's branch written to Review.md (AG1-01..06), with the merge-order reasoning,
+  its next steps, Swift 6.2 grading rules and ShareViewController.swift as a worked example (Becky asked).
+  Correction to the morning entry: "~200 private members widened" was wrong; measured against develop
+  (removed private line reappearing without it), app and Kit code lost private on 158 stored properties, 32
+  private(set) setters and 248 functions, about 450, plus test helpers. Own code noted: BP-22's
+  SharedFileStager isn't Sendable, so didPressDone's GCD capture won't compile in Swift 6; left for the
+  Shared/ target pass (changing it now would need its tests reworked, untested).
+- No hand-off channel for Anti-Gravity is defined in agents.md; the review is in Review.md (rule 1) and Becky
+  passes it on. Main checkout still on its branch, untouched.
