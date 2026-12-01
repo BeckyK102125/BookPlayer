@@ -2581,3 +2581,16 @@ until she decides.
   Shared/ target pass (changing it now would need its tests reworked, untested).
 - No hand-off channel for Anti-Gravity is defined in agents.md; the review is in Review.md (rule 1) and Becky
   passes it on. Main checkout still on its branch, untouched.
+
+- Nov 30 evening. Becky: push as needed (pushed develop eea44a95, fix/sr11-02-refresh-race and
+  integrate/2026-11-30-fixes, all fast-forward); fix a data race only if Claude caused it, otherwise point it
+  out to Anti-Gravity. The ShareViewController race is upstream (blame: Gianni Carlo 2022-11-22), left with
+  Anti-Gravity. Claude's own BP-22 Swift 6 gap fixed: 51b6448a on the integration branch (`swiftc -typecheck
+  -swift-version 6` on SharedFileStager OK; not built). Review.md AG1 got an evening update.
+- Simulator plan (Becky): UI and big tests only outside her time (weekdays 7:00-15:30 and from 22:00); watch
+  tests on the Neo allowed any time. Booked Pro: Dec 3 22:00-23:50 (iPhone 18 Pro: release check, UI tests,
+  flows), Dec 4 08:00-12:00 (iPad Pro 13 E1E4F74A, then iPhone Duo 9A6CC530). Already booked: tonight 22:00,
+  Dec 2 12:05. Session-only crons wake this chat at each start (5a033e7b, 19cf2a5c, 2dd61b8e, 2de9bd07). Neo:
+  Xcode 27.2, watchOS 27.0 runtime; worktree ~/Developer/Swift/BookPlayer-watch (detached at 51b6448a, its own
+  Debug.xcconfig copy, not committed); BookPlayerWatch Debug build for Apple Watch Series 12 46mm started.
+
