@@ -2594,3 +2594,14 @@ until she decides.
   Xcode 27.2, watchOS 27.0 runtime; worktree ~/Developer/Swift/BookPlayer-watch (detached at 51b6448a, its own
   Debug.xcconfig copy, not committed); BookPlayerWatch Debug build for Apple Watch Series 12 46mm started.
 
+- Neo watch run 1 (integration 51b6448a): `xcodebuild -scheme BookPlayerWatch -configuration Debug
+  -destination "platform=watchOS Simulator,id=9B59C0F8..."` BUILD SUCCEEDED (so the split Shared/ code compiles
+  for watchOS; 755 warning lines; appintentsnltrainingprocessor "Could not archive SSU artifacts" logged,
+  non-fatal). Installed and launched on Apple Watch Series 12 46mm (unpaired): running, no crash report.
+  Screen after 12 s and 42 s: RootView (gear toolbar button) with a spinner, i.e. ContextManager.isConnecting
+  still true; it only clears when WCSession activation completes (WatchConnectivityService line 53). Errors
+  logged: RevenueCat "Invalid API Key" (local xcconfig), StoreKit storefront, CoreUI theme id=0; none fatal.
+  Not a confirmed bug: next run pairs the watch with an iPhone simulator (`simctl pair`; the Neo has iOS 27.0/27.1
+  runtimes but no iPhone device yet) to test the real flow and whether the spinner gives up without the phone.
+  Also check the gear button's VoiceOver label (Image(systemName: "gear") has no accessibilityLabel). Watch sim
+  shut down and erased; Neo worktree ~/Developer/Swift/BookPlayer-watch kept for the next run.
