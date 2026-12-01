@@ -2641,3 +2641,11 @@ until she decides.
     pushed (Becky's yes, Nov 30); fix branches -11, -14, -15 pushed. 7 Start Testing items to Testing with
     commits and evidence: BP-11, -13, -14, -15, -16, -22, SR11-02 (the 8th merge, the SyncService split, has
     no item). Sim shut down and erased; slot released; temp worktrees removed.
+
+## 2026-12-01 06:58 (Pro, BookPlayer lead): morning hand-off, Safe Alone queue
+- Pro morning hand-off asked for the Safe Alone queue. Start Testing has 19 open items; none is Safe Alone
+  work for this lead today. Needs Becky: BP-20261112-08, -09, -10, -20, -21, SR7-05, SR11-01, dd0bde92, the
+  word-repeat item. Folded into the Swift 6 Listen Together pass: SR7-12, -13, -14, SR8-01, SR9-01, -02,
+  SR10-01, -02. Anti-Gravity's: cd98ee9b, and SR7-15 overlaps its splits (tonight 22:00).
+- The Pro is booked until 15:20 (Start Speaking, Aquila), then it's Becky's time, so no build today. Next
+  heavy work: the booked Wed Dec 2 12:05-15:20 slot (leftover tests, BP-19, Swift 6 baseline).
