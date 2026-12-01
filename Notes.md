@@ -2605,3 +2605,7 @@ until she decides.
   runtimes but no iPhone device yet) to test the real flow and whether the spinner gives up without the phone.
   Also check the gear button's VoiceOver label (Image(systemName: "gear") has no accessibilityLabel). Watch sim
   shut down and erased; Neo worktree ~/Developer/Swift/BookPlayer-watch kept for the next run.
+- Becky (Nov 30): install watchOS 27.2 on the Neo. `xcodebuild -downloadPlatform watchOS` over ssh: watchOS
+  27.2 Simulator (24S118), 3.89 GB, installed. Created "Apple Watch Series 12 (46mm) 27.2"
+  (0697437E-FADE-4DC3-B796-84DCC10F03E3); use it for watch runs from now on. watchOS 27.0 and its three sims
+  kept. Neo free disk 154 GB.
