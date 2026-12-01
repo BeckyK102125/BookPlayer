@@ -1203,19 +1203,19 @@ class LibraryServiceProtocolMock: LibraryServiceProtocol {
     }
     //MARK: - storeMediaServerChapters
 
-    var storeMediaServerChaptersProviderNameChaptersByProviderIdCallsCount = 0
-    var storeMediaServerChaptersProviderNameChaptersByProviderIdCalled: Bool {
-        return storeMediaServerChaptersProviderNameChaptersByProviderIdCallsCount > 0
+    var storeMediaServerChaptersProviderNameChaptersByItemCallsCount = 0
+    var storeMediaServerChaptersProviderNameChaptersByItemCalled: Bool {
+        return storeMediaServerChaptersProviderNameChaptersByItemCallsCount > 0
     }
-    var storeMediaServerChaptersProviderNameChaptersByProviderIdReceivedArguments: (providerName: String, chaptersByProviderId: [String: [ChapterMetadata]])?
-    var storeMediaServerChaptersProviderNameChaptersByProviderIdReceivedInvocations: [(providerName: String, chaptersByProviderId: [String: [ChapterMetadata]])] = []
-    var storeMediaServerChaptersProviderNameChaptersByProviderIdClosure: ((String, [String: [ChapterMetadata]]) -> Void)?
+    var storeMediaServerChaptersProviderNameChaptersByItemReceivedArguments: (providerName: String, chaptersByItem: [MediaServerItemKey: [ChapterMetadata]])?
+    var storeMediaServerChaptersProviderNameChaptersByItemReceivedInvocations: [(providerName: String, chaptersByItem: [MediaServerItemKey: [ChapterMetadata]])] = []
+    var storeMediaServerChaptersProviderNameChaptersByItemClosure: ((String, [MediaServerItemKey: [ChapterMetadata]]) -> Void)?
     @MainActor
-    func storeMediaServerChapters(providerName: String, chaptersByProviderId: [String: [ChapterMetadata]]) {
-        storeMediaServerChaptersProviderNameChaptersByProviderIdCallsCount += 1
-        storeMediaServerChaptersProviderNameChaptersByProviderIdReceivedArguments = (providerName: providerName, chaptersByProviderId: chaptersByProviderId)
-        storeMediaServerChaptersProviderNameChaptersByProviderIdReceivedInvocations.append((providerName: providerName, chaptersByProviderId: chaptersByProviderId))
-        storeMediaServerChaptersProviderNameChaptersByProviderIdClosure?(providerName, chaptersByProviderId)
+    func storeMediaServerChapters(providerName: String, chaptersByItem: [MediaServerItemKey: [ChapterMetadata]]) {
+        storeMediaServerChaptersProviderNameChaptersByItemCallsCount += 1
+        storeMediaServerChaptersProviderNameChaptersByItemReceivedArguments = (providerName: providerName, chaptersByItem: chaptersByItem)
+        storeMediaServerChaptersProviderNameChaptersByItemReceivedInvocations.append((providerName: providerName, chaptersByItem: chaptersByItem))
+        storeMediaServerChaptersProviderNameChaptersByItemClosure?(providerName, chaptersByItem)
     }
 }
 class PlaybackServiceProtocolMock: PlaybackServiceProtocol {

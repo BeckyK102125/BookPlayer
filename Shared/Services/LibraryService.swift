@@ -213,10 +213,10 @@ public protocol LibraryServiceProtocol: AnyObject {
   ) async -> [SimpleLibraryItem]
   
   /// Store the chapters a provider's servers reported for the books linked to them, keyed by
-  /// providerId, on the books that still have none.
+  /// server and item, on the books that still have none.
   @MainActor func storeMediaServerChapters(
     providerName: String,
-    chaptersByProviderId: [String: [ChapterMetadata]]
+    chaptersByItem: [MediaServerItemKey: [ChapterMetadata]]
   )
 }
 
@@ -3334,12 +3334,13 @@ extension LibraryService {
   }
 
   /// Every row linked to a reported item gets its chapters (copies of a book share a server
-  /// item). Only ever adds: an empty list isn't a statement that the server has none.
+  /// item), matched by provider, host and id: another server's item with the same id is another
+  /// book (BP-20261112-13). Only ever adds: an empty list isn't a statement that the server has none.
   @MainActor public func storeMediaServerChapters(
     providerName: String,
-    chaptersByProviderId: [String: [ChapterMetadata]]
+    chaptersByItem: [MediaServerItemKey: [ChapterMetadata]]
   ) {
-    let remoteKeys = Array(chaptersByProviderId.keys)
+    let remoteKeys = Array(Set(chaptersByItem.keys.map(\.providerId)))
 
     let fetch: NSFetchRequest<ExternalResource> = ExternalResource.fetchRequest()
     fetch.predicate = NSPredicate(
@@ -3355,7 +3356,8 @@ extension LibraryService {
       for localResource in localResources {
         guard
           let book = localResource.libraryItem as? Book,
-          let chapters = chaptersByProviderId[localResource.providerId]
+          let hostId = localResource.hostId,
+          let chapters = chaptersByItem[MediaServerItemKey(hostId: hostId, providerId: localResource.providerId)]
         else { continue }
 
         self.storeChaptersIfEmpty(chapters, for: book, context: context)

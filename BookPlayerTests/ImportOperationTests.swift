@@ -972,12 +972,14 @@ final class MediaServerChapterRefreshServiceTests: XCTestCase {
       self.fails = fails
     }
 
-    func chapters(for resources: [SimpleExternalResource]) async throws -> [String: [ChapterMetadata]] {
+    func chapters(for resources: [SimpleExternalResource]) async throws -> [MediaServerItemKey: [ChapterMetadata]] {
       lock.lock()
       _requested.append(resources.map(\.providerId))
       lock.unlock()
       if fails { throw URLError(.cannotConnectToHost) }
-      return Dictionary(uniqueKeysWithValues: resources.map { ($0.providerId, chapters) })
+      return Dictionary(uniqueKeysWithValues: resources.map {
+        (MediaServerItemKey(hostId: $0.hostId ?? "", providerId: $0.providerId), chapters)
+      })
     }
   }
 
@@ -1029,7 +1031,7 @@ final class MediaServerChapterRefreshServiceTests: XCTestCase {
     XCTAssertEqual(jellyfin.requested, [["jf-1"]])
     XCTAssertEqual(abs.requested, [["abs-1"]])
     XCTAssertEqual(
-      Set(libraryService.storeMediaServerChaptersProviderNameChaptersByProviderIdReceivedInvocations.map(\.providerName)),
+      Set(libraryService.storeMediaServerChaptersProviderNameChaptersByItemReceivedInvocations.map(\.providerName)),
       ["jellyfin", "audiobookshelf"]
     )
   }
@@ -1042,8 +1044,8 @@ final class MediaServerChapterRefreshServiceTests: XCTestCase {
 
     await sut.refreshChapters(at: nil)
 
-    let ingested = libraryService.storeMediaServerChaptersProviderNameChaptersByProviderIdReceivedInvocations
-    XCTAssertEqual(ingested.first?.chaptersByProviderId["jf-1"], chapters)
+    let ingested = libraryService.storeMediaServerChaptersProviderNameChaptersByItemReceivedInvocations
+    XCTAssertEqual(ingested.first?.chaptersByItem[MediaServerItemKey(hostId: "guid-host", providerId: "jf-1")], chapters)
   }
 
   /// The steady state: every book has its chapters, so no server is asked
@@ -1055,7 +1057,7 @@ final class MediaServerChapterRefreshServiceTests: XCTestCase {
 
     XCTAssertEqual(libraryService.findChapterlessMediaServerResourcesAtReceivedInvocations, [nil], "root is asked as nil")
     XCTAssertTrue(jellyfin.requested.isEmpty)
-    XCTAssertEqual(libraryService.storeMediaServerChaptersProviderNameChaptersByProviderIdCallsCount, 0)
+    XCTAssertEqual(libraryService.storeMediaServerChaptersProviderNameChaptersByItemCallsCount, 0)
   }
 
   /// One unreachable provider can't keep the other's chapters out
@@ -1068,7 +1070,7 @@ final class MediaServerChapterRefreshServiceTests: XCTestCase {
     await sut.refreshChapters(at: nil)
 
     XCTAssertEqual(
-      libraryService.storeMediaServerChaptersProviderNameChaptersByProviderIdReceivedInvocations.map(\.providerName),
+      libraryService.storeMediaServerChaptersProviderNameChaptersByItemReceivedInvocations.map(\.providerName),
       ["audiobookshelf"]
     )
   }
@@ -1080,7 +1082,7 @@ final class MediaServerChapterRefreshServiceTests: XCTestCase {
     let offline = makeConnection("https://offline.example.com")
     let chapters = chapters
 
-    let chaptersByProviderId = await AudiobookShelfChapterProvider().chaptersByServer(
+    let chaptersByItem = await AudiobookShelfChapterProvider().chaptersByServer(
       [
         makeResource(provider: "audiobookshelf", id: "abs-1", hostId: reachable.stableHostId),
         makeResource(provider: "audiobookshelf", id: "abs-2", hostId: offline.stableHostId),
@@ -1091,7 +1093,35 @@ final class MediaServerChapterRefreshServiceTests: XCTestCase {
       return Dictionary(uniqueKeysWithValues: ids.map { ($0, chapters) })
     }
 
-    XCTAssertEqual(chaptersByProviderId, ["abs-1": chapters])
+    XCTAssertEqual(chaptersByItem, [MediaServerItemKey(hostId: reachable.stableHostId, providerId: "abs-1"): chapters])
+  }
+
+  /// Two servers can each have an item with the same id: each answer stays with its own server's
+  /// book (BP-20261112-13)
+  func testTheSameIdOnTwoServersKeepsEachServersChapters() async {
+    let serverA = makeConnection("https://a.example.com")
+    let serverB = makeConnection("https://b.example.com")
+    let chaptersA = [ChapterMetadata(title: "A", start: 0, duration: 100, index: 1)]
+    let chaptersB = [ChapterMetadata(title: "B", start: 0, duration: 200, index: 1)]
+
+    let chaptersByItem = await AudiobookShelfChapterProvider().chaptersByServer(
+      [
+        makeResource(provider: "audiobookshelf", id: "li_same", hostId: serverA.stableHostId),
+        makeResource(provider: "audiobookshelf", id: "li_same", hostId: serverB.stableHostId),
+      ],
+      connections: [serverA, serverB]
+    ) { connection, ids in
+      let chapters = connection.url == serverA.url ? chaptersA : chaptersB
+      return Dictionary(uniqueKeysWithValues: ids.map { ($0, chapters) })
+    }
+
+    XCTAssertEqual(
+      chaptersByItem,
+      [
+        MediaServerItemKey(hostId: serverA.stableHostId, providerId: "li_same"): chaptersA,
+        MediaServerItemKey(hostId: serverB.stableHostId, providerId: "li_same"): chaptersB,
+      ]
+    )
   }
 
   private func makeConnection(_ url: String) -> AudiobookShelfConnectionData {
@@ -1117,7 +1147,7 @@ final class MediaServerChapterRefreshServiceTests: XCTestCase {
 
     XCTAssertEqual(libraryService.findChapterlessMediaServerResourcesAtCallsCount, 0)
     XCTAssertTrue(jellyfin.requested.isEmpty)
-    XCTAssertEqual(libraryService.storeMediaServerChaptersProviderNameChaptersByProviderIdCallsCount, 0)
+    XCTAssertEqual(libraryService.storeMediaServerChaptersProviderNameChaptersByItemCallsCount, 0)
   }
 }
 
