@@ -766,3 +766,6 @@
 "transfer_web_path_conflict" = "Jiný soubor nebo složka, které jste odeslali, už má tento název";
 "transfer_web_done_hint" = "Až budete hotovi, potvrďte import souborů v BookPlayeru.";
 "transfer_web_load_error" = "BookPlayer není dostupný. Zkontrolujte, že je v něm stále otevřená obrazovka přenosu.";
+"share_copy_failed_title" = "Some files weren't copied";
+"share_copy_all_failed_title" = "No files were copied";
+"share_copy_failed_message" = "Share these again, or import them from the Files app:\n%@";

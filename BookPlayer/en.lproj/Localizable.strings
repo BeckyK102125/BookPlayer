@@ -768,3 +768,6 @@
 "transfer_web_path_conflict" = "Another file or folder you sent has this name";
 "transfer_web_done_hint" = "When you’re done, confirm in BookPlayer to import the files.";
 "transfer_web_load_error" = "Can’t reach BookPlayer. Check that its Transfer screen is still open.";
+"share_copy_failed_title" = "Some files weren't copied";
+"share_copy_all_failed_title" = "No files were copied";
+"share_copy_failed_message" = "Share these again, or import them from the Files app:\n%@";

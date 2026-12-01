@@ -182,24 +182,50 @@ class ShareViewController: UIViewController {
 
   @objc func didPressDone() {
     LoadingUtils.loadAndBlock(in: self)
-    saveSharedItems(sharedItems)
+    let items = sharedItems
+    let stager = SharedFileStager(folder: sharedFolder)
+
+    // Off the main thread, so the loading indicator shows while large files copy
+    DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+      let outcomes = stager.stage(items)
+      DispatchQueue.main.async {
+        self?.finishSaving(outcomes)
+      }
+    }
   }
 
-  func saveSharedItems(_ items: [URL]) {
-    var mutableItems = items
-    guard !mutableItems.isEmpty else {
-      DispatchQueue.main.async { [weak self] in
-        self?.extensionContext?.completeRequest(returningItems: nil)
-      }
+  /// Completes the request when every file was copied. Otherwise says which files weren't, and
+  /// why, before closing: the ones that were copied still get imported (BP-20261112-22)
+  func finishSaving(_ outcomes: [SharedFileStager.Outcome]) {
+    let failures: [(name: String, error: Error)] = outcomes.compactMap { outcome in
+      guard case .failure(let error) = outcome.result else { return nil }
+      return (outcome.source.lastPathComponent, error)
+    }
+
+    guard !failures.isEmpty else {
+      extensionContext?.completeRequest(returningItems: nil)
       return
     }
 
-    let item = mutableItems.removeFirst()
+    LoadingUtils.stopLoading(in: self)
 
-    let destinationURL = sharedFolder.appendingPathComponent(item.lastPathComponent)
-    try? FileManager.default.copyItem(at: item, to: destinationURL)
-
-    saveSharedItems(mutableItems)
+    let copiedAny = failures.count < outcomes.count
+    let details = failures
+      .map { "\($0.name): \($0.error.localizedDescription)" }
+      .joined(separator: "\n")
+    let alert = UIAlertController(
+      title: (copiedAny ? "share_copy_failed_title" : "share_copy_all_failed_title").localized,
+      message: String.localizedStringWithFormat("share_copy_failed_message".localized, details),
+      preferredStyle: .alert
+    )
+    alert.addAction(UIAlertAction(title: "ok_button".localized, style: .default) { [weak self] _ in
+      if copiedAny {
+        self?.extensionContext?.completeRequest(returningItems: nil)
+      } else {
+        self?.extensionContext?.cancelRequest(withError: ShareExtensionError.copyFailed)
+      }
+    })
+    present(alert, animated: true)
   }
 
   func applyDefaultThemeColors() {
@@ -245,4 +271,6 @@ extension ShareViewController: UITableViewDelegate {}
 
 enum ShareExtensionError: Error {
   case cancelled
+  /// None of the selected files could be copied
+  case copyFailed
 }
