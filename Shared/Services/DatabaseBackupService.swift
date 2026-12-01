@@ -8,6 +8,7 @@
 
 import CoreData
 import Foundation
+import SQLite3
 
 /// Service responsible for creating, validating, and managing database backups
 public class DatabaseBackupService: BPLogger {
@@ -17,11 +18,18 @@ public class DatabaseBackupService: BPLogger {
   private let fileManager = FileManager.default
   private let backupRetentionCount = 2
   private let databaseURL: URL?
+  private let customBackupFolderURL: URL?
+
+  /// The folder the backups are kept in: Application Support's DatabaseBackups unless one was given
+  private var backupFolderURL: URL {
+    customBackupFolderURL ?? DataManager.getDatabaseBackupFolderURL()
+  }
 
   // MARK: - Public API
 
-  public init(databaseURL: URL? = nil) {
+  public init(databaseURL: URL? = nil, backupFolderURL: URL? = nil) {
     self.databaseURL = databaseURL
+    self.customBackupFolderURL = backupFolderURL
   }
 
   /// Performs a complete backup operation: copy, validate, and cleanup
@@ -36,10 +44,18 @@ public class DatabaseBackupService: BPLogger {
 
     let backupURL = createBackupURL()
 
-    // Copy database files (.sqlite, .sqlite-wal, .sqlite-shm)
-    guard (try? copyDatabaseFiles(from: sourceURL, to: backupURL)) != nil else {
-      Self.logger.error("Failed to copy database files")
-      // Whatever was copied would otherwise be listed as the latest backup
+    // A backup made this same second is just as recent; snapshotting over it would put it at risk
+    guard !fileManager.fileExists(atPath: backupURL.path) else {
+      Self.logger.info("A backup was already made at \(backupURL.lastPathComponent)")
+      return
+    }
+
+    // One consistent snapshot of the live database, its WAL included (BP-20261112-11)
+    do {
+      try snapshotDatabase(from: sourceURL, to: backupURL)
+    } catch {
+      Self.logger.error("Failed to snapshot the database: \(error.localizedDescription)")
+      // Whatever was written would otherwise be listed as the latest backup
       deleteDatabaseFiles(at: backupURL)
       return
     }
@@ -62,7 +78,7 @@ public class DatabaseBackupService: BPLogger {
   /// Get list of available backups sorted by creation date (newest first)
   /// - Returns: Array of backup file URLs
   public func getAvailableBackups() -> [URL] {
-    let backupFolder = DataManager.getDatabaseBackupFolderURL()
+    let backupFolder = backupFolderURL
 
     do {
       let files = try fileManager.contentsOfDirectory(
@@ -168,11 +184,63 @@ public class DatabaseBackupService: BPLogger {
     let timestamp = dateFormatter.string(from: Date()).replacingOccurrences(of: ":", with: "-")
     let filename = "BookPlayer-\(timestamp).sqlite"
 
-    return DataManager.getDatabaseBackupFolderURL()
-      .appendingPathComponent(filename)
+    return backupFolderURL.appendingPathComponent(filename)
   }
 
-  /// Copies the database files (including WAL and SHM) from source to destination
+  /// Writes a snapshot of the database at `sourceURL` to a new database at `destinationURL` with
+  /// SQLite's online backup. Every page is copied in one step, inside one read transaction, so the
+  /// snapshot holds every change committed when it began, those still in the WAL included, and
+  /// nothing Core Data writes or checkpoints meanwhile. Copying the files one by one can't promise
+  /// that: a checkpoint between the database and its WAL leaves an older or inconsistent copy
+  private func snapshotDatabase(from sourceURL: URL, to destinationURL: URL) throws {
+    var source: OpaquePointer?
+    var destination: OpaquePointer?
+    defer {
+      sqlite3_close_v2(source)
+      sqlite3_close_v2(destination)
+    }
+
+    // Read-only: closing it never checkpoints or touches the live database
+    guard sqlite3_open_v2(sourceURL.path, &source, SQLITE_OPEN_READONLY, nil) == SQLITE_OK else {
+      throw Self.sqliteError(source, "Couldn't open the database to back it up")
+    }
+    guard
+      sqlite3_open_v2(destinationURL.path, &destination, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, nil)
+        == SQLITE_OK
+    else {
+      throw Self.sqliteError(destination, "Couldn't create the backup")
+    }
+    guard let backup = sqlite3_backup_init(destination, "main", source, "main") else {
+      throw Self.sqliteError(destination, "Couldn't start the backup")
+    }
+
+    // A reader is only kept waiting briefly in WAL mode (while another connection recovers it)
+    var result = sqlite3_backup_step(backup, -1)
+    var attempts = 1
+    while result == SQLITE_BUSY || result == SQLITE_LOCKED, attempts < 50 {
+      sqlite3_sleep(100)
+      result = sqlite3_backup_step(backup, -1)
+      attempts += 1
+    }
+    let finishResult = sqlite3_backup_finish(backup)
+
+    guard result == SQLITE_DONE, finishResult == SQLITE_OK else {
+      throw Self.sqliteError(destination, "The backup stopped (step \(result), finish \(finishResult))")
+    }
+  }
+
+  private static func sqliteError(_ connection: OpaquePointer?, _ description: String) -> NSError {
+    let code = connection.map { Int(sqlite3_extended_errcode($0)) } ?? Int(SQLITE_CANTOPEN)
+    let message = connection.flatMap { sqlite3_errmsg($0) }.map { String(cString: $0) } ?? ""
+    return NSError(
+      domain: NSSQLiteErrorDomain,
+      code: code,
+      userInfo: [NSLocalizedDescriptionKey: "\(description): \(message)"]
+    )
+  }
+
+  /// Copies the database files (including WAL and SHM) from source to destination: for a restore,
+  /// whose backup nothing is writing to
   private func copyDatabaseFiles(from sourceURL: URL, to destinationURL: URL) throws {
     do {
       // Copy main .sqlite file
@@ -305,7 +373,7 @@ public class DatabaseBackupService: BPLogger {
   /// Removes old backup files, keeping only the most recent ones
   /// - Parameter count: Number of backups to retain
   private func cleanupOldBackups(keeping count: Int) {
-    let backupFolder = DataManager.getDatabaseBackupFolderURL()
+    let backupFolder = backupFolderURL
 
     do {
       let files = try fileManager.contentsOfDirectory(
