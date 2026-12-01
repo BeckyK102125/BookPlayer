@@ -226,6 +226,16 @@ path to keep every file and report the ones it couldn't copy.
 
 None of these changes what the share sheet looks like or how it reads with VoiceOver.
 
+### Update, November 30 evening (Claude)
+
+- Item 1's data race is in the original upstream code (Gianni Carlo, 2022), not in Anti-Gravity's or Claude's
+  work. It stays with Anti-Gravity as part of the Swift 6 pass of the share extension.
+- Item 2 was Claude's own code, so Claude fixed it: 51b6448a on integrate/2026-11-30-fixes (SharedFileStager,
+  Outcome and its copy closure Sendable; Done copies in a `@concurrent` static function). The helper type-checks
+  in Swift 6 mode; built and tested with tonight's run. Anti-Gravity doesn't need to do item 2.
+- Anti-Gravity has booked the Pro on Tue Dec 1 22:00-23:45 to verify its splits. Good: use that slot for the new
+  branch from develop (steps above), not the old branch, if develop has the fixes by then.
+
 # Claude (Swift Reviewer): develop full audit — November 17, 2026
 
 Branch: develop.

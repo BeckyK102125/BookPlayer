@@ -48,6 +48,11 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
 7. Splits: SyncService split rides in tonight's integration. Anti-Gravity then redoes its work on a new branch
    from develop (Review.md AG1 steps); grade it when Becky says it's ready.
 
+- Simulator plan (Becky, Nov 30): sweep 1 on develop: Thu Dec 3 22:00-23:50 iPhone 18 Pro (release check, UI
+  tests, flows); Fri Dec 4 08:00-12:00 iPad Pro 13 then iPhone Duo. Sweep 2 after Swift 6, before TestFlight 8.
+  Watch: on the Neo (Becky allows it any time, even her hours), worktree ~/Developer/Swift/BookPlayer-watch.
+  Wake-ups are session-only crons in the BookPlayer lead chat (lost if the app quits: re-create from here).
+
 ## Open questions for Becky
 - dd0bde92: Michael's free storage, iOS version and BookPlayer build.
 
