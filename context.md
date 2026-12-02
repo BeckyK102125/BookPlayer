@@ -1,6 +1,6 @@
 # context.md - current snapshot
 
-Date: 2026-11-30 (night)
+Date: 2026-12-02 (morning)
 Branch: `develop` at 4978bc66, pushed (Becky's yes, Nov 30): the Nov 30 integration fast-forwarded in.
 
 ## Goal
@@ -8,6 +8,8 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
 700 lines (Becky, Nov 29; plan in Notes.md Nov 29). Meanwhile: TestFlight build 7.
 
 ## Last work
+- December 2 morning: SR12-01 (gap in my BP-15 sign-in fix) fixed on fix/sr12-01-sign-in-turns
+  (17dd75df, not built yet): sign-ins take turns. Test in today's 12:45 slot. SR12-02 labelled Needs Becky.
 - November 30 night: integrate/2026-11-30-fixes tested and fast-forwarded into develop (4978bc66). The run
   found three bugs in my own untested fixes, all fixed on their branches: BP-14 test didn't build (22ed5536),
   BP-11 backups all deleted by validation (6d445e9f), BP-15 test stub race (945fa6a2). 7 items to Testing.
@@ -47,6 +49,7 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
   Wake-ups are session-only crons in the BookPlayer lead chat (lost if the app quits: re-create from here).
 
 ## Open questions for Becky
+- SR12-02 (32af3dd7): may the share extension say "Copying files to BookPlayer" after Done? (new speech)
 - dd0bde92: Michael's free storage, iOS version and BookPlayer build.
 
 ## Constraints

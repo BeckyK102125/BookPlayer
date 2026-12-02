@@ -2649,3 +2649,17 @@ until she decides.
   SR10-01, -02. Anti-Gravity's: cd98ee9b, and SR7-15 overlaps its splits (tonight 22:00).
 - The Pro is booked until 15:20 (Start Speaking, Aquila), then it's Becky's time, so no build today. Next
   heavy work: the booked Wed Dec 2 12:05-15:20 slot (leftover tests, BP-19, Swift 6 baseline).
+
+## 2026-12-02 06:55 (Pro, BookPlayer lead): morning hand-off, SR12
+- Start Testing: two new Swift Review items from Dec 1 (missed in the Dec 1 06:58 check; they came at 09:20).
+- SR12-01 (602739c6), Safe Alone, a gap in my BP-15 fix: a sign-in that a sign-out interrupted removed a newer
+  sign-in's token and signed RevenueCat out; a failed sign-in restored an old token over a newer one. Fix on
+  fix/sr12-01-sign-in-turns (17dd75df, worktree /private/tmp/agents/claude/bookplayer-sr12-01): each sign-in
+  waits for the one before (signInTurn), restoreToken inlined (AccountService.swift 698 lines). Two new
+  AccountSignInTests cases with per-user gates/failures in the stub, one per order; both should fail on the old
+  code. Not built yet: today's 12:45-15:20 slot. logout() @MainActor (fix step 5) left for the Swift 6 pass
+  (protocol and callers change).
+- SR12-02 (32af3dd7): labelled Needs Becky (new VoiceOver speech in the share extension); question in context.md.
+- BP-19 and the leftover tests in the slot's booking text were already done Nov 29-30; the slot is SR12-01 then
+  the Swift 6 baseline. Anti-Gravity hasn't pushed swift6/antigravity-splits yet.
+- Wednesday slot moved to 12:45 (resource lead, Dec 1); session wake-up 86c04faa at 12:46 replaces 19cf2a5c.
