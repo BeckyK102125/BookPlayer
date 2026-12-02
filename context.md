@@ -27,7 +27,7 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
 ## Next steps
 0. TestFlight 5.22.2 (7): check 1 (Nov 29) no repeated words on the sharer, but Michael (listener) heard nothing.
    Paused (Nov 29): Michael couldn't import his book. Owed: check 2, check 1's pause/play, his Console log.
-1. Done Nov 30 night (develop 4978bc66). Wednesday Dec 2 12:05 to 15:20 (Becky, Nov 28): the Swift 6
+1. Done Nov 30 night (develop 4978bc66). Wednesday Dec 2 12:45 to 15:20 (moved from 12:05 by the resource lead, Dec 1): the Swift 6
    baseline (item 4). Anti-Gravity may now cut swift6/antigravity-splits from develop (told in Collaboration.md).
 3. Xcode install of develop on both iPhones when the testing coordinator (local_2c35a663) says Becky is
    ready; then send it the install commit. SR7-01, 07, 09 are queued there.
