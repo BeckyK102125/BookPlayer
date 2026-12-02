@@ -2663,3 +2663,39 @@ until she decides.
 - BP-19 and the leftover tests in the slot's booking text were already done Nov 29-30; the slot is SR12-01 then
   the Swift 6 baseline. Anti-Gravity hasn't pushed swift6/antigravity-splits yet.
 - Wednesday slot moved to 12:45 (resource lead, Dec 1); session wake-up 86c04faa at 12:46 replaces 19cf2a5c.
+
+## 2026-12-02 12:46 (Pro, BookPlayer lead): SR12-01 tested and merged; Swift 6 baseline
+- Slot 12:45-15:20, pro-slot taken 12:46, released 13:00. Sim iPhone 18 Pro 7B46F85F (iOS 27.2), erased after.
+- SR12-01 (602739c6), branch fix/sr12-01-sign-in-turns 17dd75df, worktree /private/tmp/agents/claude/bookplayer-sr12-01:
+  - `xcodebuild build-for-testing -scheme BookPlayer -testPlan "Unit Tests"`, then `test-without-building
+    -only-testing:BookPlayerTests/AccountSignInTests -parallel-testing-enabled NO`: 8 of 8 pass.
+  - Proof the tests catch it: with develop's AccountService.swift swapped in, the two new tests fail (4 assertions:
+    token nil / previous-token instead of token-b, account rc-1, RevenueCat signed out last). Restored after.
+  - Full BookPlayerTests, no parallel: 1998 tests, 0 failures (1996 on Nov 30, plus the 2 new).
+  - TSan (`-enableThreadSanitizer YES`) on AccountSignInTests: 6 of 8 ran, 0 warnings. The other two
+    (testALateSignIn..., testASignOutWhileRevenueCatFails...) run alone still stop on upstream race cd98ee9b
+    (SyncService.isActive setter in logout vs scheduleMissingItemsIfNeeded), as on Nov 30.
+  - Merged --no-ff into develop: 014bfac7. Start Testing commented, moved to Testing.
+- Clean-up: removed worktrees bookplayer-sr12-01, BookPlayer-integration and BookPlayer-sr11-02 (both merged
+  and clean) and their DerivedData folders. Branches kept.
+- Swift 6 baseline on develop 014bfac7 (project is SWIFT_VERSION 5.0 in all 27 configs, no strict setting):
+  `xcodebuild build-for-testing -scheme BookPlayer -testPlan "Unit Tests" -destination 'generic/platform=iOS
+  Simulator' SWIFT_STRICT_CONCURRENCY=complete` (no project change). The BookPlayer scheme builds every target,
+  watch ones included (the BookPlayerWatch scheme build matched). Packages gave no warnings. Unique warnings per
+  target, strict vs a plain build of the same commit (the difference is what strict checking adds):
+  - BookPlayerTests 634 (plain 34): SyncQueueTests 143, MissingItemsPassTests 66, SyncListSessionTests 46,
+    PlayerTestDoubles 34, PlayerManagerCharacterizationTests 25
+  - BookPlayer app 329 (plain 44): LoadingUtils 29, HardcoverService 19, StorageViewModel 17,
+    ItemDetailsViewModel 13, SlickSlider 13
+  - BookPlayerKit 245 (plain 39): SyncQueueService 58, ArtworkService 22, PreferencesSyncService 20,
+    SyncService+Downloads 14, LibraryService+Sync 14
+  - BookPlayerWatchKit 227 (plain 36): same Shared files
+  - BookPlayerWatch 46 (plain 9): ContextManager 13, ExtensionDelegate 7
+  - BookPlayerShareExtension 35 (plain 2): LoadingUtils 29 (shared with the app)
+  - BookPlayerWidgetsPhone 23 (plain 3); BookPlayerWidgetsWatch 8 (plain 1)
+  - Total 1547 (plain 168); 832 say "error in the Swift 6 language mode".
+  - By kind: sending risks data races 305, main actor property read/written from nonisolated 343, non-Sendable
+    result from actor method 92, shared mutable class/static properties 119, non-Sendable closure captures 80,
+    closure passed as sending 43, main actor calls from sync nonisolated 59, @preconcurrency import hints 14.
+  - Order suggested to Anti-Gravity: Shared/ (Kit) first, since both Kits and the app depend on it; the
+    test target last.

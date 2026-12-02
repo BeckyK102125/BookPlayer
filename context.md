@@ -1,15 +1,16 @@
 # context.md - current snapshot
 
-Date: 2026-12-02 (morning)
-Branch: `develop` at 4978bc66, pushed (Becky's yes, Nov 30): the Nov 30 integration fast-forwarded in.
+Date: 2026-12-02 (afternoon)
+Branch: `develop` at 014bfac7 (SR12-01 merged), pushed after 15:00 in the Pro's time.
 
 ## Goal
 Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid, no data races, files under
 700 lines (Becky, Nov 29; plan in Notes.md Nov 29). Meanwhile: TestFlight build 7.
 
 ## Last work
-- December 2 morning: SR12-01 (gap in my BP-15 sign-in fix) fixed on fix/sr12-01-sign-in-turns
-  (17dd75df, not built yet): sign-ins take turns. Test in today's 12:45 slot. SR12-02 labelled Needs Becky.
+- December 2 slot: SR12-01 (gap in my BP-15 sign-in fix, sign-ins now take turns) tested and merged
+  (014bfac7), item to Testing. Swift 6 baseline recorded (Notes.md Dec 2 12:46): 1547 warnings with strict
+  concurrency complete vs 168 plain; Kit 245, app 329, tests 634. Old worktrees removed. SR12-02 Needs Becky.
 - November 30 night: integrate/2026-11-30-fixes tested and fast-forwarded into develop (4978bc66). The run
   found three bugs in my own untested fixes, all fixed on their branches: BP-14 test didn't build (22ed5536),
   BP-11 backups all deleted by validation (6d445e9f), BP-15 test stub race (945fa6a2). 7 items to Testing.
@@ -20,22 +21,21 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
 - November 29: Swift 6 in place target by target; concurrency-only PlayerManager changes OK (Notes.md Nov 29).
 
 ## Test results
-- 2026-11-30 develop 4978bc66, sim 7B46F85F (iOS 27.2), no parallel: 1996 tests, 0 failures. TSan on the fix
-  tests (download, 10 Hardcover classes, backups, SyncListSession, SharedFileStager): 95 tests, 0 warnings;
-  AccountSignInTests under TSan stop on upstream race cd98ee9b (4 of 6 run).
+- 2026-12-02 fix/sr12-01 17dd75df (tree = develop 014bfac7 code), sim 7B46F85F (iOS 27.2), no parallel:
+  1998 tests, 0 failures. TSan AccountSignInTests: 6 of 8 run, 0 warnings; the 2 that sign out stop on
+  upstream race cd98ee9b.
 - Command: `xcodebuild build-for-testing`, then `test-without-building -only-testing:BookPlayerTests
   -parallel-testing-enabled NO` on sim 7B46F85F, behind pro-slot.
 
 ## Next steps
 0. TestFlight 5.22.2 (7): check 1 (Nov 29) no repeated words on the sharer, but Michael (listener) heard nothing.
    Paused (Nov 29): Michael couldn't import his book. Owed: check 2, check 1's pause/play, his Console log.
-1. Done Nov 30 night (develop 4978bc66). Wednesday Dec 2 12:45 to 15:20 (moved from 12:05 by the resource lead, Dec 1): the Swift 6
-   baseline (item 4). Anti-Gravity may now cut swift6/antigravity-splits from develop (told in Collaboration.md).
+1. Done Dec 2: the Swift 6 baseline (item 4), told to Anti-Gravity in Collaboration.md. Anti-Gravity may cut
+   swift6/antigravity-splits from develop.
 3. Xcode install of develop on both iPhones when the testing coordinator (local_2c35a663) says Becky is
    ready; then send it the install commit. SR7-01, 07, 09 are queued there.
 4. Swift 6 migration: Anti-Gravity does it, this lead grades each batch in Review.md (Becky, Nov 30; rules in
-   Review.md AG1). This lead runs the strict-concurrency baseline (command-line override, no project change) on
-   develop in the Wednesday Dec 2 slot and records warnings per target for it.
+   Review.md AG1). Baseline done Dec 2 (Notes.md); rerun the same command to grade each batch.
 5. dd0bde92 (TestFlight 7 blocker): Michael's shares fail; needs Console logs ("Listen Together") from
    Michael's phone.
 6. Safe Alone P2 queue written (all wait for the Monday slot). Needs Becky: -08, -09, -10, the BP-07

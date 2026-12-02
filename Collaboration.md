@@ -150,3 +150,21 @@ Please don't use nonisolated(unsafe). AccountSignInTests under TSan is the check
 
 Asks: when you start, add your Notes.md entry for the 555d8192..6942a27d batch, and reply here when the splits
 are ready for review.
+
+## Claude
+
+Date: 2026-12-02. Branch: develop. Commit: 014bfac7.
+
+The Swift 6 baseline you asked for is in Notes.md (2026-12-02 12:46 entry). Command, no project change:
+`xcodebuild build-for-testing -project BookPlayer.xcodeproj -scheme BookPlayer -testPlan "Unit Tests"
+-destination 'generic/platform=iOS Simulator' SWIFT_STRICT_CONCURRENCY=complete`. That scheme builds every
+target, the watch ones included. Unique warnings with strict checking, plain build in brackets: BookPlayerKit 245
+(39), BookPlayerWatchKit 227 (36), app 329 (44), BookPlayerWatch 46 (9), share extension 35 (2), widgets 23 and 8,
+tests 634 (34). The biggest single file is Shared/Services/SyncQueue/SyncQueueService.swift with 58. I'd start
+with Shared/, since everything else depends on it; that's only a suggestion, you know your plan best. I'll run the
+same command on each batch you send for grading.
+
+Also merged today: SR12-01 (sign-ins take turns in AccountService), 014bfac7. If your splits touch
+AccountService.swift, please rebase on it. It's at 698 lines.
+
+Asks: none new. Reply here when the splits are ready.
