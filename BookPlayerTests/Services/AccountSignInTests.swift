@@ -41,13 +41,22 @@ final class AccountSignInTests: XCTestCase {
   }
 
   private var passkeyResponse: PasskeyLoginResponse {
+    passkeyResponse(token: "new-token", revenueCatId: "rc-1")
+  }
+
+  private func passkeyResponse(token: String, revenueCatId: String) -> PasskeyLoginResponse {
     PasskeyLoginResponse(
       email: "reader@example.com",
-      token: "new-token",
-      externalId: "ext-1",
-      revenuecatId: "rc-1",
+      token: token,
+      externalId: "ext-\(revenueCatId)",
+      revenuecatId: revenueCatId,
       hasSubscription: false
     )
+  }
+
+  /// Lets a sign-in that doesn't have to wait run as far as it can
+  private func letOthersRun() async {
+    for _ in 0..<50 { await Task.yield() }
   }
 
   private func storedToken() throws -> String? {
@@ -160,6 +169,57 @@ final class AccountSignInTests: XCTestCase {
 
     XCTAssertNil(try storedToken(), "the sign-out's removal stands; the old token doesn't come back")
   }
+
+  // MARK: - Sign-ins take turns (SR12-01)
+
+  /// Sign-in A is slow, the user signs out and signs in again as B: A's late answer leaves B alone
+  func testALateSignInFromBeforeASignOutDoesNotUndoTheNextSignIn() async throws {
+    let gate = AsyncGate()
+    purchases.setGate(gate, for: "rc-1")
+
+    let signInA = Task { try await sut.handlePasskeyLogin(response: passkeyResponse) }
+    await purchases.waitUntilLogInStarts()
+    try sut.logout()
+
+    let signInB = Task {
+      try await sut.handlePasskeyLogin(response: passkeyResponse(token: "token-b", revenueCatId: "rc-2"))
+    }
+    await letOthersRun()
+    await gate.open()
+
+    _ = try? await signInA.value
+    try await signInB.value
+
+    XCTAssertEqual(try storedToken(), "token-b")
+    XCTAssertEqual(purchases.loggedIn.last, "rc-2")
+    XCTAssertEqual(purchases.lastCall, .logIn("rc-2"), "nothing signs RevenueCat out after B")
+    XCTAssertEqual(sut.getAccountId(), "rc-2")
+    XCTAssertEqual(UserDefaults.sharedDefaults.string(forKey: "rcUserId"), "rc-2")
+  }
+
+  /// Two sign-ins at once (Apple and a watch transfer): the first failing doesn't put the token
+  /// from before both back over the second one's
+  func testAFailedSignInDoesNotRestoreAnOldTokenOverANewerSignIn() async throws {
+    try keychain.set("previous-token", key: .token)
+    let gate = AsyncGate()
+    purchases.setGate(gate, for: "rc-1")
+    purchases.setFailure(URLError(.timedOut), for: "rc-1")
+
+    let signInA = Task { try await sut.handlePasskeyLogin(response: passkeyResponse) }
+    await purchases.waitUntilLogInStarts()
+
+    let signInB = Task {
+      try await sut.handlePasskeyLogin(response: passkeyResponse(token: "token-b", revenueCatId: "rc-2"))
+    }
+    await letOthersRun()
+    await gate.open()
+
+    _ = try? await signInA.value
+    try await signInB.value
+
+    XCTAssertEqual(try storedToken(), "token-b")
+    XCTAssertEqual(sut.getAccountId(), "rc-2")
+  }
 }
 
 /// RevenueCat's user without the SDK: answers, fails, or waits on a gate. The test sets it up and
@@ -169,9 +229,17 @@ private final class PurchasesIdentityStub: PurchasesIdentityProviding, Sendable 
     var answer = PurchasesSignIn(hasDonated: false, hasActiveSubscription: false)
     var failure: (any Error)?
     var gate: AsyncGate?
+    var gates = [String: AsyncGate]()
+    var failures = [String: any Error]()
     var loggedIn = [String]()
     var logOutCount = 0
+    var lastCall: Call?
     var started = false
+  }
+
+  enum Call: Equatable {
+    case logIn(String)
+    case logOut
   }
 
   private let state = Mutex(State())
@@ -190,22 +258,36 @@ private final class PurchasesIdentityStub: PurchasesIdentityProviding, Sendable 
   }
   var loggedIn: [String] { state.withLock { $0.loggedIn } }
   var logOutCount: Int { state.withLock { $0.logOutCount } }
+  /// The last call that finished
+  var lastCall: Call? { state.withLock { $0.lastCall } }
+
+  /// A gate or failure for one user only; others use `gate` and `failure`
+  func setGate(_ gate: AsyncGate, for appUserID: String) {
+    state.withLock { $0.gates[appUserID] = gate }
+  }
+  func setFailure(_ failure: any Error, for appUserID: String) {
+    state.withLock { $0.failures[appUserID] = failure }
+  }
 
   func logIn(_ appUserID: String) async throws -> PurchasesSignIn {
     let gate = state.withLock { state in
       state.started = true
-      return state.gate
+      return state.gates[appUserID] ?? state.gate
     }
     await gate?.wait()
     return try state.withLock { state in
-      if let failure = state.failure { throw failure }
+      if let failure = state.failures[appUserID] ?? state.failure { throw failure }
       state.loggedIn.append(appUserID)
+      state.lastCall = .logIn(appUserID)
       return state.answer
     }
   }
 
   func logOut() {
-    state.withLock { $0.logOutCount += 1 }
+    state.withLock { state in
+      state.logOutCount += 1
+      state.lastCall = .logOut
+    }
   }
 
   func waitUntilLogInStarts() async {

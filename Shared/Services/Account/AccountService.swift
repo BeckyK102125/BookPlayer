@@ -121,6 +121,8 @@ public final class AccountService: AccountServiceProtocol {
   @ObservationIgnored private var purchasesIdentity: PurchasesIdentityProviding = RevenueCatIdentity()
   /// Bumped by every sign-out, on the main actor, so a sign-in that started before it is dropped
   @ObservationIgnored private var signInGeneration = 0
+  /// The latest sign-in's turn; each sign-in waits for the one before it (SR12-01)
+  @ObservationIgnored private var signInTurn: Task<Void, Never>?
 
   public var accessLevel: AccessLevel!
 
@@ -541,14 +543,26 @@ public final class AccountService: AccountServiceProtocol {
   /// Stores the server's token and signs RevenueCat in as `revenueCatId`, as one step: if
   /// RevenueCat fails, the token that was there before comes back, and if the user signed out
   /// meanwhile (`generation` is no longer current) neither is kept. So the server, RevenueCat and
-  /// the local account never end up on different users (BP-20261112-15). The token goes in
-  /// first: RevenueCat's customer update during its sign-in can turn sync on, and sync needs it
+  /// the local account never end up on different users (BP-20261112-15). Sign-ins take turns, so a
+  /// late one can't remove a newer one's token or sign its RevenueCat user out (SR12-01). The token
+  /// goes in first: RevenueCat's customer update during its sign-in can turn sync on, and sync needs it
   @MainActor
   private func signIn(
     token: String,
     revenueCatId: String,
     since generation: Int
   ) async throws -> PurchasesSignIn {
+    let earlier = signInTurn
+    let turn = Task { @MainActor in
+      await earlier?.value
+      return try await self.signInNow(token: token, revenueCatId: revenueCatId, since: generation)
+    }
+    signInTurn = Task { _ = try? await turn.value }
+    return try await turn.value
+  }
+
+  @MainActor
+  private func signInNow(token: String, revenueCatId: String, since generation: Int) async throws -> PurchasesSignIn {
     guard generation == signInGeneration else { throw AccountError.signInInterrupted }
 
     let previousToken: String? = try? keychain.get(.token)
@@ -560,7 +574,7 @@ public final class AccountService: AccountServiceProtocol {
     } catch {
       // After a sign-out the token is already gone, and must stay gone
       if generation == signInGeneration {
-        restoreToken(previousToken)
+        if let previousToken { try? keychain.set(previousToken, key: .token) } else { try? keychain.remove(.token) }
       }
       throw error
     }
@@ -574,14 +588,6 @@ public final class AccountService: AccountServiceProtocol {
 
     UserDefaults.sharedDefaults.set(revenueCatId, forKey: "rcUserId")
     return purchases
-  }
-
-  private func restoreToken(_ token: String?) {
-    if let token {
-      try? keychain.set(token, key: .token)
-    } else {
-      try? keychain.remove(.token)
-    }
   }
 
   public func loginIfUserExists(delegate: PurchasesDelegate) {
