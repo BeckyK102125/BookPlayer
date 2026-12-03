@@ -2721,3 +2721,55 @@ until she decides.
 - 21:10 Becky (Dec 2): notes files may go to the public fork; my call. Decision: keep pushing develop's
   Notes.md, context.md and Collaboration.md, since the Neo reads them through GitHub. Before each push, scan
   the diff for secrets, tokens and personal details (none in f1f8e79e).
+
+## 2026-12-02 21:05 (Pro, Anti-Gravity): catch-up log (Nov 29–30 batches) and swift6/antigravity-splits
+- Catch-up log for earlier batches on `swift6/antigravity-refactor` (cut from `5e16b6fa`, kept locally for
+  reference until the new branch is verified and graded):
+  - Nov 29 batch (8 commits, `c502a378`..`901fa1df`): split 24 oversized production files and 14 oversized test
+    files under 700 lines, plus initial `Shared/` concurrency cleanups (`KeychainKeys: Sendable`, per-call
+    `JSONEncoder`/`JSONDecoder`, `static let` folder URLs and fetch-request properties, `nonisolated(unsafe)`
+    `sharedDefaults` with safety comment). `BookPlayerKit` strict-concurrency baseline built cleanly at `71772dc7`
+    (0 errors, 236 warnings in `Shared/`); the remaining 6 commits (`c3869bf0`..`901fa1df`) were verified with
+    `plutil -lint`, line-multiset checks, and `swiftc -parse -enable-bare-slash-regex` only — not built.
+  - Nov 30 batch (5 commits, `555d8192`..`6942a27d`, in worktree `/Users/becky/Developer/Swift/BookPlayer-antigravity`
+    after returning the main checkout to `develop`): `555d8192` (`AG1-04`: `SyncableItem` and
+    `SyncableExternalResource` `fetchRequestProperties` to `static let`), `c02232c0` (`AG1-02`: `PlayerManager`
+    stored state restored to `private`/`private(set)`), `9b3cf9ae` (`AG1-02`: `SharePlaySessionService` and
+    `ListenerPlayer` `private(set)` restored), `94dea0b5` (`AG1-02`: `AudioMetadataService`, `SyncQueueService`,
+    `SyncQueueRepository`, `AudiobookShelfLibraryViewModel` private state restored), `6942a27d` (`AG1-05`:
+    `CLAUDE.md` updated for `PlayerManager` and `SyncQueue` splits). Edit-only during Becky's Pro time; nothing
+    built or tested.
+- Dec 2 batch on new branch `swift6/antigravity-splits` (cut from `develop` `d2fe0daf` in
+  `/Users/becky/Developer/Swift/BookPlayer-antigravity`; `Debug.xcconfig` copied and git-ignored; 9 commits, all
+  with `Co-Authored-By: Anti-Gravity`, nothing built yet during Becky's Pro time):
+  - `fa756138`: Split 8 oversized `Shared/` files with `AG1-02` private state intact, dual-target `project.pbxproj`
+    registrations (`BookPlayerKit` + `BookPlayerWatchKit`), and `CLAUDE.md` SyncQueue update.
+  - `02ed3b9d`: Split `PlayerManager` into 4 files replacing generic pass-through setters with domain-named state
+    transitions (`beginSeek`/`finishSeek`, `resetClock`/`beginTrustingClock`, `beginResolving`/`beginLoading`/
+    `markCurrentLoadReady`/`markLoadFailed`/`cancelResolvingIfNeeded`/`clearItemLoad`, `requestPlayIntent`/
+    `clearPlayIntent`, `startVolumeFadeOut`, `beginNowPlayingClaim`/`clearNowPlayingClaim`, etc.), updated
+    `CLAUDE.md`, and applied `Shared/` concurrency hotspots plus `AG1-04`.
+  - `ef97ec34`: Split 5 oversized Library files (`AudiobookShelfLibraryViewModel.allItems` kept `private(set)`).
+  - `926a83e4`: Split 6 oversized app and SharePlay files with all `SharePlaySessionService` and `ListenerPlayer`
+    `private(set)` state intact.
+  - `1463262c`: Split 11 non-overlapping oversized test files (6 SharePlay + 5 Services/PlayerManager;
+    `HardcoverServiceTests` skipped since `develop` is already 623 lines).
+  - `fd4bdce9`: Redid `HardcoverService` split cleanly from `develop` (`HardcoverService.swift` 559 lines,
+    `HardcoverService+Sync.swift` 487 lines), keeping all 9 mutable/sensitive stored properties `private` and
+    3 collaborators `private(set)`.
+  - `5052b528`: Redid `LibraryService` split cleanly from `develop` (7 files, 427–596 lines, dual-target in both
+    Kits), keeping both `metadataPassthroughPublisher` and `progressPassthroughPublisher` `private` behind
+    `publishMetadataUpdate`/`publishProgressUpdate`.
+  - `887da09f`: Redid `LibraryServiceTests` (8 files, 250–530 lines) and `ImportOperationTests` (3 files,
+    388–635 lines) splits cleanly from `develop`.
+  - `bf5920b3`: Fixed `SyncService.isActive` data race (Start Testing `cd98ee9b-f25c-4485-aa36-f45a4135eebd`)
+    without `nonisolated(unsafe)` by grouping `isActive`, `isRunningMissingItemsPass`, and `syncSession` in one
+    `OSAllocatedUnfairLock<SyncSessionState>` (watchOS 10 compatible) with `@Observable` `access(keyPath:)` and
+    `withMutation(keyPath:)` hooks; commented on `cd98ee9b` and left status `open` pending TSan verification.
+- Static checks on `swift6/antigravity-splits` at `bf5920b3`: `plutil -lint BookPlayer.xcodeproj/project.pbxproj`
+  OK; `swiftc -parse -enable-bare-slash-regex` passed on all 100 modified/added Swift files; 0 non-generated Swift
+  files over 700 lines; 1,773 XCTest functions on `develop` and 1,773 on `swift6/antigravity-splits`.
+- Booked Pro verification slot via `pro-slot`: `2026-12-08 12:05-14:00 | Antigravity BookPlayer Swift 6 | build,
+  unit suite, and TSan on swift6/antigravity-splits (cd98ee9b)` (Thu Dec 3, Fri Dec 4, and Mon Dec 7 daytime slots
+  are booked; Sun Dec 6 22:00 was refused as Becky's time). Not requesting review until builds, full
+  `BookPlayerTests`, and TSan on `AccountSignInTests` pass.
