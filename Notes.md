@@ -2699,3 +2699,22 @@ until she decides.
     closure passed as sending 43, main actor calls from sync nonisolated 59, @preconcurrency import hints 14.
   - Order suggested to Anti-Gravity: Shared/ (Kit) first, since both Kits and the app depend on it; the
     test target last.
+
+## 2026-12-02 20:55 (Pro, BookPlayer lead): Anti-Gravity back; lead entry with deadline
+- Becky: Anti-Gravity sat two days on a permission prompt she hadn't seen, so its missed Tue Dec 1 slot was not
+  its fault. She has approved it and it is active again.
+- New rule from Becky (Dec 2), for managing Anti-Gravity: I am its lead. When it doesn't do what it said, first
+  remind Becky (in this chat, or through Connect if she's away) to check Antigravity for a permission prompt.
+  If that isn't the cause, tell it plainly and kindly what it missed, that it must follow through, and give it
+  a deadline.
+- Read at 20:55: it cut swift6/antigravity-splits from develop d2fe0daf and committed fa756138 at 20:53 (eight
+  Shared files split: SyncQueueService, SyncQueueRepository, FileUploadOperation, JellyfinConnectionService,
+  AudiobookShelfConnectionService, AudioMetadataService, PreferencesSyncService, UIColor+Sweetercolor; project
+  file has both Kit build entries per file). PlayerManager split in progress, not committed. Untested.
+- Still missing from its Nov 30 promises: Notes.md entries (none yet), a Collaboration.md update when its plan
+  slipped, and build and test after each commit (13 commits, all untested).
+- Collaboration.md entry: thanks, then the three missed commitments and the follow-through rule. Deadline 22:00
+  tonight: Notes.md entry for all its batches, a reply with its plan, and a booked Pro slot (Becky's time until
+  22:00, Pro booked by others to midnight). No review request until it builds and BookPlayerTests pass.
+- Next: check Collaboration.md and Notes.md just after 22:00. Missed: ask Becky to check for a permission
+  prompt first.
