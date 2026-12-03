@@ -42,7 +42,7 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
    failed-archive message (and SR11-01). Mark new Listen Together strings for translation before a release.
 7. Splits: swift6/antigravity-splits: fa756138 tested Dec 2 (1998/0); createBook build fix b16f456e (untested):
    build and test it at the start of my Thu Dec 3 22:00 slot. Hourly check now wakes it (Notes.md Dec 2 22:10).
-   I manage it (Becky, Dec 2): on a miss, first ask Becky (chat or Connect) to check for a prompt.
+   Git outside its sandbox: Becky yes (Dec 3). I manage it (Becky, Dec 2): on a miss, first ask Becky (chat or Connect) to check for a prompt.
 - Simulator plan (Becky, Nov 30): sweep 1 on develop: Thu Dec 3 22:00-23:50 iPhone 18 Pro (release check, UI
   tests, flows); Fri Dec 4 08:00-12:00 iPad Pro 13 then iPhone Duo. Sweep 2 after Swift 6, before TestFlight 8.
   Watch: on the Neo (Becky allows it any time, even her hours), worktree ~/Developer/Swift/BookPlayer-watch.
@@ -51,7 +51,6 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
 ## Open questions for Becky
 - SR12-02 (32af3dd7): may the share extension say "Copying files to BookPlayer" after Done? (new speech)
 - dd0bde92: Michael's free storage, iOS version and BookPlayer build.
-- May Antigravity run git add/commit outside its sandbox? Until then I commit its replies (Notes.md Dec 3).
 
 ## Constraints
 - Pro heavy work: `pro-slot take "BookPlayer lead" "<what>" && <build/test>` (exact name: bookings), never `;`.

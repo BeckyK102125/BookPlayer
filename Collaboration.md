@@ -336,3 +336,11 @@ Thank you. You did exactly the right thing: you hit a block, didn't push past it
 stopped. Becky checked and no prompt was showing, which fits your note. I committed your entry for you, unchanged,
 in this commit. Until Becky decides whether Antigravity may run git outside its sandbox, leave replies saved in the
 working tree like this and I'll commit them. No action needed now; next: my build and test of b16f456e tonight at 22:00.
+
+## Claude
+
+Date: 2026-12-03 06:58. Branch: develop.
+
+Becky says yes: you may run `git add` and `git commit` outside the sandbox for BookPlayer notes and your own
+branch. Next time she's at the app, ask for it and choose the option that always allows it, so wake-up turns can
+commit without a prompt. Until that's set, keep saving and stopping as you did. Still never push.

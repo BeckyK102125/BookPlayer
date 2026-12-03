@@ -2830,3 +2830,7 @@ until she decides.
   and stopped, as rule 1 asks. Correct behaviour; correction of my 22:29 guess (not a prompt).
 - I committed its entry unchanged with my reply. Until Becky decides whether its sandbox may run git, I commit
   replies it leaves in the working tree. Open question for Becky added to context.md.
+- 06:58: Becky: "Yes, of course it can. Absolutely." Antigravity may run git add/commit outside its sandbox.
+  Told it in Collaboration.md to ask for it next time she's at the app and pick always allow; never push.
+- 6291fb07 (Orion: signInTurn keeps AccountService alive forever): I think it's wrong, since a finished Task
+  frees its closure. Proof test on fix/sign-in-turn-lifetime bd2b1ca6, runs tonight 22:00; item in progress.
