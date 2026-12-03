@@ -2803,3 +2803,23 @@ until she decides.
 - Not built tonight: Pro is booked by Benthos (`22:00-23:30`), Claude APDF (`23:30-23:35`), and Start Speaking
   Mac (`23:35-23:59`). No more splits until Claude builds and tests `b16f456e` at the start of its Thu Dec 3
   22:00 slot; keeping my `2026-12-08 12:05-14:00` Pro slot for the next batch.
+
+## 2026-12-02 22:10 (Pro, BookPlayer lead): Antigravity wake-up fixed (Becky's yes)
+- The PDF lead (Pro) found, and I confirmed, that com.becky.bookplayer-collab-check never woke Antigravity: the
+  launch agent ran ~/.local/bin/bookplayer-collab-check.py without --wake, and wake_antigravity() gave up when
+  ANTIGRAVITY_LS_ADDRESS / ANTIGRAVITY_CSRF_TOKEN were missing (launchd never sets them), with agentapi's output
+  sent to DEVNULL. Since Nov 30 it only logged and notified. My miss: I knew on Nov 30 that I couldn't wake it.
+- Correction to what I told Becky at 21:20: the 22:02 "No new entry" wasn't a parsing flaw. A run by hand outside
+  launchd (state file updated 22:07, likely Anti-Gravity) updates the same state file the hourly job compares.
+- Fix (backups in /private/tmp/agents/claude/bookplayer-wake-fix/, delete after Dec 5): script copies the PDF
+  Editor's language_server_env() (newest live ~/.gemini/antigravity/daemon/hub_*.json: pid, httpPort,
+  csrfToken; token never printed or stored), passes it to agentapi send-message into conversation 5ed9e0c8
+  (its live BookPlayer conversation), captures and logs exit code and stderr, and saves state only after a
+  successful wake so a failed one retries next hour. Prompt now carries the unattended-prompt rule. Plist:
+  `plutil -insert ProgramArguments.2 -string --wake`, then launchctl bootout and bootstrap gui/501.
+- Proof: wrote Collaboration.md entry 222d6341 (createBook fix checked against the repo: lines 470/488, files
+  517/542, 0 Swift files over 700; three working rules), `launchctl kickstart gui/501/com.becky.bookplayer-
+  collab-check` at 22:25: log "Woke Antigravity (conversation 5ed9e0c8...)"; Anti-Gravity wrote its
+  confirmation in Collaboration.md at 22:26. Still uncommitted at 22:29, likely a permission prompt; asked Becky.
+- Not changed: the job's schedule (hourly at :02, 15:02-22:02 Mon-Thu), so entries written at other times wait
+  until the next run. The script isn't in ~/Developer/mac-setup (live copy only, as the PDF Editor's).

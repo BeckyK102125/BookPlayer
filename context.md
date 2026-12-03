@@ -40,8 +40,8 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
    Michael's phone.
 6. Safe Alone P2 queue written (all wait for the Monday slot). Needs Becky: -08, -09, -10, the BP-07
    failed-archive message (and SR11-01). Mark new Listen Together strings for translation before a release.
-7. Splits: swift6/antigravity-splits: fa756138 tested Dec 2 (1998/0); bf5920b3 fails to build at 5052b528
-   (createBook split). Test its fix at the start of my Thu Dec 3 22:00 slot; its own slot Dec 8 12:05.
+7. Splits: swift6/antigravity-splits: fa756138 tested Dec 2 (1998/0); createBook build fix b16f456e (untested):
+   build and test it at the start of my Thu Dec 3 22:00 slot. Hourly check now wakes it (Notes.md Dec 2 22:10).
    I manage it (Becky, Dec 2): on a miss, first ask Becky (chat or Connect) to check for a prompt.
 
 - Simulator plan (Becky, Nov 30): sweep 1 on develop: Thu Dec 3 22:00-23:50 iPhone 18 Pro (release check, UI
