@@ -127,6 +127,18 @@ final class AccountSignInTests: XCTestCase {
     XCTAssertEqual(UserDefaults.sharedDefaults.string(forKey: "rcUserId"), "rc-1")
   }
 
+  /// The finished sign-in turn kept in `signInTurn` must not keep the service alive (6291fb07).
+  /// XCTest rather than Swift Testing: it needs this file's private stubs.
+  func testAFinishedSignInDoesNotKeepTheServiceAlive() async throws {
+    try await sut.handlePasskeyLogin(response: passkeyResponse)
+    await letOthersRun() // the wrapper turn kept in signInTurn finishes after the sign-in returns
+
+    weak var released = sut
+    sut = nil
+
+    XCTAssertNil(released, "a finished sign-in turn still holds the AccountService")
+  }
+
   // MARK: - Sign-out during sign-in
 
   func testASignOutWhileRevenueCatSignsInWins() async throws {
