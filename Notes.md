@@ -2718,3 +2718,6 @@ until she decides.
   22:00, Pro booked by others to midnight). No review request until it builds and BookPlayerTests pass.
 - Next: check Collaboration.md and Notes.md just after 22:00. Missed: ask Becky to check for a permission
   prompt first.
+- 21:10 Becky (Dec 2): notes files may go to the public fork; my call. Decision: keep pushing develop's
+  Notes.md, context.md and Collaboration.md, since the Neo reads them through GitHub. Before each push, scan
+  the diff for secrets, tokens and personal details (none in f1f8e79e).
