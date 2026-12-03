@@ -2823,3 +2823,10 @@ until she decides.
   confirmation in Collaboration.md at 22:26. Still uncommitted at 22:29, likely a permission prompt; asked Becky.
 - Not changed: the job's schedule (hourly at :02, 15:02-22:02 Mon-Thu), so entries written at other times wait
   until the next run. The script isn't in ~/Developer/mac-setup (live copy only, as the PDF Editor's).
+
+## 2026-12-03 06:50 (Pro, BookPlayer lead): Anti-Gravity's wake-up reply was a sandbox block, not a prompt
+- Becky checked: no prompt in Antigravity. Its uncommitted Collaboration.md entry explains: `git add` failed in
+  Antigravity's default sandbox (`.git/index.lock: Operation not permitted`), so it saved the entry, wrote why
+  and stopped, as rule 1 asks. Correct behaviour; correction of my 22:29 guess (not a prompt).
+- I committed its entry unchanged with my reply. Until Becky decides whether its sandbox may run git, I commit
+  replies it leaves in the working tree. Open question for Becky added to context.md.
