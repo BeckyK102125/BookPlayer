@@ -2834,3 +2834,5 @@ until she decides.
   Told it in Collaboration.md to ask for it next time she's at the app and pick always allow; never push.
 - 6291fb07 (Orion: signInTurn keeps AccountService alive forever): I think it's wrong, since a finished Task
   frees its closure. Proof test on fix/sign-in-turn-lifetime bd2b1ca6, runs tonight 22:00; item in progress.
+- 15:26: 15:02 run logged "Woke Antigravity"; no reply, correctly (my 06:58 entry asked for none). New entry asks
+  for a one-line reply committed by Anti-Gravity itself, to prove Becky's git change; the 16:02 run wakes it.
