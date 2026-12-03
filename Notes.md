@@ -2836,3 +2836,6 @@ until she decides.
   frees its closure. Proof test on fix/sign-in-turn-lifetime bd2b1ca6, runs tonight 22:00; item in progress.
 - 15:26: 15:02 run logged "Woke Antigravity"; no reply, correctly (my 06:58 entry asked for none). New entry asks
   for a one-line reply committed by Anti-Gravity itself, to prove Becky's git change; the 16:02 run wakes it.
+- 15:28: Becky checked, no prompt; it simply hadn't been woken yet (next run 16:02). Kickstarted the job: "Woke
+  Antigravity" 15:28:35; Anti-Gravity committed its own reply at 15:29 (08756155, Collaboration.md only, no push).
+  Git access from wake-up turns proved; I no longer commit its replies.
