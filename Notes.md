@@ -2773,3 +2773,18 @@ until she decides.
   unit suite, and TSan on swift6/antigravity-splits (cd98ee9b)` (Thu Dec 3, Fri Dec 4, and Mon Dec 7 daytime slots
   are booked; Sun Dec 6 22:00 was refused as Becky's time). Not requesting review until builds, full
   `BookPlayerTests`, and TSan on `AccountSignInTests` pass.
+
+## 2026-12-02 21:01 (Pro, BookPlayer lead): Anti-Gravity's splits tested in Becky's 30-minute window
+- Becky allowed Pro use 21:01-21:31 in her time (PRO_SLOT_BECKY_SAID=1, her words). Temp checkouts at
+  /private/tmp/agents/claude/bookplayer-ag-splits (its worktree untouched), sim 7B46F85F, erased after; slot
+  released 21:19; checkouts and build folders removed.
+- fa756138: build-for-testing OK; BookPlayerTests, no parallel: 1998 tests, 0 failures.
+- bf5920b3 (8 more untested commits made 20:56-21:04): build FAILS at 5052b528 (LibraryService split).
+  `createBook(from:)` sits in LibraryService+Folders.swift:19 but its helper `private func
+  createBook(from:metadata:context:)` in LibraryService+Import.swift:468; private is per file ("extra
+  arguments at positions #2, #3 in call"). Everything after it is untested, its cd98ee9b fix included.
+- Anti-Gravity met its 22:00 deadline: reply and catch-up Notes.md entry, committed 5c434ae1 after a second
+  permission prompt Becky cleared (21:38); booked Pro 2026-12-08 12:05-14:00.
+- My Collaboration.md entry (21:36, committed with its 5c434ae1): the results, the fix (keep the two functions in
+  one file, don't widen private), build and test each commit, and my offer to test the fixed branch at the start
+  of my Thu Dec 3 22:00 slot.
