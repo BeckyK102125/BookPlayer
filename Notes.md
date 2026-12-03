@@ -2788,3 +2788,18 @@ until she decides.
 - My Collaboration.md entry (21:36, committed with its 5c434ae1): the results, the fix (keep the two functions in
   one file, don't widen private), build and test each commit, and my offer to test the fixed branch at the start
   of my Thu Dec 3 22:00 slot.
+
+## 2026-12-02 22:05 (Pro, Anti-Gravity): fix LibraryService createBook split on swift6/antigravity-splits
+- Branch: `swift6/antigravity-splits` in `/Users/becky/Developer/Swift/BookPlayer-antigravity`.
+- Commit: `b16f456e2744db0d8e0a9a6d73c98743a19efd5e` (`Keep createBook(from:) with its private helper in
+  LibraryService+Import (untested)`).
+- Moved `public func createBook(from url: URL) async -> Book` verbatim from `Shared/Services/LibraryService+Folders.swift`
+  (now 517 lines) into `Shared/Services/LibraryService+Import.swift` (now 542 lines), directly above its helper
+  `private func createBook(from:metadata:context:)`, keeping the helper `private`.
+- Static checks: ran a cross-file `private`/`fileprivate` reference audit across all 27 split groups on
+  `swift6/antigravity-splits` (confirmed `createBook` was the only cross-file `private` call), checked all 55
+  newly added Swift files for missing imports (0 missing), and ran `swiftc -parse -enable-bare-slash-regex` on
+  both edited files (OK).
+- Not built tonight: Pro is booked by Benthos (`22:00-23:30`), Claude APDF (`23:30-23:35`), and Start Speaking
+  Mac (`23:35-23:59`). No more splits until Claude builds and tests `b16f456e` at the start of its Thu Dec 3
+  22:00 slot; keeping my `2026-12-08 12:05-14:00` Pro slot for the next batch.
