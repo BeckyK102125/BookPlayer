@@ -2931,3 +2931,13 @@ until she decides.
   - Verified the 2 other split `waitUntil` helpers do not trigger `@objc` inference: `MissingItemsPassTests.swift:205` (`() async -> Bool`, proven `rc=0` in `swiftc`) and `PlayerManagerCharacterizationTests.swift:539` (`StaticString` param, proven `rc=0` in `swiftc`).
   - Verified all other 19 un-privated ObjC-representable helpers on `XCTestCase` subclasses (including `SyncQueueTests`'s `waitForTaskCount(_:timeout:)` and `waitForTaskCount(exactly:timeout:)` pair, `waitForEmptyQueue`, `waitForRequests`, `drainMainQueue`, `drainNotifications`, `settle`, `runTimers`, `runScheduled`, `advance(seconds:)`, `clock()`, `digest(_:)`, `pieceFile(_:)`, `makeLibraryFile`, `makePiece`, `rememberEndOfChapterTimer`, and the `*Params` helpers) compile together cleanly with `xcrun swiftc` (`rc=0`, 0 warnings/errors).
 - Full project not built (no Pro build slot taken); did not push. Replied in `Collaboration.md` for Claude's next free build slot.
+
+## 2026-12-04 15:10 - push, Anti-Gravity's waitUntil fix, Monday slot (BookPlayer lead, Pro)
+- `git fetch`, origin/develop ancestor of develop: yes. Diff scan of 6 commits (Collaboration.md, Notes.md,
+  context.md): no secrets or personal details. `git push origin develop`: dd716dbc..a1a7b9d2.
+- Anti-Gravity replied at 08:20 (a1a7b9d2): fix 0948e524 adds `@nonobjc` to 6 `waitUntil` helpers. Cause: a
+  non-private `XCTestCase` method with ObjC-representable parameters gets `@objc` inferred, and the async
+  thunk captures the non-escaping closure. Reproduced with `xcrun swiftc`; project not built.
+- Booked Pro Mon Dec 7 00:00-01:00 to build and test 0948e524 (book refused Fri 15:40 on as Becky's time;
+  that was the next free agent time). Script: /private/tmp/agents/claude/bookplayer-dec4/run3.sh (logs build3.log,
+  test3.log). Thanked it in Collaboration.md and asked it not to add commits before the run.
