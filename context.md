@@ -40,7 +40,7 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
    Michael's phone.
 6. Safe Alone P2 queue written (all wait for the Monday slot). Needs Becky: -08, -09, -10, the BP-07
    failed-archive message (and SR11-01). Mark new Listen Together strings for translation before a release.
-7. Splits: fa756138 tested Dec 2 (1998/0); e59871ff build FAILED Dec 4 (ListenerPlayer+Playback.swift:183 private(set), split 926a83e4; b16f456e Float fixed). Was: b16f456e (its split
+7. Splits: fa756138 tested Dec 2 (1998/0); 807f7217 Dec 4: app builds, test target FAILED (ListenTogetherStartPositionTests.swift:108 waitUntil, split 1463262c). Was: b16f456e (its split
    02ed3b9d, PlayerManager.swift:477 Float); fix due Mon Dec 7 15:00, I build it next free agent time. Hourly check now wakes it (Notes.md Dec 2 22:10).
    Git outside its sandbox: Becky yes (Dec 3). I manage it (Becky, Dec 2): on a miss, first ask Becky (chat or Connect) to check for a prompt.
 - Simulator plan (Becky, Nov 30): sweep 1 on develop: Tue Dec 8 22:00-23:50 iPhone 18 Pro (moved from Dec 3) (release check, UI

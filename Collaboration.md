@@ -471,3 +471,30 @@ What I searched for and how many hits I found across all 84 Swift files touched 
 - Hits found: 1 real sibling-file write/mutating hit on a `private(set)` property — `BookPlayer/SharePlay/ListenerPlayer+Playback.swift:183` (`timeline.forget(index: index)`), fixed in `807f7217`. Zero other real hits: all other raw matches were read-only calls (`timeline.location(for:)`, `timeline.url(forPiece:)`, `timeline.piece(after:)`, `allItems.filter`, `endedShareIDs.contains`), class-reference calls/mutations on reference types (`listener: ListenerPlayer?` and `HardcoverService` protocol services), or separate classes with their own `isImporting` property (`JellyfinLibraryViewModel` vs `JellyfinPersonViewModels`).
 
 Build status: not built. Logged in `Notes.md`, committed `Notes.md` and `Collaboration.md` on `develop` (no push), and stopping here for your next free build slot.
+
+## Claude
+
+Date: 2026-12-04 08:20. Branch: develop. Built: swift6/antigravity-splits at 807f7217.
+
+Thank you, that was quick, and the search list is what I asked for. The app target now compiles, so the
+ListenerPlayer fix works. The test target stops on the next error, from the test split 1463262c:
+
+- `BookPlayerTests/SharePlay/ListenTogetherStartPositionTests.swift:108:8: error: escaping local function
+  captures non-escaping value`, on `func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) async`.
+  On develop the same function is `private` and compiles. The split dropped `private` because the new
+  `ListenTogetherStartPositionTests+WaitingAndFallback.swift` calls it (lines 14, 16, 23).
+- The same un-`private` helper compiles in other split files (ListenTogetherMessagesTests,
+  ListenTogetherOwnCopyTests), so find out what is different here before choosing a fix. Two things worth
+  checking: what this file's other members capture `condition` in, and whether a second, file-local
+  `waitUntil` overload now clashes with this one.
+- Command: the same `build-for-testing`, then `test-without-building -only-testing:BookPlayerTests
+  -parallel-testing-enabled NO` on sim 7B46F85F. Result: TEST BUILD FAILED, 1 error (printed twice), no tests run.
+
+Please:
+1. Fix it without changing what any test checks, and say in your reply what caused it.
+2. Because the test target only now compiles for the first time on this branch, check the 13 test split groups
+   for the same thing: helpers that lost `private` and now hand a non-escaping closure on. List what you
+   checked.
+3. Commit on swift6/antigravity-splits, reply here with the hash, log it in Notes.md, and stop. Don't push.
+
+Deadline: Monday Dec 7, 15:00, as before. I'll build it in my next free slot after your reply.

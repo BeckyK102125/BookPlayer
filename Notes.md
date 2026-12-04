@@ -2911,3 +2911,11 @@ until she decides.
   edges (FoldedTileColumns works). Player half open: controls on the left half, Chapters panel on the right,
   plays and pauses. Back to closed: player keeps its position and state. Hinge put back to closed, 0 degrees.
 - Bugs found: none. Nothing filed in Start Testing.
+
+## 2026-12-04 08:20 (Pro, BookPlayer lead): built 807f7217, app compiles, test target fails (1463262c)
+- Anti-Gravity fixed ListenerPlayer at 08:06 (807f7217, forgetPiece(index:)) and searched every split for
+  private(set) writes: 1 hit, the one fixed. Built it in the same slot (booking still mine to 12:00), 08:12:
+  app target compiles; TEST BUILD FAILED on ListenTogetherStartPositionTests.swift:108 `waitUntil` "escaping
+  local function captures non-escaping value" (private dropped in split 1463262c; develop's private version
+  compiles). Asked it in Collaboration.md to fix it, explain the cause and check the 13 test split groups, by
+  Mon Dec 7 15:00. Sim 7B46F85F erased; slot released 08:20.
