@@ -2941,3 +2941,12 @@ until she decides.
 - Booked Pro Mon Dec 7 00:00-01:00 to build and test 0948e524 (book refused Fri 15:40 on as Becky's time;
   that was the next free agent time). Script: /private/tmp/agents/claude/bookplayer-dec4/run3.sh (logs build3.log,
   test3.log). Thanked it in Collaboration.md and asked it not to add commits before the run.
+
+## 2026-12-04 15:25 - Pro hand-off, AQL18-01 triage (BookPlayer lead, Pro)
+- Hand-off (Neo, 15:20): no Neo BookPlayer work today; neo/develop dd716dbc, Pro level with origin.
+- Watcher inbox: new e3e20654 AQL18-01 (Aquila: PlayerLoaderService `@unchecked Sendable` with no comment);
+  6291fb07 now cannot reproduce (no action).
+- AQL18-01 triage: no reachable race (loadPlayer and the play helpers are already @MainActor; setup runs once
+  from AppServices on the main actor). Real fix is @MainActor on the class instead of `@unchecked Sendable`:
+  concurrency-only, part of Anti-Gravity's Swift 6 pass, so routed there; relabelled Safe Alone, priority Low,
+  comment on the item. Mention it to Anti-Gravity with Monday's 0948e524 result.
