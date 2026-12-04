@@ -2853,3 +2853,15 @@ until she decides.
   AccountService. A finished Task frees its closure, so the report's retain cycle doesn't outlive a sign-in.
   Rebased onto develop (notes-only difference) and fast-forwarded: 60c731c8. Item closed as cannot reproduce.
 - Sim 7B46F85F erased, lock released at 22:13, worktree removed.
+
+## 2026-12-03 22:21 (Pro, Anti-Gravity): fix PlayerManager startVolumeFadeOut and audit fa756138..b16f456e
+- Worktree: `/Users/becky/Developer/Swift/BookPlayer-antigravity` (`swift6/antigravity-splits`, based on `b16f456e2744db0d8e0a9a6d73c98743a19efd5e`).
+- Edited `Shared/Player/PlayerManager.swift` lines 475-477 via `edit_file`: changed `startVolumeFadeOut(duration: TimeInterval)` to `startVolumeFadeOut(duration: Float)` and removed the extra `fadeTimer?.invalidate()` line so it matches pre-split `handleSleepTimerThresholdEvent` (`fa756138:Shared/Player/PlayerManager.swift:1959`, `fadeTimer = engine.fadeVolume(from: 1, to: 0, duration: 5)`) verbatim with no behavior change. Verified lines 468-486 and total line count (594) via `read_file`.
+- Static audit across `fa756138..b16f456e` using `git show` and Python scripts in the main checkout:
+  - Checked all 26 `PlayerManager` state-transition helpers and call sites against property types, `PlaybackEngine.fadeVolume`, `ItemLoad`, `RetryBudget`, and `ClockState`: `startVolumeFadeOut` was the only mismatch.
+  - Checked all 4 `ListenerPlayer` setters (20 call sites), all 11 `SharePlaySessionService` helpers (49 call sites, plus line-by-line comparison of `resetPublishedSessionFlags` vs pre-split `tearDown`), `HardcoverService.isMissingReadLibraryScope`, and `LibraryService` `publishMetadataUpdate`/`publishProgressUpdate` (17 call sites): 0 mismatches.
+  - Checked `SyncService` (`bf5920b3`, `cd98ee9b`): verified `@Observable`, `import os`, `OSAllocatedUnfairLock<SyncSessionState>`, `self.isActive` in `setup(...)`, and repo-wide references: 0 mismatches.
+  - Line-set diff across all 26 split groups (13 production, 13 test) confirmed the other 21 groups moved code verbatim or only dropped `private` for sibling extensions/test fixtures.
+  - `project.pbxproj` check across all 47 added files: 0 target membership mismatches, 0 `PBXGroup` resolved path mismatches, 0 new top-level type duplicates, 0 missing imports across the 10 sibling files that omitted an original import, and 0 real cross-file `private`/`fileprivate` references.
+- Build/syntax status: not built; `swiftc -parse` was not run on the edited worktree file because `/Users/becky/Developer/Swift/BookPlayer-antigravity` is outside the shell sandbox (`Operation not permitted`).
+- Rule 1 permission stop: the edit is saved in `/Users/becky/Developer/Swift/BookPlayer-antigravity/Shared/Player/PlayerManager.swift` and not yet committed on `swift6/antigravity-splits` because `git -C` outside the sandbox uses a different command prefix than `git add`/`git commit` in the main checkout and could show an unseen approval prompt while nobody is watching the app. Reported in `Collaboration.md` for Becky/Claude ahead of the Mon Dec 7 15:00 deadline.
