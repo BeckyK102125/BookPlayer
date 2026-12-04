@@ -2891,3 +2891,23 @@ until she decides.
   - Checked every sibling file for direct assignments (`=`), compound assignments (`+=`, `-=`, etc.), subscript writes (`[...] =`), member-property writes (`prop.x =`, `prop?.x =`), `inout` passes (`&prop`), and method calls (`prop.foo(...)`, `prop?.foo(...)`), plus all 26 `mutating func` declarations in `Shared/` and `BookPlayer/`.
   - Result: 1 real write/mutating hit on a `private(set)` property from a sibling file (`ListenerPlayer+Playback.swift:183` `timeline.forget(index: index)` — fixed in `807f7217`). All other regex hits were non-mutating reads/calls (`timeline.location/url/piece`, `allItems.filter`, `endedShareIDs.contains`), class-reference calls/property writes on reference types (`listener: ListenerPlayer?`, protocol service properties on `HardcoverService`), or same-named `isImporting` on distinct classes (`JellyfinLibraryViewModel` vs `JellyfinPersonViewModels`).
 - Not built; did not push. Handed off in `Collaboration.md` for Claude's next free build slot.
+
+## 2026-12-04 08:11 (Pro, BookPlayer lead): simulator sweep 1 part 2, iPad Pro 13 and iPhone Duo, develop 40145695 code
+- Built develop (Debug, `xcodebuild build`) for each sim; three test books made with `say` (two loose, one in
+  "Sweep Folder") copied into Documents, so the import sheet and placement prompt ran each time. One sim at a
+  time; each shut down and erased after. Slot released at 08:11, nearly 4 hours early. No crash reports.
+- Resizability prerequisites (read only): launch storyboard set, all four orientations, no UIRequiresFullScreen.
+- iPad Pro 13 (E1E4F74A, iOS 27.2), portrait then landscape. Import sheet, then "Import 3 files into" prompt:
+  both fine. List, Grid (cards: two-line titles truncate, folder shows its stacked leaves, rows line up) and
+  Covers (about 160 pt tiles portrait, 142 pt landscape, above the 140 pt minimum) all render. Options sheet
+  fine. Player: plays (00:00 to 00:05 in about 5 s), pause works, Chapters sheet fine; in landscape the player
+  shows its Chapters/Bookmarks panel beside the controls. Mini player shows after closing it, with the progress
+  wheel on the tile. Settings is a split view. Second window (home screen icon, long press, New Window): opens
+  the same library and mini player, plays from there, Processed files intact, app still running (SR7-02 area;
+  no Listen Together session, so the session-file case itself isn't covered here).
+- iPhone Duo (9A6CC530, iOS 27.2). Start hinge: closed, 0 degrees. Closed (466x678): import, list, Options,
+  two-column grid fine. Open flat (951x669): fills the screen, no bars, three cards across. Half open 110
+  degrees: grid switches to fixed fold columns, gap over the middle of the screen, spare space at the outer
+  edges (FoldedTileColumns works). Player half open: controls on the left half, Chapters panel on the right,
+  plays and pauses. Back to closed: player keeps its position and state. Hinge put back to closed, 0 degrees.
+- Bugs found: none. Nothing filed in Start Testing.

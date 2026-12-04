@@ -44,7 +44,7 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
    02ed3b9d, PlayerManager.swift:477 Float); fix due Mon Dec 7 15:00, I build it next free agent time. Hourly check now wakes it (Notes.md Dec 2 22:10).
    Git outside its sandbox: Becky yes (Dec 3). I manage it (Becky, Dec 2): on a miss, first ask Becky (chat or Connect) to check for a prompt.
 - Simulator plan (Becky, Nov 30): sweep 1 on develop: Tue Dec 8 22:00-23:50 iPhone 18 Pro (moved from Dec 3) (release check, UI
-  tests, flows); Fri Dec 4 08:00-12:00 iPad Pro 13 then iPhone Duo. Sweep 2 after Swift 6, before TestFlight 8.
+  tests, flows); iPad Pro 13 and iPhone Duo done Dec 4, no bugs (Notes.md Dec 4 08:11). Sweep 2 after Swift 6, before TestFlight 8.
   Watch: on the Neo (Becky allows it any time, even her hours), worktree ~/Developer/Swift/BookPlayer-watch.
   Wake-ups are session-only crons in the BookPlayer lead chat (lost if the app quits: re-create from here).
 
