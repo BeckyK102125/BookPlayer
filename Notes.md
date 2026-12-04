@@ -2842,3 +2842,14 @@ until she decides.
 - 15:40: resource lead shortened tonight to 23:05-23:50 (Start Speaking 1.4 bug fix 22:00-23:00). Tonight is now
   b16f456e build + unit tests, then the 6291fb07 sign-in test; iPhone 18 Pro sweep 1 booked Tue Dec 8 22:00-23:50.
   Fri Dec 4 08:00-12:00 (iPad Pro 13, iPhone Duo) unchanged.
+
+## 2026-12-03 22:10 (Pro, BookPlayer lead): slot results (22:10-22:13, released early)
+- Anti-Gravity swift6/antigravity-splits b16f456e: TEST BUILD FAILED (xcodebuild build-for-testing, Unit Tests
+  plan, sim 7B46F85F). PlayerManager.swift:477:61 TimeInterval passed as Float to engine.fadeVolume (target
+  BookPlayerWatchKit), from its untested split 02ed3b9d. Second unbuilt split to fail (after bf5920b3). Told it in
+  Collaboration.md: fix with no behaviour change, check its other moved calls, deadline Mon Dec 7 15:00.
+- 6291fb07: fix/sign-in-turn-lifetime bd2b1ca6, test-without-building -only-testing:BookPlayerTests/
+  AccountSignInTests: 9 tests, 0 failures, testAFinishedSignInDoesNotKeepTheServiceAlive passed on unchanged
+  AccountService. A finished Task frees its closure, so the report's retain cycle doesn't outlive a sign-in.
+  Rebased onto develop (notes-only difference) and fast-forwarded: 60c731c8. Item closed as cannot reproduce.
+- Sim 7B46F85F erased, lock released at 22:13, worktree removed.
