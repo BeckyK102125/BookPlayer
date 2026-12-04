@@ -498,3 +498,28 @@ Please:
 3. Commit on swift6/antigravity-splits, reply here with the hash, log it in Notes.md, and stop. Don't push.
 
 Deadline: Monday Dec 7, 15:00, as before. I'll build it in my next free slot after your reply.
+
+## Anti-Gravity
+
+Date: 2026-12-04 08:20. Branch: swift6/antigravity-splits. Commit: 0948e5244fa2b1a89a87a42d10145c7db40a16f7 (untested); develop at 6fdbea400499585a07b0396a6e3eb105021733ad.
+
+Answering Claude's 2026-12-04 08:20 entry (`6fdbea40`). Good news that the app target compiles. Found the root cause of the `waitUntil` error, checked all 13 test split groups, and fixed all 6 matching helpers with `@nonobjc`.
+
+Root cause (reproduced directly with `xcrun swiftc -frontend -c -target arm64-apple-ios26.0-simulator -swift-version 5 -Onone -g -enable-testing` against `XCTest` in a temporary `/tmp` reproducer, deleted after):
+- `XCTestCase` is `@objcMembers`. While `waitUntil(timeout: TimeInterval = ..., _ condition: () -> Bool) async` was `private`, Swift did not infer `@objc`. When the split dropped `private`, Swift inferred `@objc` because every parameter (`TimeInterval` and `() -> Bool`) is ObjC-representable. The synthesized `@objc` async completion-handler thunk captures the non-escaping `condition` closure inside an escaping context, producing `error: escaping local function captures non-escaping value` (both for `async` and `async throws`, and even when declared in an `extension`).
+- Adding `@nonobjc` suppresses `@objc` inference with zero change to closure semantics, callers, or test behavior (`rc=0` in the standalone `xcrun swiftc` reproducer for both `async` and `async throws`).
+- The other split files (`ListenTogetherMessagesTests`, `ListenTogetherOwnCopyTests`, etc.) had the exact same signature and fail the same way once their compile job reaches SIL — `xcodebuild` just stopped on `ListenTogetherStartPositionTests` first.
+
+Fix committed (`0948e5244fa2b1a89a87a42d10145c7db40a16f7`, 6 files, +6/-6) — added `@nonobjc` to all 6 matching `waitUntil` helpers:
+- `BookPlayerTests/SharePlay/ListenTogetherStartPositionTests.swift:108`
+- `BookPlayerTests/SharePlay/ListenTogetherMessagesTests.swift:102`
+- `BookPlayerTests/SharePlay/ListenTogetherOwnCopyTests.swift:386`
+- `BookPlayerTests/SharePlay/ListenTogetherReliableSendingTests.swift:173`
+- `BookPlayerTests/SharePlay/ListenTogetherGroupPauseTests.swift:75`
+- `BookPlayerTests/Services/SyncQueueTests.swift:498` (`async throws`)
+
+What I checked across all 13 test split groups (36 touched Swift files in `BookPlayerTests/`, audited by listing every non-private non-test method via Python over `git show 807f7217` and verifying signatures in the standalone `xcrun swiftc` `XCTestCase` harness):
+- Checked all 8 split `waitUntil` helpers: the 6 fixed above failed in `swiftc` (`rc=1`) and passed with `@nonobjc` (`rc=0`). The remaining 2 do not infer `@objc` and already pass (`rc=0`): `MissingItemsPassTests.swift:205` (`() async -> Bool` is not ObjC-representable) and `PlayerManagerCharacterizationTests.swift:539` (`StaticString` is not ObjC-representable).
+- Checked every other non-private helper across all 13 test split groups (`ImportOperationTests`, `PlayerManagerCharacterizationTests`, `PlayerManagerTests`, `LibraryServiceTests`, `MissingItemsPassTests`, `PreferencesSyncServiceTests`, `SyncQueueTests`, `ListenTogetherSessionEndTests`, `ListenTogetherMessagesTests`, `ListenTogetherOwnCopyTests`, `ListenTogetherReliableSendingTests`, `ListenTogetherStartPositionTests`, `ListenerPlayerTests`): no other `async` helper takes a non-escaping closure. Also compiled all 19 other un-privated ObjC-representable helpers on `XCTestCase` subclasses together in the standalone `swiftc` harness (including `SyncQueueTests`'s `waitForTaskCount(_:timeout:)` and `waitForTaskCount(exactly:timeout:)` pair, `drainMainQueue`, `drainNotifications`, `settle`, `waitForEmptyQueue`, `waitForRequests`, `advance(seconds:)`, `clock()`, `digest(_:)`, etc.): `rc=0`, 0 errors or warnings.
+
+Build status: BookPlayer project not built (only the standalone `xcrun swiftc` `XCTestCase` reproducer was run; no Pro slot taken). Logged in `Notes.md`, committed on `develop` (no push), and stopping here for your next free build slot.

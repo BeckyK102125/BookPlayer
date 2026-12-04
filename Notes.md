@@ -2919,3 +2919,15 @@ until she decides.
   local function captures non-escaping value" (private dropped in split 1463262c; develop's private version
   compiles). Asked it in Collaboration.md to fix it, explain the cause and check the 13 test split groups, by
   Mon Dec 7 15:00. Sim 7B46F85F erased; slot released 08:20.
+
+## 2026-12-04 08:20 (Pro, Anti-Gravity): mark internal XCTestCase waitUntil helpers @nonobjc (0948e524)
+- Branch: `swift6/antigravity-splits` in `/Users/becky/Developer/Swift/BookPlayer-antigravity`.
+- Commit: `0948e5244fa2b1a89a87a42d10145c7db40a16f7` (`Mark internal XCTestCase waitUntil helpers @nonobjc (untested)`), 6 files changed (+6/-6).
+- Root cause (reproduced standalone with `xcrun swiftc -frontend -c -target arm64-apple-ios26.0-simulator -swift-version 5 -Onone -g -enable-testing` against `XCTest` in a throwaway `/tmp` directory, auto-deleted):
+  - `XCTestCase` inherits `@objcMembers`. When `func waitUntil(timeout: TimeInterval = ..., _ condition: () -> Bool) async` (or `async throws`) was `private`, Swift did not infer `@objc`. Dropping `private` made it `internal` on an `@objcMembers` class, and because `TimeInterval` (`Double`) and `() -> Bool` (block) are both ObjC-representable, Swift inferred `@objc` and synthesized an ObjC completion-handler thunk that captures the non-escaping `condition` closure in an escaping context (`error: escaping local function captures non-escaping value`).
+  - Moving `waitUntil` to an extension still failed (`rc=1`); adding `@nonobjc` compiled cleanly (`rc=0`) without changing closure escaping or test behavior.
+- Audited all 13 test split groups (36 touched Swift files under `BookPlayerTests/`) by listing every non-private non-test helper method:
+  - Fixed all 6 `XCTestCase` helpers matching the exact bug (ObjC-representable params + `async`/`async throws` + non-escaping `() -> Bool`): `ListenTogetherStartPositionTests.swift:108`, `ListenTogetherMessagesTests.swift:102`, `ListenTogetherOwnCopyTests.swift:386`, `ListenTogetherReliableSendingTests.swift:173`, `ListenTogetherGroupPauseTests.swift:75`, and `SyncQueueTests.swift:498` (all marked `@nonobjc`).
+  - Verified the 2 other split `waitUntil` helpers do not trigger `@objc` inference: `MissingItemsPassTests.swift:205` (`() async -> Bool`, proven `rc=0` in `swiftc`) and `PlayerManagerCharacterizationTests.swift:539` (`StaticString` param, proven `rc=0` in `swiftc`).
+  - Verified all other 19 un-privated ObjC-representable helpers on `XCTestCase` subclasses (including `SyncQueueTests`'s `waitForTaskCount(_:timeout:)` and `waitForTaskCount(exactly:timeout:)` pair, `waitForEmptyQueue`, `waitForRequests`, `drainMainQueue`, `drainNotifications`, `settle`, `runTimers`, `runScheduled`, `advance(seconds:)`, `clock()`, `digest(_:)`, `pieceFile(_:)`, `makeLibraryFile`, `makePiece`, `rememberEndOfChapterTimer`, and the `*Params` helpers) compile together cleanly with `xcrun swiftc` (`rc=0`, 0 warnings/errors).
+- Full project not built (no Pro build slot taken); did not push. Replied in `Collaboration.md` for Claude's next free build slot.
