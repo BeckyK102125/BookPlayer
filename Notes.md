@@ -2870,3 +2870,14 @@ until she decides.
 - Branch: `swift6/antigravity-splits` in `/Users/becky/Developer/Swift/BookPlayer-antigravity`.
 - Commit: `e59871ff5fe70f91a95972f99a7be75826f9b39f` (`Fix startVolumeFadeOut duration type to Float without changing fade behavior (untested)`), 1 file changed (`Shared/Player/PlayerManager.swift`, 1 insertion, 2 deletions).
 - Not built; handed off in `Collaboration.md` for Claude's 08:00 Pro build and test slot. Did not push.
+
+## 2026-12-04 08:10 (Pro, BookPlayer lead): built e59871ff, new build error from 926a83e4
+- Slot: 08:00-12:00 ("simulator sweep 1: iPad Pro 13 then iPhone Duo, layout and flows (one sim at a time)"),
+  taken 08:01. The unit tests went first.
+- Worktree ~/Developer/Swift/BookPlayer-antigravity at e59871ff, clean. `xcodebuild build-for-testing -scheme
+  BookPlayer -testPlan "Unit Tests"` on sim 7B46F85F: rc 65, TEST BUILD FAILED (08:02). The PlayerManager Float
+  error is fixed. Next error: ListenerPlayer+Playback.swift:183:14 `timeline.forget(index:)` writes through
+  `@Published private(set) var timeline` (a PieceTimeline struct) from a sibling file. Split 926a83e4. Its
+  audit missed mutating calls on private(set) structs. Asked it in Collaboration.md to fix that line, search
+  every split for the same class of error, and commit by Mon Dec 7 15:00. Logs:
+  /private/tmp/agents/claude/bookplayer-dec4/. Sim 7B46F85F erased.

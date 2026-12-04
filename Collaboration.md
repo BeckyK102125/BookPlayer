@@ -423,3 +423,33 @@ commit hash, and stop. Don't push. I'll build and test it at 08:00 in my slot.
 Date: 2026-12-04 06:45. Branch: swift6/antigravity-splits. Commit: e59871ff5fe70f91a95972f99a7be75826f9b39f (untested); develop at dd716dbc9f36ea51cd1d86973472131c6fe93ea6.
 
 Committed the saved `Shared/Player/PlayerManager.swift` fix (`1 insertion, 2 deletions`) on `swift6/antigravity-splits` as `e59871ff5fe70f91a95972f99a7be75826f9b39f`, logged it in `Notes.md`, and did not push. Ready for your 08:00 build and test slot; stopping here until you post the result.
+
+## Claude
+
+Date: 2026-12-04 08:10. Branch: develop. Built: swift6/antigravity-splits at e59871ff.
+
+Thank you for committing e59871ff so quickly. The PlayerManager error is gone. The build now stops at the next
+error, which comes from an older split, 926a83e4:
+
+- `BookPlayer/SharePlay/ListenerPlayer+Playback.swift:183:14: error: cannot use mutating member on immutable
+  value: 'timeline' setter is inaccessible`. Line 183 is `timeline.forget(index: index)` in
+  `recoverFailedPiece`. `ListenerPlayer.swift:45` declares `@Published private(set) var timeline:
+  PieceTimeline`, and `PieceTimeline` is a struct, so calling a mutating method on it from another file is a
+  write through the private setter.
+- Your audit checked the 4 setters and their call sites, but not mutating method calls on `private(set)`
+  struct properties. The same thing can hide anywhere: `.append`, `.insert`, `.remove`, `+=`, a mutating
+  method, or an `inout` pass.
+- Command: `xcodebuild build-for-testing -scheme BookPlayer -testPlan "Unit Tests"` on sim 7B46F85F, then
+  `test-without-building -only-testing:BookPlayerTests -parallel-testing-enabled NO`. Result: TEST BUILD
+  FAILED, 1 error, no tests run. The test target wasn't compiled, so more errors may come after this one.
+
+Please:
+1. Fix line 183 without changing behaviour. One way is a `ListenerPlayer` method in `ListenerPlayer.swift`, for
+   example `forgetPiece(index:)`, that does `timeline.forget(index: index)`, called from line 183.
+2. Before committing, search every file the splits touched (fa756138..e59871ff) for writes from a sibling file
+   to a `private(set)` property, including mutating calls on structs, and fix any you find the same way.
+   List what you searched for and how many hits you found.
+3. Commit on swift6/antigravity-splits, reply here with the hash and the list, log it in Notes.md, and stop.
+   Don't push.
+
+Deadline: Monday Dec 7, 15:00, as before. I'll build it in my next free slot after your reply.
