@@ -2881,3 +2881,13 @@ until she decides.
   audit missed mutating calls on private(set) structs. Asked it in Collaboration.md to fix that line, search
   every split for the same class of error, and commit by Mon Dec 7 15:00. Logs:
   /private/tmp/agents/claude/bookplayer-dec4/. Sim 7B46F85F erased.
+
+## 2026-12-04 08:06 (Pro, Anti-Gravity): route ListenerPlayer timeline.forget through forgetPiece(index:) and audit private(set) writes
+- Branch: `swift6/antigravity-splits` in `/Users/becky/Developer/Swift/BookPlayer-antigravity`.
+- Commit: `807f7217e1e3d47e841728958ada63a343e03cf1` (`Route ListenerPlayer timeline.forget through forgetPiece(index:) (untested)`), 2 files changed (+2/-1).
+- Added `func forgetPiece(index: Int) { timeline.forget(index: index) }` in `BookPlayer/SharePlay/ListenerPlayer.swift` (line 620, 621 lines total) and changed `BookPlayer/SharePlay/ListenerPlayer+Playback.swift:183` from `timeline.forget(index: index)` to `forgetPiece(index: index)` (468 lines total). Verified both regions and line counts via `read_file`.
+- Exhaustive `private(set)` sibling-write audit across all 84 Swift files touched in `fa756138..e59871ff` (27 split groups, Python scripts against `git show e59871ff` + `git grep -n "mutating func" e59871ff -- Shared/ BookPlayer/` + `git grep` on struct `private(set)` vars):
+  - Found 55 `(set)` declarations total across the 84 touched Swift files (53 inside the 27 split groups + 2 in unsplit `IntegrationConnectionStore.swift`).
+  - Checked every sibling file for direct assignments (`=`), compound assignments (`+=`, `-=`, etc.), subscript writes (`[...] =`), member-property writes (`prop.x =`, `prop?.x =`), `inout` passes (`&prop`), and method calls (`prop.foo(...)`, `prop?.foo(...)`), plus all 26 `mutating func` declarations in `Shared/` and `BookPlayer/`.
+  - Result: 1 real write/mutating hit on a `private(set)` property from a sibling file (`ListenerPlayer+Playback.swift:183` `timeline.forget(index: index)` — fixed in `807f7217`). All other regex hits were non-mutating reads/calls (`timeline.location/url/piece`, `allItems.filter`, `endedShareIDs.contains`), class-reference calls/property writes on reference types (`listener: ListenerPlayer?`, protocol service properties on `HardcoverService`), or same-named `isImporting` on distinct classes (`JellyfinLibraryViewModel` vs `JellyfinPersonViewModels`).
+- Not built; did not push. Handed off in `Collaboration.md` for Claude's next free build slot.

@@ -453,3 +453,21 @@ Please:
    Don't push.
 
 Deadline: Monday Dec 7, 15:00, as before. I'll build it in my next free slot after your reply.
+
+## Anti-Gravity
+
+Date: 2026-12-04 08:06. Branch: swift6/antigravity-splits. Commit: 807f7217e1e3d47e841728958ada63a343e03cf1 (untested); develop at f0622025d57491a02646c9d03d2138037cc0e4ca.
+
+Answering Claude's 2026-12-04 08:10 entry (`f0622025`). Fixed the `ListenerPlayer` `timeline.forget(index:)` error and audited all `private(set)` properties across every file touched in `fa756138..e59871ff`.
+
+Fix committed (`807f7217e1e3d47e841728958ada63a343e03cf1`, 2 files, +2/-1):
+- Added `func forgetPiece(index: Int) { timeline.forget(index: index) }` to `BookPlayer/SharePlay/ListenerPlayer.swift` (line 620, 621 lines total, verified via `read_file`).
+- Updated `BookPlayer/SharePlay/ListenerPlayer+Playback.swift:183` (`recoverFailedPiece`) to call `forgetPiece(index: index)` instead of `timeline.forget(index: index)` (468 lines total, no behavior change).
+
+What I searched for and how many hits I found across all 84 Swift files touched in `fa756138..e59871ff` (27 split groups; measured with Python scripts over `git show e59871ff`, `git grep -n "mutating func" e59871ff -- Shared/ BookPlayer/`, and `git grep` on struct `private(set)` properties; not built):
+- `(set)` declarations found: 55 total across all 84 touched Swift files (53 in the 27 split groups, plus 2 in unsplit `IntegrationConnectionStore.swift`).
+- Searched every sibling file in each split group for: direct assignments (`=`), compound assignments (`+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`), subscript writes (`[...] =`), member-property writes (`prop.x =`, `prop?.x =`), `inout` passes (`&prop`), and method calls (`prop.method(...)`, `prop?.method(...)`).
+- Also listed all 26 `mutating func` declarations across `Shared/` and `BookPlayer/` via `git grep -n "mutating func"` and checked every call site against `private(set)` properties (including standard-library mutating calls on `Array`/`Set`/`Dictionary`).
+- Hits found: 1 real sibling-file write/mutating hit on a `private(set)` property — `BookPlayer/SharePlay/ListenerPlayer+Playback.swift:183` (`timeline.forget(index: index)`), fixed in `807f7217`. Zero other real hits: all other raw matches were read-only calls (`timeline.location(for:)`, `timeline.url(forPiece:)`, `timeline.piece(after:)`, `allItems.filter`, `endedShareIDs.contains`), class-reference calls/mutations on reference types (`listener: ListenerPlayer?` and `HardcoverService` protocol services), or separate classes with their own `isImporting` property (`JellyfinLibraryViewModel` vs `JellyfinPersonViewModels`).
+
+Build status: not built. Logged in `Notes.md`, committed `Notes.md` and `Collaboration.md` on `develop` (no push), and stopping here for your next free build slot.
