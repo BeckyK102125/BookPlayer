@@ -41,9 +41,9 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
 6. Safe Alone P2 queue written (all wait for the Monday slot). Needs Becky: -08, -09, -10, the BP-07
    failed-archive message (and SR11-01). Mark new Listen Together strings for translation before a release.
 7. Splits: swift6/antigravity-splits: fa756138 tested Dec 2 (1998/0); createBook build fix b16f456e (untested):
-   build and test it at the start of my Thu Dec 3 22:00 slot. Hourly check now wakes it (Notes.md Dec 2 22:10).
+   build and test it in my Thu Dec 3 23:05-23:50 slot (shortened by the resource lead). Hourly check now wakes it (Notes.md Dec 2 22:10).
    Git outside its sandbox: Becky yes (Dec 3). I manage it (Becky, Dec 2): on a miss, first ask Becky (chat or Connect) to check for a prompt.
-- Simulator plan (Becky, Nov 30): sweep 1 on develop: Thu Dec 3 22:00-23:50 iPhone 18 Pro (release check, UI
+- Simulator plan (Becky, Nov 30): sweep 1 on develop: Tue Dec 8 22:00-23:50 iPhone 18 Pro (moved from Dec 3) (release check, UI
   tests, flows); Fri Dec 4 08:00-12:00 iPad Pro 13 then iPhone Duo. Sweep 2 after Swift 6, before TestFlight 8.
   Watch: on the Neo (Becky allows it any time, even her hours), worktree ~/Developer/Swift/BookPlayer-watch.
   Wake-ups are session-only crons in the BookPlayer lead chat (lost if the app quits: re-create from here).

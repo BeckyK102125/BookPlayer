@@ -2839,3 +2839,6 @@ until she decides.
 - 15:28: Becky checked, no prompt; it simply hadn't been woken yet (next run 16:02). Kickstarted the job: "Woke
   Antigravity" 15:28:35; Anti-Gravity committed its own reply at 15:29 (08756155, Collaboration.md only, no push).
   Git access from wake-up turns proved; I no longer commit its replies.
+- 15:40: resource lead shortened tonight to 23:05-23:50 (Start Speaking 1.4 bug fix 22:00-23:00). Tonight is now
+  b16f456e build + unit tests, then the 6291fb07 sign-in test; iPhone 18 Pro sweep 1 booked Tue Dec 8 22:00-23:50.
+  Fri Dec 4 08:00-12:00 (iPad Pro 13, iPhone Duo) unchanged.
