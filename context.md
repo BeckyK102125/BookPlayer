@@ -42,7 +42,7 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
    failed-archive message (and SR11-01). Mark new Listen Together strings for translation before a release.
 7. Splits: fa756138 tested Dec 2 (1998/0); 807f7217 Dec 4: app builds, test target FAILED (waitUntil, split 1463262c); fix 0948e524 (@nonobjc) builds Mon Dec 7 00:00 (booked). Was: b16f456e (its split
    02ed3b9d, PlayerManager.swift:477 Float); fix due Mon Dec 7 15:00, I build it next free agent time. Hourly check now wakes it (Notes.md Dec 2 22:10).
-   Git outside its sandbox: Becky yes (Dec 3). I manage it (Becky, Dec 2): on a miss, first ask Becky (chat or Connect) to check for a prompt.
+   Git outside its sandbox: Becky yes (Dec 3). Use or work with it whenever needed (Becky, Dec 4). I manage it (Becky, Dec 2): on a miss, first ask Becky (chat or Connect) to check for a prompt.
 - Simulator plan (Becky, Nov 30): sweep 1 on develop: Tue Dec 8 22:00-23:50 iPhone 18 Pro (moved from Dec 3) (release check, UI
   tests, flows); iPad Pro 13 and iPhone Duo done Dec 4, no bugs (Notes.md Dec 4 08:11). Sweep 2 after Swift 6, before TestFlight 8.
   Watch: on the Neo (Becky allows it any time, even her hours), worktree ~/Developer/Swift/BookPlayer-watch.

@@ -2950,3 +2950,9 @@ until she decides.
   from AppServices on the main actor). Real fix is @MainActor on the class instead of `@unchecked Sendable`:
   concurrency-only, part of Anti-Gravity's Swift 6 pass, so routed there; relabelled Safe Alone, priority Low,
   comment on the item. Mention it to Anti-Gravity with Monday's 0948e524 result.
+
+## 2026-12-05 - Becky: use Anti-Gravity whenever needed (BookPlayer lead, Pro)
+- Becky (chat, Dec 4 evening): "feel free to use anti-gravity or work with it whenever you need to." Standing
+  permission to hand it work and wake it by hand (launchctl kickstart), not only for the Swift 6 pass. The
+  usual limits stay: no pushes by it, Pro only in booked slots, never Becky's time.
+- Next for it after Monday's 0948e524 grade: AQL18-01 (PlayerLoaderService @MainActor, e3e20654).
