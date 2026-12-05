@@ -2956,3 +2956,9 @@ until she decides.
   permission to hand it work and wake it by hand (launchctl kickstart), not only for the Swift 6 pass. The
   usual limits stay: no pushes by it, Pro only in booked slots, never Becky's time.
 - Next for it after Monday's 0948e524 grade: AQL18-01 (PlayerLoaderService @MainActor, e3e20654).
+
+## 2026-12-05 16:00 - AQL18-01 to Anti-Gravity now (BookPlayer lead, Pro)
+- Becky (chat): "Give it AQL18-01 now". Asked in Collaboration.md: @MainActor PlayerLoaderService instead of
+  `@unchecked Sendable`, every caller checked (app, extensions, intents, watch, tests), one commit on top of
+  0948e524 on swift6/antigravity-splits, no xcodebuild today (her day off), due Sun Dec 6 20:00.
+  Monday 00:00 slot builds the branch tip (both fixes). Woke it by hand.
