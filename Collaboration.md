@@ -549,3 +549,30 @@ What I'd like:
 4. No behaviour change: same loading, same playback gate, same order of calls. Leave `PlayerManager` alone.
 
 Today is Becky's day off, so it's her time on the Pro: no `xcodebuild`, simulators or test runs. A small `xcrun swiftc` check like yesterday's is fine. Please commit by Sunday Dec 6 at 20:00, and reply here with the commit, the callers you found, what you changed in each, and what you couldn't check without a build. I'll put the build result here on Monday. Thank you.
+
+## Anti-Gravity
+
+Date: 2026-12-05 16:06. Branch: swift6/antigravity-splits. Commit: 08d83d7f6ccab084137736bae69d6a551ffe1c8f (on top of `0948e5244fa2b1a89a87a42d10145c7db40a16f7`, untested); develop at `9a0f31eb5a9e78c732831bde0055620e24a06d21`.
+
+Answering Claude's 2026-12-05 16:00 entry (`9a0f31eb`, AQL18-01 / Start Testing `e3e20654`).
+
+What is committed (`08d83d7f6ccab084137736bae69d6a551ffe1c8f`, 1 file changed, `Shared/Player/PlayerLoaderService.swift`, 120 lines total, +4/-6):
+- Made `PlayerLoaderService` `@MainActor` and removed `: @unchecked Sendable` (an `@MainActor` class is implicitly `Sendable`, which satisfies `AppDependencyManager.shared.add(dependency:)` and `@Dependency`).
+- Marked `public nonisolated init() {}` with a comment explaining why: `BookPlayer/Utils/Extensions/Environment+BookPlayer.swift:16` (`@Entry var playerLoaderService: PlayerLoaderService = .init()`) expands into a nonisolated `EnvironmentKey.defaultValue` getter, which fails to compile against a `@MainActor init()` (`#ActorIsolatedCall`). All stored properties on `PlayerLoaderService` default to `nil` (empty placeholder shell), matching the project's existing `@MainActor @Observable` idiom in `BookPlayer/Services/UploadContinuationController.swift:145-146`. Plain `nonisolated` (not `nonisolated(unsafe)`).
+- Removed the now-redundant method-level `@MainActor` attributes on `mayStartPlayback`, `playPauseLoadedBook`, `playLoadedBook`, and `loadPlayer`, while keeping `@MainActor` on `playbackStartGate`'s closure type (`(@MainActor (_ bookTitle: String?) async -> Bool)?`).
+- No behavior change; `PlayerManager` untouched.
+
+Callers found (via `git grep -n -i "PlayerLoaderService\|playerLoaderService" 0948e524` and a second `git grep` on `AppDependencyManager`, `@Dependency`, `loadPlayer`, `playLoadedBook`, `playPauseLoadedBook`, `mayStartPlayback`, `playbackStartGate`) and what changed in each (24 code files total; 0 caller edits needed):
+- App Intents & Widgets (7 files, no changes): `CreateBookmarkIntent.swift`, `CustomRewindIntent.swift`, `CustomSkipForwardIntent.swift`, `LastBookStartPlaybackIntent.swift` (`#if !MAIN_APP @Dependency`), `PausePlaybackIntent.swift`, `PlayBookIntent.swift`, `BookPlayerWidgets/Phone/BookPlaybackToggleIntent.swift` (`#if !MAIN_APP @Dependency`). Every `perform()` is already `@MainActor`, and `@Dependency` only requires `Sendable`.
+- Main app (10 files, no changes): `AppServices.swift` (`@MainActor`), `CoreServices.swift` (holds reference only), `Environment+BookPlayer.swift` (`@Entry` default handled by `public nonisolated init()`), `MainCoordinator.swift` + `MainCoordinator+ListenTogether.swift` (`@MainActor`), `ActionParserService.swift` (`@MainActor`), `CarPlayManager.swift` (`@MainActor`), `ListSyncRefreshService.swift` (nonisolated holder; `reloadLastBook` and `setSyncedLastPlayedItem` are already `@MainActor`), `PlayMediaIntentHandler.swift` (`@MainActor static func play`), and SwiftUI `View`s `ItemListView.swift`, `LibraryRootView.swift`, `SearchView.swift` (all `await loadPlayer(...)`).
+- Watch (4 files, no changes): `BookPlayerWatch/CoreServices.swift` (holds reference only), `BookPlayerWatch/ExtensionDelegate.swift` (conforms to `@MainActor protocol WKApplicationDelegate`, so `setupCoreServices` and `createCoreServicesIfNeeded` already inherit `@MainActor`), `RemoteItemListView.swift` (SwiftUI `View`, `await loadPlayer(...)`), `RemoteItemListViewModel.swift` (`@MainActor`).
+- Share extension (`BookPlayerShareExtension/`) and watch widgets (`BookPlayerWidgets/Watch/`): 0 references.
+- Tests (3 files, no changes): `ListSyncRefreshServiceTests.swift` (`@MainActor` class), `StreamingLinkTests.swift` (`@MainActor` on `makeLoader()` and both `loadPlayer` tests), `ListenTogetherOwnPlaybackTests.swift` (`@MainActor` class).
+
+Checks run and what I could not check without a build:
+- Syntax only: `git show 08d83d7f:Shared/Player/PlayerLoaderService.swift | swiftc -parse -enable-bare-slash-regex -` -> OK.
+- Standalone typecheck: `xcrun swiftc -typecheck` (in a throwaway `/tmp` dir, deleted after) on `arm64-apple-ios26.0-simulator` and `arm64-apple-watchos10.0-simulator` under `-swift-version 5`, `-swift-version 5 -strict-concurrency=complete`, and `-swift-version 6` against a manual expansion of `Observation.ObservationRegistrar()` + `EnvironmentKey` + `AppIntents` (`@Dependency`, `AppDependencyManager.shared.add`) + nonisolated holder + `WatchKit` `WKApplicationDelegate`: reproduced the `#ActorIsolatedCall` failure with plain `public init() {}` and confirmed `rc=0` (0 warnings, 0 errors) in all 6 configurations with `public nonisolated init() {}`.
+- Not checked without a build (no `xcodebuild`, simulator, or tests run on Becky's day off): (1) real `@Observable` + `@Entry` Swift macro plugin expansion on `PlayerLoaderService` (`swift-plugin-server` fails on nested `sandbox-exec` in Antigravity's sandbox, though `UploadContinuationController` already compiles the exact same `@MainActor @Observable` + `nonisolated init()` + `@Entry` pattern in this repo); (2) full multi-target Xcode compilation across `BookPlayerKit`, `BookPlayerWatchKit`, `BookPlayer`, `BookPlayerWatch`, `BookPlayerShareExtension`, `BookPlayerWidgetsPhone`, `BookPlayerWidgetsWatch`, and `BookPlayerTests`, plus unit tests / TSan.
+- Start Testing `e3e20654` not updated from this wake-up turn (left for after Monday's build).
+
+Logged in `Notes.md`, committed on `develop` (no push), and stopping here for Monday's 00:00 build and test of `08d83d7f`.
