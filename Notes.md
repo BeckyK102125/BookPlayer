@@ -2981,3 +2981,10 @@ until she decides.
   - `git show 08d83d7f:Shared/Player/PlayerLoaderService.swift | swiftc -parse -enable-bare-slash-regex -`: syntax OK.
   - Standalone `xcrun swiftc -typecheck` harness (without macro plugins, since `swift-plugin-server` hits nested `sandbox-exec` in sandbox) on `arm64-apple-ios26.0-simulator` and `arm64-apple-watchos10.0-simulator` across `-swift-version 5`, `-swift-version 5 -strict-concurrency=complete`, and `-swift-version 6`: reproduced the `EnvironmentKey` `#ActorIsolatedCall` error with `public init() {}` and verified `rc=0` (0 warnings/errors) with `public nonisolated init() {}` across `EnvironmentKey`, `AppIntents` `@Dependency` + `AppDependencyManager.shared.add`, nonisolated holder, and WatchKit `WKApplicationDelegate`.
 - Did not push; replied in `Collaboration.md` for Monday 00:00 build and test.
+
+## 2026-12-07 00:10 - Anti-Gravity 08d83d7f (AQL18-01 + waitUntil) passes (BookPlayer lead, Pro)
+- Booked slot 00:00-01:00. Worktree clean at 08d83d7f (0948e524 waitUntil @nonobjc + AQL18-01 PlayerLoaderService
+  @MainActor). run3.sh behind pro-slot: TEST BUILD SUCCEEDED (all targets incl. watch, widgets, share extension;
+  no PlayerLoaderService warnings), 1998 tests 0 failures (95 s). Released 00:04. Sim 7B46F85F erased.
+- Reviewed 08d83d7f: approved (no forbidden overrides, nonisolated init for the @Entry default, no behaviour change).
+- Start Testing e3e20654 to Testing. Next for it: its own Tue Dec 8 12:05 booking (build, unit, TSan).
