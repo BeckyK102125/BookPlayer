@@ -8,6 +8,7 @@
 
 import BookPlayerKit
 import Combine
+import Sentry
 import Synchronization
 
 final class SingleFileDownloadService: ObservableObject {
@@ -153,28 +154,54 @@ final class SingleFileDownloadService: ObservableObject {
     }
   }
 
+  /// A name a media server sent (a library or folder title, a suggested file name), made into
+  /// one name inside Documents, or nil when nothing usable is left. A "/" would nest folders and
+  /// "..", or a name made only of dots, would reach outside Documents; a leading dot would hide
+  /// the item from the import (AQL20-03).
+  static func safePathComponent(_ name: String) -> String? {
+    let parts = name
+      .components(separatedBy: CharacterSet(charactersIn: "/\0"))
+      .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+      .filter { part in part.contains { $0 != "." } }
+    let joined = parts.joined(separator: " - ")
+    let component = String(joined.drop { $0 == "." }).trimmingCharacters(in: .whitespacesAndNewlines)
+    return component.isEmpty ? nil : component
+  }
+
   private func handleSingleDownloadTaskFinished(_ task: URLSessionTask, fileURL: URL) {
-    let filename =
+    let serverFilename =
       task.response?.suggestedFilename
       ?? task.originalRequest?.url?.lastPathComponent
-      ?? fileURL.lastPathComponent
+    let filename = serverFilename.flatMap(Self.safePathComponent) ?? fileURL.lastPathComponent
 
     let folderName = task.taskDescription.flatMap { description in
       folderNames.withLock { $0.removeValue(forKey: description) }
     }
 
-    var destinationURL: URL
-    if let folderName {
-      let folderURL = DataManager.getDocumentsFolderURL().appendingPathComponent(folderName)
-      destinationURL = folderURL.appendingPathComponent(filename)
-
+    let documentsURL = DataManager.getDocumentsFolderURL()
+    var destinationURL = documentsURL.appendingPathComponent(filename)
+    if let folderName = folderName.flatMap(Self.safePathComponent) {
+      let folderURL = documentsURL.appendingPathComponent(folderName, isDirectory: true)
       do {
         try FileManager.default.createDirectory(at: folderURL, withIntermediateDirectories: true, attributes: nil)
+        destinationURL = folderURL.appendingPathComponent(filename)
       } catch {
-        destinationURL = DataManager.getDocumentsFolderURL().appendingPathComponent(filename)
+        // The folder only groups the download when it's imported: without it the file still
+        // goes to Documents and is imported there, so the download isn't lost (AQL20-02). With
+        // the name made safe above, what's left is a file already holding that name, or a full
+        // or unwritable disk, where the move fails too and reports it. Sent without the error
+        // itself: its path names the book.
+        let nsError = error as NSError
+        SentrySDK.capture(message: "Single file download: couldn't create its folder") { scope in
+          scope.setLevel(.warning)
+          scope.setFingerprint(["single-download-folder"])
+          scope.setContext(value: [
+            "domain": nsError.domain,
+            "code": nsError.code,
+            "fileExistsAtFolderPath": FileManager.default.fileExists(atPath: folderURL.path),
+          ], key: "download")
+        }
       }
-    } else {
-      destinationURL = DataManager.getDocumentsFolderURL().appendingPathComponent(filename)
     }
 
     do {

@@ -3019,3 +3019,23 @@ until she decides.
   and the @unchecked comment's claim that all six mutable properties are only touched under lock.
 - Safe Alone queue (Start Testing, 8 open): none for this lead. Needs Becky: BP-20261112-08, -09, -10, -20, -21,
   dd0bde92, the word-repeat item (6bbb77a0). Anti-Gravity's: cd98ee9b. Pro booked 07:05-15:20 anyway.
+
+## 2026-12-07 07:15 - AQL20-02 and AQL20-03 on fix/aql20-download-folder (BookPlayer lead, Neo)
+- New Aquila items since Friday: AQL20-01, -02, -03 (Dec 6), none triaged yet. -02 (Safe Alone) and -03 (Low) are
+  the same lines in SingleFileDownloadService.handleSingleDownloadTaskFinished, so one branch from develop
+  ec1215b6, in its own worktree (~/Developer/Swift/BookPlayer-aql20) so the Neo checkout stays put.
+- -03 confirmed: the folder name is the Jellyfin screen's title (JellyfinLibraryViewModel, navigationTitle), so
+  "../.." left Documents and "Sci-Fi/Fantasy" nested two folders. Fix: safePathComponent makes a server name one
+  name inside Documents ("/" and NUL split it, parts made only of dots dropped, joined with " - ", leading dots
+  dropped, nil when nothing is left, which means no folder). Also applied to the server's suggested file name.
+  Labelled Safe Alone: no UI or wording, a test proves it.
+- -02: the root fallback is kept on purpose (the folder only groups the import; the file is never lost). With
+  names made safe, the folder fails only when a file already has its name or the disk is full/unwritable (then
+  the move fails too and reports). Now reported to Sentry (domain, code, whether a file holds the name; no path,
+  which names the book). Aquila's alert idea would be new UI: not done.
+- Tests (SingleFileDownloadServiceTests): name rules (12 cases), a "../../" name stays inside Documents, a name a
+  file already holds still lands the download in Documents with no error event.
+- Checked here: swiftc -parse on both files, and the name rules run standalone (12/12). Not built: needs the Pro
+  (build-for-testing, -only-testing:BookPlayerTests/SingleFileDownloadServiceTests, then the full suite).
+- AQL20-01 left Needs Becky: the guard in BookmarksViewModel.handleBookmarkSelected is real; telling the user
+  about it is a VoiceOver behaviour change.
