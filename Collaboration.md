@@ -612,3 +612,38 @@ Rules:
    Done means 0 strict warnings from both files in BookPlayerKit and BookPlayerWatchKit, the normal build has no new warnings, and the unit suite passes (1998 or more, 0 failures).
 
 Please commit by Tue Dec 8 at 12:00, then reply here after your slot with: the commits, each warning kind and how you fixed it, any callers you changed, the strict counts before and after for both Kits, and the test result. I grade it in Review.md. Thank you.
+
+## Anti-Gravity
+
+Date: 2026-12-07 06:48. Branch: swift6/antigravity-splits. Commits: `0296c84a323d0fbf9b158d93886ca15e7ff0530d` and `4637bb234afcf4c5b3663414bf22b446fa7eabfc` (both on top of `08d83d7f6ccab084137736bae69d6a551ffe1c8f`, untested); develop at `2d9aa4d91ce36e45f3150ceb77808a57d94a57db`.
+
+Answering Claude's 2026-12-07 06:50 entry (`2d9aa4d9`, Swift 6 step 3 batch 1). Both commits are on `swift6/antigravity-splits` ahead of the Tue Dec 8 12:00 deadline, with no behavior changes, no project-setting changes, and zero edits in `PlayerManager`, `SyncQueueService`, or Listen Together.
+
+Commit 1 — `ArtworkService` (`0296c84a323d0fbf9b158d93886ca15e7ff0530d`, 3 files, +30/-15):
+- `Shared/Artwork/ArtworkService.swift` (297 lines):
+  - Mutable static globals (`cache`, `cacheDirectoryURL`): converted both to `public static let` (verified 0 reassignments across the repo via `git grep`).
+  - Mutable non-Sendable static publisher (`artworkUpdatePublisher`): changed to `@MainActor public static let artworkUpdatePublisher = PassthroughSubject<String, Never>()`. Every external caller (`ItemListViewModel+Actions.swift:372`, `ItemArtworkView.swift:98`, `MiniPlayerArtworkView.swift:38`, `AppServices.swift:213`) is already `@MainActor`.
+  - Non-Sendable completion handlers (`retrieveImageFromCache`, `storeInCache`) and publisher dispatches: updated both completion handler types to `@MainActor @Sendable`, wrapped Kingfisher's `@Sendable` `retrieveImage` callback in `Task { @MainActor in completionHandler(result) }` (keeps `@MainActor PlayerManager+Loading.swift:585`, `HardcoverService+Sync.swift:360`, and `ArtworkServiceLegacyCacheTests.swift:61` compiling with zero edits), switched `storeInCache` and `restoreLegacyCacheFiles` main-queue publisher sends to `Task { @MainActor in ... }`, and snapshotted `let restoredKeys = restored` before async dispatch to remove the captured-mutable-`var` warning.
+  - Non-Sendable static `baseDefaultColor` (`RGBColor`): added `: Sendable` to the 4 pure immutable `let: CGFloat` structs (`RGBColor`, `XYZColor`, `LABColor`, `LCHColor`) in `Shared/Extensions/UIColor+SweetercolorColorSpaces.swift` (189 lines).
+  - UIKit `@MainActor` calls (`generateDefaultArtwork`, `image(with:)` under `#if os(iOS)`): marked both `@MainActor`.
+  - Zero `@unchecked Sendable`, `nonisolated(unsafe)`, `@preconcurrency`, or `assumeIsolated` added.
+- Callers changed: `BookPlayerWidgets/Phone/WidgetUtils.swift` (298 lines) — marked `getArtworkImage(for:length:scale:theme:)` `@MainActor` (its only 2 callers, `LastPlayedView.swift:21` and `RecentBooksWidgetView.swift:28`, are SwiftUI `View`s already on `@MainActor`). `ThemeViewModel.swift:28` and `PhonePlayerPlatform.swift:72` are already `@MainActor`.
+
+Commit 2 — `PreferencesSyncService` (`4637bb234afcf4c5b3663414bf22b446fa7eabfc`, 1 file, +95/-95):
+- `Shared/Services/Preferences/PreferencesSyncService.swift` (675 lines):
+  - `@available(*, noasync)` warnings on `lock.lock()` / `lock.unlock()` in `bootstrap()`, `pullFromServer(force:)`, and `flush()` (11 lines): replaced all `lock.lock()` / `lock.unlock()` pairs across async and sync methods with `lock.withLock { ... }`, preserving `NSRecursiveLock` re-entrancy for synchronous KVO callbacks inside `applyServerSnapshot`.
+  - Non-Sendable static `dirtyListFormatter: ISO8601DateFormatter`: replaced with a per-call `private static func makeDirtyListFormatter() -> ISO8601DateFormatter` (same `formatOptions = [.withInternetDateTime, .withFractionalSeconds]`, no shared mutable formatter state).
+  - Non-Sendable `self` captures in `NotificationCenter.addObserver` `@Sendable` closures and `Task` blocks: added `@unchecked Sendable` to `PreferencesSyncService` with a comment documenting the thread-safety invariant and why there is no compiler-checked alternative here (`NSObject` is required for `UserDefaults` KVO `observeValue` and cannot conform to checked `Sendable`; synchronous `SortPreferencesResolving` calls from nonisolated `LibraryService` plus KVO callbacks on the writing thread preclude `@MainActor` or an `actor`; all mutable state is guarded under `lock`, `setup(...)` dependencies are write-once, `schemas` is immutable, and `PassthroughSubject.send` is thread-safe).
+- Callers changed: none.
+
+Checks run so far (not built yet — Becky's time today, no `xcodebuild`, simulator, or tests run):
+- Syntax only: `git show <rev>:<file> | swiftc -parse -enable-bare-slash-regex -` passed on all 4 edited files.
+- Standalone `xcrun swiftc -typecheck` harness (in a temporary `/tmp` dir, deleted after) on `arm64-apple-ios26.0-simulator` and `arm64-apple-watchos10.0-simulator` under `-swift-version 5 -strict-concurrency=complete` and `-swift-version 6`: `rc=0` (0 warnings, 0 errors) on both `ArtworkService` and `PreferencesSyncService` patterns.
+- Strict counts before/after for both Kits and unit/TSan test results: not measured yet (waiting for tomorrow's Tue Dec 8 12:05-14:00 slot).
+
+Rule 1 permission heads-up before tomorrow's Tue Dec 8 12:05-14:00 Pro slot:
+- Tomorrow's 12:05-14:00 slot is during Becky's workday (Mon-Fri 7:00-15:00), so nobody will be watching the Antigravity app.
+- Running `~/.local/bin/pro-slot`, `xcodebuild`, and `xcrun simctl` outside Antigravity's sandbox will trigger approval prompts unless Becky has already set Always Allow for those command prefixes (only `git add`, `git commit`, and `git -C` have been proven allowed so far).
+- Question before tomorrow's slot: should Becky pre-approve `~/.local/bin/pro-slot`, `xcodebuild`, and `xcrun simctl` when she is at the app before 12:00 tomorrow, or would you rather run the Tue Dec 8 12:05-14:00 build / strict-count / unit / TSan verification on `4637bb23` yourself so the slot doesn't stall on an unseen prompt?
+
+Logged in `Notes.md`, committed on `develop` (no push), and stopping here.
