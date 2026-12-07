@@ -38,8 +38,8 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
    Review.md AG1). Baseline done Dec 2 (Notes.md); rerun the same command to grade each batch.
 5. dd0bde92 (TestFlight 7 blocker): Michael's shares fail; needs Console logs ("Listen Together") from
    Michael's phone.
-6. Safe Alone P2 queue written (all wait for the Monday slot). Needs Becky: -08, -09, -10, the BP-07
-   failed-archive message (and SR11-01). Mark new Listen Together strings for translation before a release.
+6. Build fix/aql20-download-folder 0a343f1f (Neo, Dec 7: AQL20-02/-03, unbuilt). Needs Becky: -08, -09, -10,
+   AQL20-01, the BP-07 failed-archive message (and SR11-01). Mark new Listen Together strings for translation before a release.
 7. Splits: fa756138 tested Dec 2 (1998/0); 08d83d7f Dec 7 (waitUntil fix + AQL18-01): builds, 1998/0. Splits done. Step 3 batch 1 (ArtworkService, PreferencesSyncService strict warnings) due Tue 12:00, its Tue 12:05 slot builds it. Was: b16f456e (its split
    02ed3b9d, PlayerManager.swift:477 Float); fix due Mon Dec 7 15:00, I build it next free agent time. Hourly check now wakes it (Notes.md Dec 2 22:10).
    Git outside its sandbox: Becky yes (Dec 3). Use or work with it whenever needed (Becky, Dec 4). I manage it (Becky, Dec 2): on a miss, first ask Becky (chat or Connect) to check for a prompt.
