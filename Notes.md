@@ -3019,3 +3019,13 @@ until she decides.
   and the @unchecked comment's claim that all six mutable properties are only touched under lock.
 - Safe Alone queue (Start Testing, 8 open): none for this lead. Needs Becky: BP-20261112-08, -09, -10, -20, -21,
   dd0bde92, the word-repeat item (6bbb77a0). Anti-Gravity's: cd98ee9b. Pro booked 07:05-15:20 anyway.
+
+## 2026-12-07 15:25 - Pro afternoon hand-off: AQL20 branch from the Neo (BookPlayer lead, Pro)
+- The Neo pushed fix/aql20-download-folder (0a343f1f AQL20-02 424ad304 + AQL20-03 09f5cd74: media-server folder
+  and file names made one safe name inside Documents via SingleFileDownloadService.safePathComponent; folder
+  failure falls back to Documents and goes to Sentry without the path; f027234b context). Based on develop.
+  Read the diff: looks right; its 3 new tests are XCTest in an XCTest file (allowed, the file isn't moving now).
+- Pro: no free agent time before my own Tue Dec 8 22:00 slot (Mon 22:00 is Start Speaking's), so that slot
+  builds and tests it first (unit + TSan on SingleFileDownloadServiceTests), merges it if green, then the sweep.
+- AQL20-01 (a2be4ae0) needs Becky's VoiceOver wording; left to her. The "due Mon 15:00" Anti-Gravity fix was
+  the waitUntil one, done and passed Dec 7 00:04 (08d83d7f, 1998/0).

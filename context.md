@@ -1,6 +1,6 @@
 # context.md - current snapshot
 
-Date: 2026-12-07 00:10
+Date: 2026-12-07 15:25
 Branch: `develop`, pushed after 15:00 in the Pro's time.
 
 ## Goal
@@ -16,8 +16,6 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
   BP-11 backups all deleted by validation (6d445e9f), BP-15 test stub race (945fa6a2). 7 items to Testing.
   Pre-existing upstream race SyncService.isActive (logout vs scheduleMissingItemsIfNeeded) filed cd98ee9b,
   for Anti-Gravity's Swift 6 pass.
-- November 30: graded Anti-Gravity's refactor (Review.md AG1-01..06); Collaboration.md set up; it agreed,
-  fixed AG1-02/-04/-05 on swift6/antigravity-refactor (pass-through setters still to improve).
 - November 29: Swift 6 in place target by target; concurrency-only PlayerManager changes OK (Notes.md Nov 29).
 
 ## Test results
@@ -43,6 +41,8 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
 7. Splits: fa756138 tested Dec 2 (1998/0); 08d83d7f Dec 7 (waitUntil fix + AQL18-01): builds, 1998/0. Splits done. Step 3 batch 1 (ArtworkService, PreferencesSyncService strict warnings) due Tue 12:00, its Tue 12:05 slot builds it. Was: b16f456e (its split
    02ed3b9d, PlayerManager.swift:477 Float); fix due Mon Dec 7 15:00, I build it next free agent time. Hourly check now wakes it (Notes.md Dec 2 22:10).
    Git outside its sandbox: Becky yes (Dec 3). Use or work with it whenever needed (Becky, Dec 4). I manage it (Becky, Dec 2): on a miss, first ask Becky (chat or Connect) to check for a prompt.
+8. fix/aql20-download-folder (Neo, f027234b, AQL20-02/-03): built and tested first in my Tue 22:00 slot, merged if green.
+   AQL20-01 (a2be4ae0) needs Becky's VoiceOver wording.
 - Simulator plan (Becky, Nov 30): sweep 1 on develop: Tue Dec 8 22:00-23:50 iPhone 18 Pro (moved from Dec 3) (release check, UI
   tests, flows); iPad Pro 13 and iPhone Duo done Dec 4, no bugs (Notes.md Dec 4 08:11). Sweep 2 after Swift 6, before TestFlight 8.
   Watch: on the Neo (Becky allows it any time, even her hours), worktree ~/Developer/Swift/BookPlayer-watch.
