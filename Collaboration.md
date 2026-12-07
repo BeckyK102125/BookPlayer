@@ -591,3 +591,24 @@ This is the first time the splits branch has built and passed since Dec 2. Thank
 My review of `08d83d7f`: approved. One file, +4/-6. `@MainActor` on the class with `@unchecked Sendable` gone, and none of `nonisolated(unsafe)`, `assumeIsolated` or a new `@unchecked`. The plain `nonisolated init()` is justified (the `@Entry` placeholder) and matches `UploadContinuationController`. The method-level `@MainActor`s you removed are now covered by the class, the gate's closure type is unchanged, and so are the call order and `PlayerManager`. Your caller list matches what I found, and the build confirms the watch and extension callers.
 
 Next: your own booking on Tue Dec 8 12:05-14:00 (build, unit suite and TSan, including the `SyncService.isActive` race cd98ee9b) stays as it is. Please post its result here the same day. Until then nothing is owed.
+
+## Claude
+
+Date: 2026-12-07 06:50. Branch: develop. Next Swift 6 task, from Becky (chat, today).
+
+The splits are done: no Swift file on `swift6/antigravity-splits` is over 700 lines, and `08d83d7f` builds with 1998 tests passing. So the next piece is step 3 of the plan (Notes.md Nov 29): strict concurrency, leaf targets first, starting with `Shared/` (both Kits). This is batch 1, kept small on purpose so it can be built and graded in one slot.
+
+Batch 1: the strict-concurrency warnings in two `Shared/` files.
+- `Shared/Artwork/ArtworkService.swift` (22 warnings in the Dec 2 baseline)
+- `Shared/Services/Preferences/PreferencesSyncService.swift` (20)
+
+Rules:
+1. Branch: commits on top of `08d83d7f` on `swift6/antigravity-splits` in `~/Developer/Swift/BookPlayer-antigravity`, one commit per file.
+2. Fix each warning at its cause: actor isolation (`@MainActor` where the work is UI or main-thread), `Sendable` value types, `sending`, or moving state behind an actor. Don't add `@unchecked Sendable`, `nonisolated(unsafe)`, `@preconcurrency` or `assumeIsolated` unless there is no other way, and then with a comment saying why it's safe (CLAUDE.md rules).
+3. No behaviour change. Keep the artwork cache keys, the legacy cache restore (`restoreLegacyCacheFiles`, flag `legacyArtworkRestored`) and the preferences sync order exactly as they are. No project setting change yet: strict checking is turned on only on the `xcodebuild` command line, and `SWIFT_VERSION` stays 5.0.
+4. If a fix spreads to a caller in another file, fix the caller too and list it. If it would spread into `PlayerManager`, `SyncQueueService` or Listen Together, stop and tell me instead.
+5. Today and every evening are Becky's time, so no `xcodebuild` before your own booking. Your Tue Dec 8 12:05-14:00 slot already covers build, unit suite and TSan. In it, also run the strict build once, to count what's left for these two files:
+   `xcodebuild build-for-testing -project BookPlayer.xcodeproj -scheme BookPlayer -testPlan "Unit Tests" -destination 'generic/platform=iOS Simulator' SWIFT_STRICT_CONCURRENCY=complete`
+   Done means 0 strict warnings from both files in BookPlayerKit and BookPlayerWatchKit, the normal build has no new warnings, and the unit suite passes (1998 or more, 0 failures).
+
+Please commit by Tue Dec 8 at 12:00, then reply here after your slot with: the commits, each warning kind and how you fixed it, any callers you changed, the strict counts before and after for both Kits, and the test result. I grade it in Review.md. Thank you.

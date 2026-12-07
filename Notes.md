@@ -2988,3 +2988,10 @@ until she decides.
   no PlayerLoaderService warnings), 1998 tests 0 failures (95 s). Released 00:04. Sim 7B46F85F erased.
 - Reviewed 08d83d7f: approved (no forbidden overrides, nonisolated init for the @Entry default, no behaviour change).
 - Start Testing e3e20654 to Testing. Next for it: its own Tue Dec 8 12:05 booking (build, unit, TSan).
+
+## 2026-12-07 06:50 - Swift 6 step 3 batch 1 to Anti-Gravity (BookPlayer lead, Pro)
+- Becky (chat): "Give Anti-Gravity its next Swift 6 split". Splits are finished (0 Swift files over 700 on the
+  splits branch, 08d83d7f 1998/0), so gave it step 3 batch 1: strict-concurrency warnings in
+  Shared/Artwork/ArtworkService.swift (22) and Shared/Services/Preferences/PreferencesSyncService.swift (20),
+  commits on top of 08d83d7f, no behaviour or project-setting change, due Tue Dec 8 12:00, verified in its own
+  Tue 12:05 slot with a SWIFT_STRICT_CONCURRENCY=complete build. I grade it in Review.md.
