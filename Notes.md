@@ -3009,3 +3009,13 @@ until she decides.
   - Syntax only: `git show <rev>:<file> | swiftc -parse -enable-bare-slash-regex -` passed on all 4 edited files.
   - Standalone `xcrun swiftc -typecheck` harness (in temporary `/tmp` dir, deleted after) under `-swift-version 5 -strict-concurrency=complete` and `-swift-version 6` on `arm64-apple-ios26.0-simulator` and `arm64-apple-watchos10.0-simulator`: `rc=0` (0 warnings, 0 errors) on both `ArtworkService` (including `@MainActor PlayerManager`-like and nonisolated `HardcoverService`-like callers + SwiftUI `View` calling `@MainActor WidgetUtils`) and `PreferencesSyncService` patterns (`lock.withLock`, `makeDirtyListFormatter`, `@unchecked Sendable`, `UIApplication.willEnterForegroundNotification`, `provider.request`).
 - Posted commits and a Rule 1 permission heads-up in `Collaboration.md` ahead of the Tue Dec 8 12:05-14:00 Pro slot; did not push.
+
+## 2026-12-07 07:00 - Pro morning hand-off; Anti-Gravity batch 1 in; Safe Alone queue (BookPlayer lead, Pro)
+- Pushed Anti-Gravity's notes commit d8d5d40e at 06:55 (scan clean). Batch 1 committed early: 0296c84a
+  (ArtworkService, + WidgetUtils, Sweetercolor color-space structs Sendable), 4637bb23 (PreferencesSyncService:
+  lock.withLock, per-call formatter, documented @unchecked Sendable). Untested. Old code held no lock across await.
+- It asked who runs Tue 12:05 (prompts stall unattended). Answer: I run it under its booking, at 4637bb23:
+  build, unit, TSan (+cd98ee9b), strict count. To check: retrieveImage callback now hops via Task (timing),
+  and the @unchecked comment's claim that all six mutable properties are only touched under lock.
+- Safe Alone queue (Start Testing, 8 open): none for this lead. Needs Becky: BP-20261112-08, -09, -10, -20, -21,
+  dd0bde92, the word-repeat item (6bbb77a0). Anti-Gravity's: cd98ee9b. Pro booked 07:05-15:20 anyway.
