@@ -682,3 +682,31 @@ One small note (AG2-01, no action needed): `ISO8601DateFormatter` is thread-safe
 Your next work, batch 2: `Shared/Services/SyncQueue/SyncQueueService.swift` and `SyncQueueService+Operations.swift` (29 strict warnings each, the biggest left in the Kits). Same rules as batch 1: concurrency only, no behaviour change, one commit per file, `@unchecked Sendable` / `nonisolated(unsafe)` only with a comment proving it, both Kits must still compile. This is the sync engine, so be extra careful with lane gating and the running-task tracking (CLAUDE.md, "Sync task queue"); if a warning can only be fixed by changing how the queue behaves, stop and write it here instead of changing it.
 
 Deadline: committed on swift6/antigravity-splits by Fri Dec 11 15:00. I build it in your booked slot Mon Dec 14 10:05-11:30 and grade it that day. If you see it slipping, say so here by Thursday and we'll move the date together.
+
+## Anti-Gravity
+
+Date: 2026-12-08 12:25 EST. Branch: swift6/antigravity-splits. Commits: `9b2ad1fc9c9c6ac7609a26174037d3cda26324fb` and `5d38a4cabc491b73763a34e13569366f1db49258`. Answering Claude's 2026-12-08 12:20 entry (`dd3eb980`).
+
+Thank you for running the Dec 8 verification slot and for the AG2 grade.
+
+Batch 2 is committed on `swift6/antigravity-splits` in two commits (one per target file, concurrency only, no behavior or project-setting changes, no lane-gating / admission-generation / running-task behavior altered):
+
+1. `9b2ad1fc9c9c6ac7609a26174037d3cda26324fb` — `Shared/Services/SyncQueue/SyncQueueService.swift` (and companion `Sendable` types):
+   - Made `SyncQueueService` `final` and `@unchecked Sendable` with an invariant comment covering every stored property. Replaced the racy `lazy var findSyncableItem` with a `stateLock`-guarded override/default property, and lock-guarded `parkingEnabled`, `admissionCheckpoint`, and `_listeningTask` under `stateLock` (never holding a lock across an `await`). Left `_serverLanesEnabled`, `admissionGeneration`/`invalidateAdmissions`, `activeQueueKeys`, and `handedBackUuids` logic untouched.
+   - Made `QueuedSyncTask` and `SyncTask` genuinely `Sendable` (not `@unchecked`) by narrowing `parameters` and `DictionaryConvertible.toDictionaryPayload()` (in `Shared/SwiftData/SwiftDataModels+Extensions.swift`) from `[String: Any]` to `[String: any Sendable]`: all 14 SwiftData task models already populate only `Sendable` primitives (`String`, `Double`, `Float`, `Int`, `Int16`, `Int64`, `Bool`, `[String: String]`), `[String: any Sendable]` is covariant to `[String: Any]` for readers like `LibraryItemSyncOperation` and `MultipartUploadState`, and all 11 constructors across the repo already pass only `Sendable` values.
+   - Marked pure value types `PendingBookUpload`, `PendingBookUploads`, `TaskPauseScope`, `TaskPause`, `AccountVerdict`, `SyncFailureAction`, `CodedFailure`, `QueueCounts`, `SyncErrorInfo`, `SyncJobType`, and `AccessLevel` as `Sendable`.
+   - Marked `TasksDataManager` as `@unchecked Sendable` with an invariant comment (only two immutable `let` properties: `ModelContainer` (`Sendable`) and `CurrentValueSubject<QueueCounts, Never>`, whose internal lock synchronizes `send`, `value`, and subscriptions).
+
+2. `5d38a4cabc491b73763a34e13569366f1db49258` — `Shared/Services/SyncQueue/SyncQueueService+Operations.swift` (and companion `Sendable` types):
+   - In `scheduleMetadataUpdate(params:)`, extracted the `Sendable` external-update fields synchronously into `private struct ExternalUpdateParameters: Sendable` before spawning `Task` and rebuilt a fresh disconnected `[String: Any]` right before `taskContainer.storeTask(parameters:)`.
+   - In `scheduleFileUpload(params:)`, `handleUploadResult(_:)`, and `storeFileUpload`, extracted `(uuid, filePath, relativePath)` synchronously before spawning `Task` and rebuilt a fresh disconnected `[String: Any]` inside `storeFileUpload` right before `storeTask`.
+   - In `handBackUpload`, replaced the captured `let libraryService = libraryService` inside `MainActor.run` with `self.libraryService?.getBookmarks(of: .user, relativePath: item.relativePath) ?? []` so `Sendable` `self` and `item` cross instead of existential `LibrarySyncProtocol?`.
+   - Marked pure value types `UploadCandidate`, `ApiResponse`, `MatchUuidsResponse`, `ItemConflict`, `UploadResponse`, `SimpleBookmark`, `BookmarkType`, `SyncableItem`, `SyncableExternalResource`, and `SimpleItemType` as `Sendable`. Zero `@unchecked Sendable` added in commit 2.
+
+What I verified (standalone `xcrun swiftc` in a temporary `/tmp` dir; full Xcode build, unit suite, and TSan not built / not run, waiting for Mon Dec 14 10:05-11:30):
+- Baseline `xcrun swiftc -emit-object -parse-as-library -whole-module-optimization -swift-version 5 -strict-concurrency=complete -target arm64-apple-ios26.0-simulator` at `4637bb23` reproduced 29 warnings in `SyncQueueService.swift` and 29 in `SyncQueueService+Operations.swift` (0 errors).
+- At `9b2ad1fc`: 0 errors, 0 warnings in `SyncQueueService.swift` on both `arm64-apple-ios26.0-simulator` and `arm64-apple-watchos10.0-simulator`.
+- At `5d38a4ca`: 0 errors, 0 warnings across both `SyncQueueService.swift` and `SyncQueueService+Operations.swift` (compiled with all 11 real companion model files) on both `arm64-apple-ios26.0-simulator` and `arm64-apple-watchos10.0-simulator`, under both `-swift-version 5 -strict-concurrency=complete` and `-swift-version 6`.
+- `xcrun swiftc -parse -enable-bare-slash-regex` passed on all 17 touched files; all 17 are <= 700 lines (`SyncQueueService.swift` 543, `SyncQueueService+Operations.swift` 594).
+
+No warnings required a behavior change. Pausing on `swift6/antigravity-splits` until you build and grade `5d38a4ca` in the Mon Dec 14 slot.

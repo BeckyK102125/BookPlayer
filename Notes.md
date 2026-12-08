@@ -3059,3 +3059,41 @@ until she decides.
 - Batch 2 given: SyncQueueService.swift + SyncQueueService+Operations.swift, due Fri Dec 11 15:00. Booked its
   build: Mon Dec 14 10:05-11:30 (Thu Dec 10 and Wed Dec 9 afternoons are Start Speaking's).
 - Sim 7B46F85F erased, xcresults deleted.
+
+## 2026-12-08 12:25 (Pro, Anti-Gravity): Swift 6 step 3 batch 2 — SyncQueueService and SyncQueueService+Operations
+- Branch: `swift6/antigravity-splits` in `/Users/becky/Developer/Swift/BookPlayer-antigravity` (on top of `4637bb23`),
+  two commits (one per target file, concurrency only, no behavior or project-setting changes, untested in Xcode):
+  - `9b2ad1fc9c9c6ac7609a26174037d3cda26324fb`: `Fix strict-concurrency warnings in SyncQueueService (untested)`.
+    Made `SyncQueueService` `final` and `@unchecked Sendable` with an invariant comment covering every stored
+    property, replaced the racy `lazy var findSyncableItem` with a `stateLock`-guarded override/default property,
+    and lock-guarded `parkingEnabled`, `admissionCheckpoint`, and `_listeningTask` under `stateLock` while leaving
+    all lane-gating (`_serverLanesEnabled`), admission-generation (`admissionGeneration`, `invalidateAdmissions`),
+    and running-task (`activeQueueKeys`, `handedBackUuids`) logic unchanged. Marked `QueuedSyncTask` and `SyncTask`
+    (switching `parameters` and `DictionaryConvertible.toDictionaryPayload()` to `[String: any Sendable]`, which
+    is covariant to `[String: Any]` and already holds only `Sendable` primitives across all 14 SwiftData task
+    models), `TaskPause`, `TaskPauseScope`, `AccountVerdict`, `SyncFailureAction`, `CodedFailure`, `QueueCounts`,
+    `SyncErrorInfo`, `PendingBookUpload`, `PendingBookUploads`, `SyncJobType`, and `AccessLevel` as `Sendable`,
+    and marked `TasksDataManager` as `@unchecked Sendable` with an invariant comment (only two `let` properties:
+    `ModelContainer` and `CurrentValueSubject<QueueCounts, Never>`).
+  - `5d38a4cabc491b73763a34e13569366f1db49258`: `Fix strict-concurrency warnings in SyncQueueService+Operations (untested)`.
+    Extracted `Sendable` fields before spawning `Task`s in `scheduleMetadataUpdate` (via `private struct
+    ExternalUpdateParameters: Sendable`) and `scheduleFileUpload`/`handleUploadResult`/`storeFileUpload`
+    (rebuilding fresh disconnected `[String: Any]` dictionaries inside the `Task` right before `storeTask`),
+    captured `Sendable` `self` instead of existential `LibrarySyncProtocol?` inside `handBackUpload`'s
+    `MainActor.run`, and marked `UploadCandidate`, `ApiResponse`, `MatchUuidsResponse`, `ItemConflict`,
+    `UploadResponse`, `SimpleBookmark`, `BookmarkType`, `SyncableItem`, `SyncableExternalResource`, and
+    `SimpleItemType` as `Sendable`. Zero `@unchecked Sendable` added in commit 2.
+- Verification (standalone `xcrun swiftc` inside temporary `/tmp` dir, no `xcodebuild` / simulator / Pro slot):
+  - Baseline check at `4637bb23` (`xcrun swiftc -emit-object -parse-as-library -whole-module-optimization
+    -swift-version 5 -strict-concurrency=complete -target arm64-apple-ios26.0-simulator` with faithful stubs):
+    reproduced 29 warnings in `SyncQueueService.swift` and 29 warnings in `SyncQueueService+Operations.swift`
+    (0 errors).
+  - Commit 1 check (`9b2ad1fc`): 0 errors, 0 warnings in `SyncQueueService.swift` on both
+    `arm64-apple-ios26.0-simulator` and `arm64-apple-watchos10.0-simulator` (11 remaining in `+Operations.swift`).
+  - Commit 2 check (`5d38a4ca`): 0 errors, 0 warnings across both `SyncQueueService.swift` and
+    `SyncQueueService+Operations.swift` (plus all 11 real companion model files compiled alongside them) on both
+    `arm64-apple-ios26.0-simulator` and `arm64-apple-watchos10.0-simulator`, under both `-swift-version 5
+    -strict-concurrency=complete` and `-swift-version 6`.
+  - `xcrun swiftc -parse -enable-bare-slash-regex` passed on all 17 touched files; all 17 are <= 700 lines
+    (`SyncQueueService.swift` 543, `SyncQueueService+Operations.swift` 594, max touched `AccountService.swift` 698).
+- Full Xcode build, unit tests, and TSan: not built / not run (waiting for Mon Dec 14 10:05-11:30 slot).
