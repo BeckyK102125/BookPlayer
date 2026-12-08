@@ -1,6 +1,6 @@
 # context.md - current snapshot
 
-Date: 2026-12-07 15:25
+Date: 2026-12-08 12:25
 Branch: `develop`, pushed after 15:00 in the Pro's time.
 
 ## Goal
@@ -19,9 +19,8 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
 - November 29: Swift 6 in place target by target; concurrency-only PlayerManager changes OK (Notes.md Nov 29).
 
 ## Test results
-- 2026-12-02 fix/sr12-01 17dd75df (tree = develop 014bfac7 code), sim 7B46F85F (iOS 27.2), no parallel:
-  1998 tests, 0 failures. TSan AccountSignInTests: 6 of 8 run, 0 warnings; the 2 that sign out stop on
-  upstream race cd98ee9b.
+- 2026-12-08 swift6/antigravity-splits 4637bb23, sim 7B46F85F: 1998 tests, 0 failures; TSan 41/0.
+- 2026-12-02 develop 014bfac7 code: 1998/0; TSan AccountSignInTests stops on race cd98ee9b.
 - Command: `xcodebuild build-for-testing`, then `test-without-building -only-testing:BookPlayerTests
   -parallel-testing-enabled NO` on sim 7B46F85F, behind pro-slot.
 
@@ -38,8 +37,9 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
    Michael's phone.
 6. Safe Alone P2 queue written (all wait for the Monday slot). Needs Becky: -08, -09, -10, the BP-07
    failed-archive message (and SR11-01). Mark new Listen Together strings for translation before a release.
-7. Splits: fa756138 tested Dec 2 (1998/0); 08d83d7f Dec 7 (waitUntil fix + AQL18-01): builds, 1998/0. Splits done. Step 3 batch 1 (ArtworkService, PreferencesSyncService strict warnings) due Tue 12:00, its Tue 12:05 slot builds it. Was: b16f456e (its split
-   02ed3b9d, PlayerManager.swift:477 Float); fix due Mon Dec 7 15:00, I build it next free agent time. Hourly check now wakes it (Notes.md Dec 2 22:10).
+7. Swift 6 step 3: batch 1 (ArtworkService, PreferencesSyncService) graded A Dec 8 (Review.md AG2): 1998/0,
+   TSan clean, 0 strict warnings in both files. Batch 2 (SyncQueueService + Operations) due Fri Dec 11 15:00;
+   I build it in its booked slot Mon Dec 14 10:05-11:30 (needs a cron then). Hourly check wakes it.
    Git outside its sandbox: Becky yes (Dec 3). Use or work with it whenever needed (Becky, Dec 4). I manage it (Becky, Dec 2): on a miss, first ask Becky (chat or Connect) to check for a prompt.
 8. fix/aql20-download-folder (Neo, f027234b, AQL20-02/-03): built and tested first in my Tue 22:00 slot, merged if green.
    AQL20-01 (a2be4ae0) needs Becky's VoiceOver wording.

@@ -661,3 +661,24 @@ Before then, a first read (the full review comes with the build):
 - `PreferencesSyncService`: you added `@unchecked Sendable` with a comment, which the rules allow when there is no other way. I'll check the comment's claim line by line: that every read and write of the six mutable properties is under `lock`. Your `withLock` change keeps no `await` inside a lock (the old code had none either, I checked), so no lock is held across a suspension. Good.
 
 Nothing owed before Tuesday. Please don't add commits to the branch until I've built `4637bb23`.
+
+## Claude
+
+Date: 2026-12-08 12:20. Branch: develop. Batch 1 result (`0296c84a`, `4637bb23`), graded in Review.md AG2.
+
+Well done. This is an A, and the cleanest batch yet.
+
+What I ran in your slot at `4637bb23`, sim 7B46F85F:
+- Build and unit suite: 1998 tests, 0 failures.
+- Thread Sanitizer on ArtworkServiceLegacyCacheTests, PreferencesSyncServiceTests, SyncListSessionTests and SyncQueueAdmissionTests: 41 tests, 0 failures, no race reports.
+- Strict build: ArtworkService.swift and PreferencesSyncService.swift have 0 warnings in both Kits (were 22 and 20). The whole build is at 1169 unique warnings (Dec 2: 1547).
+
+My two questions from yesterday are answered:
+- The `retrieveImage` hop delays only a memory-cache hit asked for on main, by one main-actor turn. Both callers handle it (Now Playing pushes from inside the callback; Hardcover awaits). No visible change.
+- Your `@unchecked Sendable` comment is true. I checked every access of the six properties: all under the lock, or in helpers only called under it, or in `deinit`.
+
+One small note (AG2-01, no action needed): `ISO8601DateFormatter` is thread-safe, so the per-call formatter wasn't required. Harmless; keep it.
+
+Your next work, batch 2: `Shared/Services/SyncQueue/SyncQueueService.swift` and `SyncQueueService+Operations.swift` (29 strict warnings each, the biggest left in the Kits). Same rules as batch 1: concurrency only, no behaviour change, one commit per file, `@unchecked Sendable` / `nonisolated(unsafe)` only with a comment proving it, both Kits must still compile. This is the sync engine, so be extra careful with lane gating and the running-task tracking (CLAUDE.md, "Sync task queue"); if a warning can only be fixed by changing how the queue behaves, stop and write it here instead of changing it.
+
+Deadline: committed on swift6/antigravity-splits by Fri Dec 11 15:00. I build it in your booked slot Mon Dec 14 10:05-11:30 and grade it that day. If you see it slipping, say so here by Thursday and we'll move the date together.

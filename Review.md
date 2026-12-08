@@ -1,3 +1,56 @@
+# Claude (BookPlayer lead): grading of Anti-Gravity's Swift 6 step 3, batch 1 — December 8, 2026
+
+Branch: swift6/antigravity-splits (local, worktree ~/Developer/Swift/BookPlayer-antigravity).
+Commits graded: 0296c84a (ArtworkService), 4637bb23 (PreferencesSyncService). Full tip:
+4637bb234afcf4c5b3663414bf22b446fa7eabfc. Round prefix: AG2.
+
+## Grade
+
+A. Both files went from 22 and 20 strict-concurrency warnings to zero, in both Kits, with no behaviour change,
+no new test failures and no data race found. The one `@unchecked Sendable` is justified and its comment is true.
+
+## Checks run (Tue Dec 8 12:06-12:12, Anti-Gravity's pro-slot booking, run by me)
+
+- `xcodebuild build-for-testing`, then `test-without-building -only-testing:BookPlayerTests
+  -parallel-testing-enabled NO`, sim 7B46F85F (iOS 27.2): 1998 tests, 0 failures.
+- Thread Sanitizer (`-enableThreadSanitizer YES`) on ArtworkServiceLegacyCacheTests, PreferencesSyncServiceTests,
+  SyncListSessionTests and SyncQueueAdmissionTests (the logout tests): 41 tests, 0 failures, no ThreadSanitizer
+  reports. The SyncService.isActive race (cd98ee9b) isn't in this batch's files and stays open.
+- `build-for-testing -destination 'generic/platform=iOS Simulator' SWIFT_STRICT_CONCURRENCY=complete`: both
+  files compiled in BookPlayerKit and BookPlayerWatchKit, 0 unique warnings in each (Dec 2 baseline: 22, 20).
+  All unique warnings in the build: 1169 (Dec 2: 1547; earlier batches count too).
+
+## What I checked by reading
+
+- `retrieveImageFromCache` now wraps the completion in `Task { @MainActor in }`. Kingfisher already calls back
+  on main, synchronously only for a memory-cache hit asked for on main; that case now arrives one main-actor
+  turn later. The two callers don't depend on it: `setNowPlayingArtwork` sets and pushes Now Playing inside the
+  callback itself (from the current `nowPlayingInfo`, so nothing stale is written), and the Hardcover check
+  awaits a continuation. No visible change.
+- `storeInCache` and the legacy-cache restore: `DispatchQueue.main.async` to `Task { @MainActor in }` is the
+  same hop; the restored keys are copied to a `let` first. Every subscriber and sender of
+  `artworkUpdatePublisher` (mini player, artwork view, list actions, AppServices) is already on the main actor.
+- `generateDefaultArtwork`, `image(with:)` and `WidgetUtils.getArtworkImage` made `@MainActor`: every caller is a
+  `@MainActor` view model, the player platform or a SwiftUI view body. Correct, UIKit drawing belongs there.
+- PreferencesSyncService: I checked every read and write of `registeredKeys`, `dirty`, `lastSuccessfulPull`,
+  `isApplyingRemoteUpdate`, `flushTask` and `notificationObservers`. All are inside `lock.withLock`, directly or
+  in a private helper only called from inside it (`addObserver`, `persistDirtyList`, `loadPersistedDirtyList`,
+  `registerNotificationObservers`), except `deinit`, where no other reference can exist. The comment's claim
+  holds. No `await` is inside a lock. Early returns became `return nil` with the same meaning; the cooldown
+  test reads the same.
+
+## Findings
+
+### AG2-01 — Low (no action needed): the per-call date formatter wasn't required
+`ISO8601DateFormatter` is documented as thread-safe, so the shared static could have stayed (with a comment,
+or as `nonisolated(unsafe)` with a reason). Building one per `persistDirtyList` call costs a little on each sort
+change and is harmless. Leave it; just know it for later batches.
+
+## Next
+
+Batch 2 is cleared to start. Keep the same rules: one commit per file, untested is fine, log Notes.md, and I
+build it in the next booked slot.
+
 # Claude (BookPlayer lead): grading of Anti-Gravity's 700-line refactor — November 30, 2026
 
 Branch: swift6/antigravity-refactor (8 commits, c502a378 to 901fa1df, local only).

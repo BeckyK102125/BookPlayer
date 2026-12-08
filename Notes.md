@@ -3040,3 +3040,22 @@ until she decides.
   the proof and set it to Cannot Reproduce.
 - Nothing else Safe Alone is open: AQL20-02/03 wait for tonight's 22:00 build, AQL20-01 needs Becky.
   Today's crons stand: 12:06 Anti-Gravity batch 1, 22:02 AQL20 then the sweep.
+
+## 2026-12-08 12:06-12:25, Pro, swift6/antigravity-splits 4637bb23: Anti-Gravity batch 1 graded (AG2, A)
+
+- pro-slot take "Antigravity BookPlayer Swift 6" (its booking, run by me); script
+  /private/tmp/agents/claude/bookplayer-dec4/run4.sh. Released 12:12.
+- build-for-testing + test-without-building -only-testing:BookPlayerTests -parallel-testing-enabled NO, sim
+  7B46F85F: 1998 tests, 0 failures.
+- TSan on ArtworkServiceLegacyCacheTests, PreferencesSyncServiceTests, SyncListSessionTests,
+  SyncQueueAdmissionTests: 41 tests, 0 failures, no ThreadSanitizer reports. cd98ee9b (SyncService.isActive)
+  not in this batch, still open.
+- Strict build (generic iOS Simulator, SWIFT_STRICT_CONCURRENCY=complete): ArtworkService.swift 0 and
+  PreferencesSyncService.swift 0 unique warnings, compiled in both Kits (baseline 22, 20). All unique: 1169
+  (Dec 2: 1547). Shared/ total 206; biggest left SyncQueueService.swift 29, +Operations 29.
+- Review by reading: retrieveImage hop delays only a main-thread memory hit by one turn, callers fine; every
+  access of the six PreferencesSyncService properties is under the lock (or in deinit). AG2-01 Low: per-call
+  formatter unneeded, harmless. Grade A in Review.md.
+- Batch 2 given: SyncQueueService.swift + SyncQueueService+Operations.swift, due Fri Dec 11 15:00. Booked its
+  build: Mon Dec 14 10:05-11:30 (Thu Dec 10 and Wed Dec 9 afternoons are Start Speaking's).
+- Sim 7B46F85F erased, xcresults deleted.
