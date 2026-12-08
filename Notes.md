@@ -3029,3 +3029,14 @@ until she decides.
   builds and tests it first (unit + TSan on SingleFileDownloadServiceTests), merges it if green, then the sweep.
 - AQL20-01 (a2be4ae0) needs Becky's VoiceOver wording; left to her. The "due Mon 15:00" Anti-Gravity fix was
   the waitUntil one, done and passed Dec 7 00:04 (08d83d7f, 1998/0).
+
+## 2026-12-08 07:00, Pro, develop: morning hand-off, Safe Alone queue
+
+- Pro morning hand-off (peer, not Becky): work the Safe Alone queue, commit locally, push in the Pro's time.
+- Inbox: one new item, AQL21-02 (4f94ece4, High), claiming SharedFileStagerTests.swift:89 fails to compile
+  because its closure isn't @Sendable (blames 51b6448a). Not true: the Dec 7 00:01 run on
+  swift6/antigravity-splits at 4637bb23 (contains 51b6448a) built and passed all SharedFileStagerTests
+  (1998/0). A closure literal passed straight to a @Sendable parameter is inferred @Sendable. Commented with
+  the proof and set it to Cannot Reproduce.
+- Nothing else Safe Alone is open: AQL20-02/03 wait for tonight's 22:00 build, AQL20-01 needs Becky.
+  Today's crons stand: 12:06 Anti-Gravity batch 1, 22:02 AQL20 then the sweep.
