@@ -1,6 +1,6 @@
 # context.md - current snapshot
 
-Date: 2026-12-09 05:20
+Date: 2026-12-09 07:30
 Branch: `develop`, pushed after 15:00 in the Pro's time.
 
 ## Goal
@@ -43,13 +43,14 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
    TSan clean, 0 strict warnings in both files. Batch 2 (SyncQueueService + Operations) due Fri Dec 11 15:00;
    I build it Mon Dec 14 10:05-11:30; batch 3 (SyncService family + cd98ee9b, given Dec 9, due Fri Dec 11 15:00) 11:35-13:30 (crons needed). Hourly check wakes it.
    Git outside its sandbox: Becky yes (Dec 3). Use or work with it whenever needed (Becky, Dec 4). I manage it (Becky, Dec 2): on a miss, first ask Becky (chat or Connect) to check for a prompt.
-8. SR12-02 approved Dec 9 (announce "Copying files to BookPlayer"): Safe Alone, next build slot.
-   AQL20-01 decided Dec 9: book title in the bookmark row label, then an announcement when refused. Safe Alone.
+8. SR12-02 (4f8ad3c0) and AQL20-01 announcement (18be9fa5) written on fix branches, not built; build and
+   merge Mon Dec 14 13:35-15:20. AQL20-01 row label held: asked Becky (looks unneeded, Notes Dec 9 07:00).
 - Simulator plan (Becky, Nov 30): sweep 1 done Dec 8 (iPhone 18 Pro, no bugs); iPad Pro 13 and iPhone Duo done Dec 4, no bugs (Notes.md Dec 4 08:11). Sweep 2 after Swift 6, before TestFlight 8.
   Watch: on the Neo (Becky allows it any time, even her hours), worktree ~/Developer/Swift/BookPlayer-watch.
   Wake-ups are session-only crons in the BookPlayer lead chat (lost if the app quits: re-create from here).
 
 ## Open questions for Becky
+- AQL20-01: skip the book name on bookmark rows? The list never shows another book's rows.
 - dd0bde92: Michael's details wait until Becky and Michael retry Listen Together (she'll say when).
 
 ## Constraints

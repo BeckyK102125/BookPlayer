@@ -3176,3 +3176,19 @@ PRO_SLOT_BECKY_SAID=1 at 21:36, released 22:04.
   +Scheduling, with cd98ee9b folded in, on top of 5d38a4ca, due Fri Dec 11 15:00. Earlier free agent time: none
   (Dec 9-11 booked by Start Speaking, Aquila and Flat Layout; Dec 12-13 is Becky's weekend). Dec 2 per-file
   strict log was deleted in clean-up; batch chosen as the next sync layer after batch 2.
+
+## 2026-12-09 07:00-07:30, Pro: Safe Alone queue while Becky is away (no Pro time free today)
+- Pro hand-off chat (07:00): work the Safe Alone queue, commit locally, push in the Pro's own time. Every Pro
+  hour today is booked (Codex 07:05, Aquila 08:00-12:00, Start Speaking 12:05-15:20), so code only, no builds.
+- SR12-02: branch fix/sr12-02-copying-announcement (worktree ../BookPlayer-sr12-02) 4f8ad3c0.
+  LoadingUtils.loadAndBlock(in:announcement:) posts a VoiceOver announcement and labels the spinner; the share
+  extension's Done passes "share_copying_files" ("Copying files to BookPlayer", English in all 26 locales).
+  swiftc -parse and plutil OK; not built.
+- AQL20-01: branch fix/aql20-01-bookmark-announcement (worktree ../BookPlayer-aql20-01) 18be9fa5. The refused
+  bookmark now announces "That bookmark is from the previous book" (injectable `announce`, asserted in
+  BookmarksViewModelTests). Not built.
+- Found while reading: the row label part of AQL20-01 looks unneeded. bindCurrentItemObserver reloads both
+  lists from the library in the same sink that sets currentItem, and the late sync answer is already guarded,
+  so the list never really shows the previous book's rows; the guard only covers a tap inside the same frame.
+  A book name on every row would repeat on each bookmark. Asked Becky before writing the label.
+- Booked Mon Dec 14 13:35-15:20 ("BookPlayer lead") to build, test and merge both.
