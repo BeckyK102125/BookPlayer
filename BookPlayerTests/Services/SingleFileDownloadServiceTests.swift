@@ -5,6 +5,7 @@
 //  Copyright © 2026 BookPlayer LLC. All rights reserved.
 //
 
+import Combine
 import Foundation
 import XCTest
 
@@ -130,6 +131,61 @@ final class SingleFileDownloadServiceTests: XCTestCase {
     XCTAssertTrue(fileManager.fileExists(atPath: createdFolders[0].appendingPathComponent("a.mp3").path))
     XCTAssertTrue(fileManager.fileExists(atPath: createdFolders[1].appendingPathComponent("b.mp3").path))
     XCTAssertFalse(fileManager.fileExists(atPath: createdFolders[1].appendingPathComponent("a.mp3").path))
+  }
+
+  // MARK: - AQL20-02, AQL20-03: the folder a media server names
+
+  func testServerNamesBecomeOneNameInsideDocuments() {
+    XCTAssertEqual(SingleFileDownloadService.safePathComponent("Fantasy"), "Fantasy")
+    XCTAssertEqual(SingleFileDownloadService.safePathComponent("  Book 1.m4b "), "Book 1.m4b")
+    XCTAssertEqual(SingleFileDownloadService.safePathComponent("Sci-Fi/Fantasy"), "Sci-Fi - Fantasy")
+    XCTAssertEqual(SingleFileDownloadService.safePathComponent("../../var"), "var")
+    XCTAssertEqual(SingleFileDownloadService.safePathComponent("a/../b"), "a - b")
+    XCTAssertEqual(SingleFileDownloadService.safePathComponent(".hidden"), "hidden")
+    XCTAssertEqual(SingleFileDownloadService.safePathComponent("Mr. Smith..."), "Mr. Smith...")
+    XCTAssertNil(SingleFileDownloadService.safePathComponent(".."))
+    XCTAssertNil(SingleFileDownloadService.safePathComponent("."))
+    XCTAssertNil(SingleFileDownloadService.safePathComponent("/"))
+    XCTAssertNil(SingleFileDownloadService.safePathComponent("../.."))
+    XCTAssertNil(SingleFileDownloadService.safePathComponent("   "))
+  }
+
+  func testAFolderNameThatClimbsOutOfDocumentsStaysInside() async throws {
+    let name = "AQL20-\(UUID().uuidString)"
+    let documents = DataManager.getDocumentsFolderURL()
+    let outside = documents.appendingPathComponent("../../\(name)").standardizedFileURL
+    createdFolders = [documents.appendingPathComponent(name), outside]
+
+    service.handleDownload(urlA, folderName: "../../\(name)")
+    try await waitUntil { client.isHolding(descriptionA) }
+    try finish(descriptionA, fileNamed: "a.mp3")
+
+    let fileManager = FileManager.default
+    XCTAssertTrue(fileManager.fileExists(atPath: createdFolders[0].appendingPathComponent("a.mp3").path))
+    XCTAssertFalse(fileManager.fileExists(atPath: outside.path), "nothing may be created outside Documents")
+  }
+
+  func testWhenItsFolderCantBeMadeTheFileStillReachesDocuments() async throws {
+    let name = "AQL20-clash-\(UUID().uuidString)"
+    let documents = DataManager.getDocumentsFolderURL()
+    let clash = documents.appendingPathComponent(name)
+    createdFolders = [clash, documents.appendingPathComponent("a.mp3")]
+    // A file already holds the folder's name, so the folder can't be created
+    try Data("not a folder".utf8).write(to: clash)
+    var errors = 0
+    let subscription = service.eventsPublisher.sink { event in
+      if case .error = event { errors += 1 }
+    }
+    defer { subscription.cancel() }
+
+    service.handleDownload(urlA, folderName: name)
+    try await waitUntil { client.isHolding(descriptionA) }
+    try finish(descriptionA, fileNamed: "a.mp3")
+
+    let fileManager = FileManager.default
+    XCTAssertTrue(fileManager.fileExists(atPath: documents.appendingPathComponent("a.mp3").path))
+    XCTAssertEqual(try Data(contentsOf: clash), Data("not a folder".utf8), "the existing file is left alone")
+    XCTAssertEqual(errors, 0)
   }
 
   // MARK: - Helpers
