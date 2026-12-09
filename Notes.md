@@ -3166,3 +3166,8 @@ PRO_SLOT_BECKY_SAID=1 at 21:36, released 22:04.
 - Swift 6 status told to Becky: not finished. Every target is still SWIFT_VERSION 5.0. Done: step 1 baseline
   (Dec 2) and Anti-Gravity's batch 1 (graded A Dec 8). Batch 2 written, not built (Mon Dec 14 slot). Steps 3-7
   of the Nov 29 plan remain.
+- 05:20: AQL20-01 decided by Becky: row label gets the book's title, then a VoiceOver announcement when a
+  bookmark from another book is refused. Comment added; Safe Alone for the code, next build slot.
+- Swift 6.2 question: the toolchain is already newer (Xcode 27.1, Swift 6.4.2), so Swift 6.2+ is met; what's
+  left is Swift 6 language mode per target (still 5.0). Swift 6.2's default MainActor isolation stays out of the
+  per-target step (Nov 29 plan); a later decision for Becky.

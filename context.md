@@ -44,14 +44,13 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
    I build it in its booked slot Mon Dec 14 10:05-11:30 (needs a cron then). Hourly check wakes it.
    Git outside its sandbox: Becky yes (Dec 3). Use or work with it whenever needed (Becky, Dec 4). I manage it (Becky, Dec 2): on a miss, first ask Becky (chat or Connect) to check for a prompt.
 8. SR12-02 approved Dec 9 (announce "Copying files to BookPlayer"): Safe Alone, next build slot.
-   Done Dec 8: AQL20 merged (8cc1be79), -02/-03 in Testing. AQL20-01 (a2be4ae0) needs Becky's VoiceOver wording.
+   AQL20-01 decided Dec 9: book title in the bookmark row label, then an announcement when refused. Safe Alone.
 - Simulator plan (Becky, Nov 30): sweep 1 done Dec 8 (iPhone 18 Pro, no bugs); iPad Pro 13 and iPhone Duo done Dec 4, no bugs (Notes.md Dec 4 08:11). Sweep 2 after Swift 6, before TestFlight 8.
   Watch: on the Neo (Becky allows it any time, even her hours), worktree ~/Developer/Swift/BookPlayer-watch.
   Wake-ups are session-only crons in the BookPlayer lead chat (lost if the app quits: re-create from here).
 
 ## Open questions for Becky
 - dd0bde92: Michael's details wait until Becky and Michael retry Listen Together (she'll say when).
-- AQL20-01: which feedback for a bookmark from the previous book (row label, announcement, or both).
 
 ## Constraints
 - Pro heavy work: `pro-slot take "BookPlayer lead" "<what>" && <build/test>` (exact name: bookings), never `;`.
