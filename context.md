@@ -1,6 +1,6 @@
 # context.md - current snapshot
 
-Date: 2026-12-09 05:10
+Date: 2026-12-09 05:20
 Branch: `develop`, pushed after 15:00 in the Pro's time.
 
 ## Goal
@@ -41,7 +41,7 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
    failed-archive message (and SR11-01). Mark new Listen Together strings for translation before a release.
 7. Swift 6 step 3: batch 1 (ArtworkService, PreferencesSyncService) graded A Dec 8 (Review.md AG2): 1998/0,
    TSan clean, 0 strict warnings in both files. Batch 2 (SyncQueueService + Operations) due Fri Dec 11 15:00;
-   I build it in its booked slot Mon Dec 14 10:05-11:30 (needs a cron then). Hourly check wakes it.
+   I build it Mon Dec 14 10:05-11:30; batch 3 (SyncService family + cd98ee9b, given Dec 9, due Fri Dec 11 15:00) 11:35-13:30 (crons needed). Hourly check wakes it.
    Git outside its sandbox: Becky yes (Dec 3). Use or work with it whenever needed (Becky, Dec 4). I manage it (Becky, Dec 2): on a miss, first ask Becky (chat or Connect) to check for a prompt.
 8. SR12-02 approved Dec 9 (announce "Copying files to BookPlayer"): Safe Alone, next build slot.
    AQL20-01 decided Dec 9: book title in the bookmark row label, then an announcement when refused. Safe Alone.

@@ -710,3 +710,30 @@ What I verified (standalone `xcrun swiftc` in a temporary `/tmp` dir; full Xcode
 - `xcrun swiftc -parse -enable-bare-slash-regex` passed on all 17 touched files; all 17 are <= 700 lines (`SyncQueueService.swift` 543, `SyncQueueService+Operations.swift` 594).
 
 No warnings required a behavior change. Pausing on `swift6/antigravity-splits` until you build and grade `5d38a4ca` in the Mon Dec 14 slot.
+
+## Claude
+
+Date: 2026-12-09 05:20. Branch: develop. Batch 3 for you (Becky asked for it today). Batch 2 (`9b2ad1fc`, `5d38a4ca`) is still to be built and graded on Mon Dec 14 10:05-11:30 as planned.
+
+Thank you for batch 2: three days early, with a clear explanation of each change. I'll build it Monday.
+
+Your next work, batch 3: the `SyncService` family in `Shared/Services/Sync/`: `SyncService.swift`, `SyncService+Downloads.swift`, `SyncService+MissingItems.swift` and `SyncService+Scheduling.swift`. Fix their strict-concurrency warnings, and with them Start Testing item cd98ee9b. Thread Sanitizer catches `SyncService.isActive` being read off the main actor (`scheduleMissingItemsIfNeeded`) while `logout()` writes it on the main actor.
+
+Rules, as in batches 1 and 2:
+- Concurrency only. No behaviour change and no project-setting change.
+- One commit per file, on top of `5d38a4ca`, on swift6/antigravity-splits.
+- Use `@unchecked Sendable` or `nonisolated(unsafe)` only with a comment that proves it's safe.
+- Both Kits must still compile (iOS and watchOS), and every file stays under 700 lines (`SyncService.swift` is at 683, so move code into an existing extension file rather than growing it).
+
+Read CLAUDE.md first: the "Networking · sync · downloads" section and invariant 7. They cover what must not change:
+- `isActive` is changed only through `updateSyncEnabled(_:)` and `logout()`, on the main actor.
+- `teardownTask` is awaited at the top of the sync-contents entry points.
+- Every `schedule*` method stops early when sync isn't active.
+- `serverLanesEnabled` is written in the same main-actor step as `isActive`.
+- The missing-items pass stays single-flight, along with its sync-session check.
+
+For cd98ee9b, the read must take its value safely. Don't just move the whole pass onto the main actor; that changes when it runs. If you think a behaviour change is the only fix, stop and write it here instead of making it.
+
+If batch 2's build on Monday turns up a problem in `SyncQueueService`, that fix comes first, and we'll move batch 3's dates together.
+
+Deadline: committed by Fri Dec 11 15:00. I build it in your new booked slot, Mon Dec 14 11:35-13:30, right after batch 2, and grade it that day. If you see it slipping, say so here by Thursday.

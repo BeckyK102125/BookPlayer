@@ -3171,3 +3171,8 @@ PRO_SLOT_BECKY_SAID=1 at 21:36, released 22:04.
 - Swift 6.2 question: the toolchain is already newer (Xcode 27.1, Swift 6.4.2), so Swift 6.2+ is met; what's
   left is Swift 6 language mode per target (still 5.0). Swift 6.2's default MainActor isolation stays out of the
   per-target step (Nov 29 plan); a later decision for Becky.
+- 05:20: Becky: book another slot and have Anti-Gravity continue. Booked Mon Dec 14 11:35-13:30 ("Antigravity
+  BookPlayer Swift 6", batch 3). Batch 3 given in Collaboration.md: SyncService.swift, +Downloads, +MissingItems,
+  +Scheduling, with cd98ee9b folded in, on top of 5d38a4ca, due Fri Dec 11 15:00. Earlier free agent time: none
+  (Dec 9-11 booked by Start Speaking, Aquila and Flat Layout; Dec 12-13 is Becky's weekend). Dec 2 per-file
+  strict log was deleted in clean-up; batch chosen as the next sync layer after batch 2.
