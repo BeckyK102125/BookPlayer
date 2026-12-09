@@ -48,12 +48,20 @@ public class LoadingUtils {
     return backgroundView
   }
 
-  public class func loadAndBlock(in vcToBlock: UIViewController) {
+  /// - Parameter announcement: when set, VoiceOver speaks it at once and reads it on the indicator,
+  ///   so a blocked screen isn't silent (WCAG 4.1.3)
+  public class func loadAndBlock(in vcToBlock: UIViewController, announcement: String? = nil) {
     guard let window = vcToBlock.view.window else { return }
 
     let hasHiddenLoader = !loaders(in: vcToBlock).isEmpty
     let loader = Self.createActivityIndicator(parentView: window)
     loader.isHidden = hasHiddenLoader
+
+    if let announcement {
+      loader.isAccessibilityElement = true
+      loader.accessibilityLabel = announcement
+      UIAccessibility.post(notification: .announcement, argument: announcement)
+    }
 
     window.isUserInteractionEnabled = false
   }
