@@ -3157,3 +3157,12 @@ PRO_SLOT_BECKY_SAID=1 at 21:36, released 22:04.
     Only people who have the book can join, the explanation, and Messages with Speak error messages. A real
     session needs FaceTime, not possible on the simulator.
 - No new bugs found; nothing filed. Sim 7B46F85F shut down and erased; release-check sims shut down.
+
+## 2026-12-09 05:10, Pro, develop: Becky's answers (SR12-02, dd0bde92, AQL20-01, Swift 6 status)
+- SR12-02 (32af3dd7): Becky yes, the share extension announces "Copying files to BookPlayer" after Done. Now Safe
+  Alone for the code; comment added. Needs a build slot; her on-device check goes through the Test Coordinator.
+- dd0bde92: Michael's details wait until Becky and Michael try Listen Together again; she'll say when.
+- AQL20-01 (a2be4ae0): explained to Becky; still waiting on her choice of wording.
+- Swift 6 status told to Becky: not finished. Every target is still SWIFT_VERSION 5.0. Done: step 1 baseline
+  (Dec 2) and Anti-Gravity's batch 1 (graded A Dec 8). Batch 2 written, not built (Mon Dec 14 slot). Steps 3-7
+  of the Nov 29 plan remain.

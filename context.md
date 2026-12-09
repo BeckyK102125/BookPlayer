@@ -1,6 +1,6 @@
 # context.md - current snapshot
 
-Date: 2026-12-08 22:05
+Date: 2026-12-09 05:10
 Branch: `develop`, pushed after 15:00 in the Pro's time.
 
 ## Goal
@@ -43,14 +43,15 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
    TSan clean, 0 strict warnings in both files. Batch 2 (SyncQueueService + Operations) due Fri Dec 11 15:00;
    I build it in its booked slot Mon Dec 14 10:05-11:30 (needs a cron then). Hourly check wakes it.
    Git outside its sandbox: Becky yes (Dec 3). Use or work with it whenever needed (Becky, Dec 4). I manage it (Becky, Dec 2): on a miss, first ask Becky (chat or Connect) to check for a prompt.
-8. Done Dec 8: AQL20 merged (8cc1be79), -02/-03 in Testing. AQL20-01 (a2be4ae0) needs Becky's VoiceOver wording.
+8. SR12-02 approved Dec 9 (announce "Copying files to BookPlayer"): Safe Alone, next build slot.
+   Done Dec 8: AQL20 merged (8cc1be79), -02/-03 in Testing. AQL20-01 (a2be4ae0) needs Becky's VoiceOver wording.
 - Simulator plan (Becky, Nov 30): sweep 1 done Dec 8 (iPhone 18 Pro, no bugs); iPad Pro 13 and iPhone Duo done Dec 4, no bugs (Notes.md Dec 4 08:11). Sweep 2 after Swift 6, before TestFlight 8.
   Watch: on the Neo (Becky allows it any time, even her hours), worktree ~/Developer/Swift/BookPlayer-watch.
   Wake-ups are session-only crons in the BookPlayer lead chat (lost if the app quits: re-create from here).
 
 ## Open questions for Becky
-- SR12-02 (32af3dd7): may the share extension say "Copying files to BookPlayer" after Done? (new speech)
-- dd0bde92: Michael's free storage, iOS version and BookPlayer build.
+- dd0bde92: Michael's details wait until Becky and Michael retry Listen Together (she'll say when).
+- AQL20-01: which feedback for a bookmark from the previous book (row label, announcement, or both).
 
 ## Constraints
 - Pro heavy work: `pro-slot take "BookPlayer lead" "<what>" && <build/test>` (exact name: bookings), never `;`.
