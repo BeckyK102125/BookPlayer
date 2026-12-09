@@ -1,6 +1,6 @@
 # context.md - current snapshot
 
-Date: 2026-12-08 12:25
+Date: 2026-12-08 22:05
 Branch: `develop`, pushed after 15:00 in the Pro's time.
 
 ## Goal
@@ -19,6 +19,8 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
 - November 29: Swift 6 in place target by target; concurrency-only PlayerManager changes OK (Notes.md Nov 29).
 
 ## Test results
+- 2026-12-08 develop 8cc1be79 (AQL20 merged): 2002/0; TSan only the known DirectoryWatcher race. Release check
+  6.0.2 PASSED (iOS 26.5 and 27.2, 4 scenarios each). Sweep 1 flows on iPhone 18 Pro: no bugs (Notes.md Dec 8 21:36).
 - 2026-12-08 swift6/antigravity-splits 4637bb23, sim 7B46F85F: 1998 tests, 0 failures; TSan 41/0.
 - 2026-12-02 develop 014bfac7 code: 1998/0; TSan AccountSignInTests stops on race cd98ee9b.
 - Command: `xcodebuild build-for-testing`, then `test-without-building -only-testing:BookPlayerTests
@@ -41,10 +43,8 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
    TSan clean, 0 strict warnings in both files. Batch 2 (SyncQueueService + Operations) due Fri Dec 11 15:00;
    I build it in its booked slot Mon Dec 14 10:05-11:30 (needs a cron then). Hourly check wakes it.
    Git outside its sandbox: Becky yes (Dec 3). Use or work with it whenever needed (Becky, Dec 4). I manage it (Becky, Dec 2): on a miss, first ask Becky (chat or Connect) to check for a prompt.
-8. fix/aql20-download-folder (Neo, f027234b, AQL20-02/-03): built and tested first in my Tue 22:00 slot, merged if green.
-   AQL20-01 (a2be4ae0) needs Becky's VoiceOver wording.
-- Simulator plan (Becky, Nov 30): sweep 1 on develop: Tue Dec 8 22:00-23:50 iPhone 18 Pro (moved from Dec 3) (release check, UI
-  tests, flows); iPad Pro 13 and iPhone Duo done Dec 4, no bugs (Notes.md Dec 4 08:11). Sweep 2 after Swift 6, before TestFlight 8.
+8. Done Dec 8: AQL20 merged (8cc1be79), -02/-03 in Testing. AQL20-01 (a2be4ae0) needs Becky's VoiceOver wording.
+- Simulator plan (Becky, Nov 30): sweep 1 done Dec 8 (iPhone 18 Pro, no bugs); iPad Pro 13 and iPhone Duo done Dec 4, no bugs (Notes.md Dec 4 08:11). Sweep 2 after Swift 6, before TestFlight 8.
   Watch: on the Neo (Becky allows it any time, even her hours), worktree ~/Developer/Swift/BookPlayer-watch.
   Wake-ups are session-only crons in the BookPlayer lead chat (lost if the app quits: re-create from here).
 

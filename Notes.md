@@ -3117,3 +3117,43 @@ until she decides.
   - `xcrun swiftc -parse -enable-bare-slash-regex` passed on all 17 touched files; all 17 are <= 700 lines
     (`SyncQueueService.swift` 543, `SyncQueueService+Operations.swift` 594, max touched `AccountService.swift` 698).
 - Full Xcode build, unit tests, and TSan: not built / not run (waiting for Mon Dec 14 10:05-11:30 slot).
+
+## 2026-12-08 21:36-22:05, Pro, develop 8cc1be79: AQL20 merged, simulator sweep 1 (iPhone 18 Pro)
+
+Becky (21:35): use the Pro tonight until the next booking (Aquila at 00:00). pro-slot taken with
+PRO_SLOT_BECKY_SAID=1 at 21:36, released 22:04.
+
+- AQL20 (fix/aql20-download-folder, Neo, f027234b): merged into develop as 8cc1be79 (Notes.md and context.md
+  conflicts resolved in date order, branch entry first). On 8cc1be79, sim 7B46F85F: build rc 0, unit tests
+  2002, 0 failures (`test-without-building -only-testing:BookPlayerTests -parallel-testing-enabled NO`); TSan
+  run passed with one warning, the known DirectoryWatcher race started by LibraryRootView (third-party package,
+  Notes.md lines 1820 and 2017), not AQL20 code. AQL20-02 and AQL20-03 moved to Testing. AQL20-01 (a2be4ae0)
+  still needs Becky's VoiceOver wording. Script and logs: /private/tmp/agents/claude/bookplayer-aql20/.
+- Release check on 8cc1be79: `python3 -I scripts/release-check/release_check.py --version 6.0.2 --out <dir>`
+  PASSED in 11.3 min. Bundle check (every app and extension finds what it loads) passed; fresh, import,
+  playback and upgrade from 6.0.1 passed on iOS 26.5 and iOS 27.2, none needed a retry. This is the UI test
+  run too (ReleaseCheckUITests; CI never runs BookPlayerUITests).
+- Main flows, Debug build, iPhone 18 Pro (iOS 27.2), three test files (Sweep Book One 9 s, Two 2 s, Sweep
+  Folder/Part 1 1 s). First launch showed an Import sheet with "file.txt" left by the unit tests run in the
+  host app; erased the sim and relaunched, empty Library. What the screenshots showed:
+  - Import: files copied into Documents appear after a relaunch; the Import sheet listed "3 Files" (two books,
+    the folder with "1 File"). Done gave the placement prompt "Import 3 files into" with Library, New Folder,
+    Existing Folder, Combine into Volume. Library put all three at the root.
+  - List: three rows with default artwork, "Unknown author", durations 9s, 2s, 1s; the folder row has a
+    chevron. Options sheet (layout button): Sort Files By Custom, Layout options picker, two toggles.
+  - Grid: two cards across, title wraps to two lines, rows line up; the folder is the stacked-leaves card.
+  - Covers: three tiles across with author and title on the art; folder stacked. A tap during the sheet's
+    close animation is dropped (expected).
+  - Player: opened from a tile and started playing; clock moved 00:00 to 00:05; Pause held at 00:08 across two
+    screenshots. With autoplay the player went on through Book Two into Part 1, and both books got the
+    finished check; a user play on finished Book One started it over. Mini player showed the book.
+  - Sleep timer: menu "Pause playback" with Off, 5/10/15/30/45 minutes, 1 hour, End of current chapter, Custom.
+    5 minutes showed 5:00 on the moon button and counted down. It keeps counting while paused: the countdown is
+    wall-clock by design (SleepTimer.setTimer, Timer.publish, unchanged since upstream), not a regression.
+  - Settings: Pro card, Appearance, Playback Settings (Player Controls, Autoplay, Autolock, Listen Together
+    "Sends the book"), Storage, Privacy, Support, footer "BookPlayer 6.0.1-1 - iOS 27.2", Credits. The tab bar
+    shrinks while scrolling.
+  - Listen Together settings: "When someone doesn't have the book" with Send it for this session (checked) and
+    Only people who have the book can join, the explanation, and Messages with Speak error messages. A real
+    session needs FaceTime, not possible on the simulator.
+- No new bugs found; nothing filed. Sim 7B46F85F shut down and erased; release-check sims shut down.
