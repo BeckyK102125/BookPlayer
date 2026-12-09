@@ -3192,3 +3192,55 @@ PRO_SLOT_BECKY_SAID=1 at 21:36, released 22:04.
   so the list never really shows the previous book's rows; the guard only covers a tap inside the same frame.
   A book name on every row would repeat on each bookmark. Asked Becky before writing the label.
 - Booked Mon Dec 14 13:35-15:20 ("BookPlayer lead") to build, test and merge both.
+
+## 2026-12-09 15:12 (Pro, Anti-Gravity): Swift 6 step 3 batch 3 — SyncService family and cd98ee9b check
+- Branch: `swift6/antigravity-splits` in `/Users/becky/Developer/Swift/BookPlayer-antigravity` (on top of `5d38a4ca`),
+  three commits (concurrency only, no behavior or project-setting changes, untested in Xcode):
+  - `82e3d636cd2c844d9db847b85c5503b3d56df1dd`: `Fix strict-concurrency warnings in SyncService (untested)`.
+    Conformed `SyncService` to `@unchecked Sendable` with an invariant comment covering every stored property,
+    marked every stored property `@ObservationIgnored` so only the computed `isActive` property participates in
+    `@Observable` tracking (`ObservationRegistrar` is thread-safe and `isActive` reads/writes serialize under
+    `sessionState: OSAllocatedUnfairLock<SyncSessionState>`, Start Testing `cd98ee9b`, originally introduced in
+    `bf5920b3`), converted the four `download*Publisher` `PassthroughSubject`s to immutable `let`s, simplified
+    `teardownTask` to `teardownTaskLock.withLock`, added `downloadStateLock` around `downloadTasksDictionary`,
+    `ongoingTasksParentReference`, and `initiatingFolderReference` in `setupBackgroundDownloadSession`, marked
+    `BPSyncError` and `MediaServerDownload` `Sendable`, and moved `scheduleUploadArtwork`,
+    `scheduleExternalResourceUpload`, and `scheduleExternalResourceDeletion` verbatim into
+    `SyncService+Scheduling.swift` so `SyncService.swift` stays under 700 lines (683 -> 658). Kept all five
+    `SyncService` invariants untouched (`isActive` only written on main in `updateSyncEnabled`/`logout` alongside
+    `setServerLanesEnabled`, `teardownTask` awaited at entry points, every `schedule*` guarded on `isActive`,
+    single-flight missing-items pass with session check).
+  - `a541245303ad5b546555e2275aa5c63e39a8eb55`: `Fix strict-concurrency warnings in SyncService+Downloads (untested)`.
+    Synchronized all reads and writes of `downloadTasksDictionary`, `ongoingTasksParentReference`, and
+    `initiatingFolderReference` under `downloadStateLock` (fixing a real cross-thread race between URLSession's
+    delegate queue, async `downloadRemoteFiles`, and MainActor `cancelDownload`/`getDownloadState`) with zero
+    nested locks (`mediaServerDownloadsLock` always released before `downloadStateLock`, snapshot progress helper
+    `calculateDownloadProgress(for:)`, locked helper `isStillDownloadingLocked`, and `task.cancel()` /
+    `FileManager` I/O outside locks), constrained `onDownloadDelegateQueue<T: Sendable>(_ work: @escaping
+    @Sendable () -> T)`, and snapshotted `let cancelledEvents = snapshot.events` before `DispatchQueue.main.async`
+    in `cancelDownload`.
+  - `e9a288c66354b9537e27c569e6b5424ce1fad9c6`: `Fix strict-concurrency warnings in SyncService+Scheduling (untested)`.
+    Snapshotted `Sendable` metadata values synchronously before spawning `Task` in `scheduleMetadataUpdate` via
+    `sendableMetadataValue(_:)` (preserving exact runtime types `String`, `Bool`, `Int16`, `Int64`, `Int`,
+    `Float`, `Double`, `Date`, `[String: String]` and performing the `lastPlayDate` -> `lastPlayDateTimestamp`
+    rename before the `Task`), extracted `(relativePath, uuid)` tuples before `Task` in `scheduleDelete`, and
+    marked `LibraryItemRef`, `MoveOutcome`, and `DeleteMode` as `Sendable`. Zero `@unchecked Sendable` added.
+  - `SyncService+MissingItems.swift` required no edits of its own: its 3 strict warnings (`Task` in
+    `noteProAccess`, `defaults.set` inside `sessionState.withLock` in `endSyncSession` and `markFirstSyncDone`)
+    cleared once `SyncService` conformed to `@unchecked Sendable` in `82e3d636`, and `cd98ee9b` (`isActive` read
+    off main in `scheduleMissingItemsIfNeeded` vs `logout()` write on main) was already synchronized via
+    `sessionState` in `bf5920b3` (confirmed intact, with all other stored properties now `@ObservationIgnored`).
+- Verification (standalone `xcrun swiftc` inside temporary `/tmp` dir, no `xcodebuild` / simulator / Pro slot):
+  - Baseline check at `5d38a4ca` (`xcrun swiftc -emit-object -parse-as-library -whole-module-optimization
+    -swift-version 5 -strict-concurrency=complete -target arm64-apple-ios26.0-simulator` with `@Observable`
+    manually expanded and faithful stubs): reproduced 31 warnings (`SyncService.swift` 8,
+    `SyncService+Downloads.swift` 14, `SyncService+MissingItems.swift` 3, `SyncService+Scheduling.swift` 6;
+    0 errors).
+  - Final check at `e9a288c6`: 0 errors, 0 warnings across all 4 `SyncService` files and 10 real companion model
+    files on both `arm64-apple-ios26.0-simulator` and `arm64-apple-watchos10.0-simulator`, under both
+    `-swift-version 5 -strict-concurrency=complete` and `-swift-version 6`.
+  - `xcrun swiftc -parse -enable-bare-slash-regex` passed on all 6 touched/target files; all <= 700 lines
+    (`SyncService.swift` 658, `SyncService+Downloads.swift` 659, `SyncService+MissingItems.swift` 212,
+    `SyncService+Scheduling.swift` 225, `LibraryItemRef.swift` 36, `DeleteMode.swift` 14).
+- Full Xcode build, unit tests, and TSan (`AccountSignInTests` for `cd98ee9b`, `SyncListSessionTests`,
+  `MissingItemsPassTests`): not built / not run (waiting for Mon Dec 14 11:35-13:30 slot).
