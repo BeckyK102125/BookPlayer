@@ -3244,3 +3244,15 @@ PRO_SLOT_BECKY_SAID=1 at 21:36, released 22:04.
     `SyncService+Scheduling.swift` 225, `LibraryItemRef.swift` 36, `DeleteMode.swift` 14).
 - Full Xcode build, unit tests, and TSan (`AccountSignInTests` for `cd98ee9b`, `SyncListSessionTests`,
   `MissingItemsPassTests`): not built / not run (waiting for Mon Dec 14 11:35-13:30 slot).
+
+## 2026-12-09 15:25-15:45, Pro: afternoon hand-off, push, SR13-01
+- Neo hand-off (15:20): weekly review closed BP-20261112-08, -09, -10 with proof; Anti-Gravity's batch 3 is in
+  early (swift6/antigravity-splits 82e3d636, a5412453, e9a288c6, untested; notes b1763c08 on develop).
+- Pushed develop 13bbd157..b1763c08 (fast-forward; diff only Collaboration.md, Notes.md, context.md; secret and
+  personal-detail scan clean).
+- SR13-01 (55143390..., Low): reproduced by reading: safePathComponent dropped leading dots from the joined name
+  only, so ". .." became ".." and ". .x" the hidden ".x". Branch fix/sr13-01-safe-path-dots (worktree
+  ../BookPlayer-sr13-01) 3f148c0a: each part drops leading dots and spaces before joining; all earlier test
+  cases keep their answers (checked with a swift script), 5 new cases. Not built (Becky's time from 15:30).
+  Goes in the Mon Dec 14 13:35 slot with SR12-02 and AQL20-01. Couldn't find the item's full id by search to
+  comment; do it in that slot.
