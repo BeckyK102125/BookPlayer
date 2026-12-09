@@ -142,17 +142,21 @@ final class BookmarksViewModelTests: XCTestCase {
     let currentItem = CurrentValueSubject<PlayableItem?, Never>(Self.makeItem(relativePath: "a.m4b"))
     playerManagerMock.currentItemPublisherReturnValue = currentItem.eraseToAnyPublisher()
     let sut = makeSUT()
+    var announcements = [String]()
+    sut.announce = { announcements.append($0) }
     currentItem.send(Self.makeItem(relativePath: "b.m4b"))
 
     sut.handleBookmarkSelected(
       SimpleBookmark(time: 10, note: nil, type: .user, relativePath: "a.m4b", uuid: "a")
     )
     XCTAssertFalse(playerManagerMock.jumpToRecordBookmarkCalled)
+    XCTAssertEqual(announcements, ["bookmark_from_previous_book".localized])
 
     sut.handleBookmarkSelected(
       SimpleBookmark(time: 20, note: nil, type: .user, relativePath: "b.m4b", uuid: "b")
     )
     XCTAssertEqual(playerManagerMock.jumpToRecordBookmarkReceivedArguments?.time ?? 0, 20.01, accuracy: 0.0001)
+    XCTAssertEqual(announcements.count, 1, "the current book's bookmark plays without an announcement")
   }
 }
 
