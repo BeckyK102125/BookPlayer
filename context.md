@@ -1,6 +1,6 @@
 # context.md - current snapshot
 
-Date: 2026-12-09 15:45
+Date: 2026-12-10 07:35
 Branch: `develop`, pushed after 15:00 in the Pro's time.
 
 ## Goal

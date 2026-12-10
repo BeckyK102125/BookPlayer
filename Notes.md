@@ -3256,3 +3256,12 @@ PRO_SLOT_BECKY_SAID=1 at 21:36, released 22:04.
   cases keep their answers (checked with a swift script), 5 new cases. Not built (Becky's time from 15:30).
   Goes in the Mon Dec 14 13:35 slot with SR12-02 and AQL20-01. Couldn't find the item's full id by search to
   comment; do it in that slot.
+
+## 2026-12-10 06:55-07:35, Pro: Safe Alone queue (no build time), first read of Anti-Gravity batch 3
+- Pro morning hand-off: work the Safe Alone queue, commit locally. Pro held by Start Speaking from 06:55 and
+  booked until Monday. Open Safe Alone items needing no build: none (cd98ee9b is in batch 3; SR7-12/-14 wait
+  for the splits branch; BP-20/-21, SR9/SR10/SR11-01 are Needs Becky).
+- Read batch 3 (5d38a4ca..e9a288c6): download dictionaries all under downloadStateLock, no lock across await;
+  cd98ee9b's sessionState predates the batch. sendableMetadataValue keeps native Swift types exactly but reads
+  NSNumber as Bool and drops unlisted types (swift script check); callers send native types today, so no
+  change now. Suggested [String: any Sendable] publishers to Anti-Gravity (Collaboration.md 07:30).
