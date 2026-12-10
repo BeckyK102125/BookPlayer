@@ -138,6 +138,30 @@ final class BookmarksViewModelTests: XCTestCase {
     XCTAssertEqual(sut.userBookmarks, [bookmarkB])
   }
 
+  /// The row label gets no book name (Becky, Dec 10) because of this: the lists are replaced with the
+  /// new book's in the same step that changes the book, so no row of the previous book is left to
+  /// pick. The guard and its announcement only cover a tap inside that same frame.
+  func testChangingBook_replacesBothListsInTheSameStep() {
+    let currentItem = CurrentValueSubject<PlayableItem?, Never>(Self.makeItem(relativePath: "a.m4b"))
+    playerManagerMock.currentItemPublisherReturnValue = currentItem.eraseToAnyPublisher()
+    libraryServiceMock.getBookmarksOfRelativePathClosure = { type, relativePath in
+      [SimpleBookmark(time: 10, note: nil, type: type, relativePath: relativePath, uuid: "\(type)-\(relativePath)")]
+    }
+    let sut = makeSUT()
+    XCTAssertEqual(Set((sut.userBookmarks + sut.automaticBookmarks).map(\.relativePath)), ["a.m4b"])
+
+    currentItem.send(Self.makeItem(relativePath: "b.m4b"))
+
+    // Checked synchronously, before any run loop turn: nothing from a.m4b survives the change
+    XCTAssertEqual(sut.currentItem?.relativePath, "b.m4b")
+    XCTAssertEqual(Set(sut.userBookmarks.map(\.relativePath)), ["b.m4b"])
+    XCTAssertEqual(Set(sut.automaticBookmarks.map(\.relativePath)), ["b.m4b"])
+
+    currentItem.send(nil)
+    XCTAssertTrue(sut.userBookmarks.isEmpty)
+    XCTAssertTrue(sut.automaticBookmarks.isEmpty)
+  }
+
   func testSelectingThePreviousBooksBookmark_doesNotMoveTheNewBook() {
     let currentItem = CurrentValueSubject<PlayableItem?, Never>(Self.makeItem(relativePath: "a.m4b"))
     playerManagerMock.currentItemPublisherReturnValue = currentItem.eraseToAnyPublisher()
