@@ -3265,3 +3265,7 @@ PRO_SLOT_BECKY_SAID=1 at 21:36, released 22:04.
   cd98ee9b's sessionState predates the batch. sendableMetadataValue keeps native Swift types exactly but reads
   NSNumber as Bool and drops unlisted types (swift script check); callers send native types today, so no
   change now. Suggested [String: any Sendable] publishers to Anti-Gravity (Collaboration.md 07:30).
+- 07:50: Becky: leave the book name off the bookmark rows, if the list can't show old bookmarks. Proof test
+  testChangingBook_replacesBothListsInTheSameStep on fix/aql20-01-bookmark-announcement (728bea6f), runs Monday.
+  Told her honestly: Dec 9 I repeated the reviewer's unverified claim that old rows could show; reading the code
+  shows they can't, apart from a tap inside the same frame, which the announcement covers.
