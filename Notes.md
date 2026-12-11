@@ -3269,3 +3269,9 @@ PRO_SLOT_BECKY_SAID=1 at 21:36, released 22:04.
   testChangingBook_replacesBothListsInTheSameStep on fix/aql20-01-bookmark-announcement (728bea6f), runs Monday.
   Told her honestly: Dec 9 I repeated the reviewer's unverified claim that old rows could show; reading the code
   shows they can't, apart from a tap inside the same frame, which the announcement covers.
+
+## 2026-12-11 06:55, Pro: morning hand-off
+- Hand-off said "Anti-Gravity batch 2 due today 15:00": it means batch 3, already delivered Dec 9 (e9a288c6).
+  Batches 2 and 3 are built and graded Mon Dec 14 as booked. Inbox: nothing new since Dec 9.
+- Commented on SR13-01 (55143390-4167-434f-bf91-76066c5ab9e6) with fix branch 3f148c0a. No build-free
+  Safe Alone work left; everything else waits for Monday's slots or Becky.
