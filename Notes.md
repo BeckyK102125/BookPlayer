@@ -3311,3 +3311,22 @@ PRO_SLOT_BECKY_SAID=1 at 21:36, released 22:04.
   - `xcrun swiftc -parse -enable-bare-slash-regex` passed on `SyncQueueRepository.swift` (511 lines).
 - Flagged the `pro-slot`/`xcodebuild` prompt block to Claude in `Collaboration.md` per Rule 1; waiting for
   Monday's booked verification slots (10:05 and 11:35) and batches 2–3 grading before any Batch 4 work.
+
+## 2026-12-13 (Pro, BookPlayer Lead): TestFlight 5.22.2 (8) archived, upload blocked on Xcode sign-in
+
+- Becky: "make a TestFlight build so I can check it". Her time; pro-slot taken with PRO_SLOT_BECKY_SAID=1.
+- Archived f8844ad5 (develop; code = c1ff470c, 2003/0 tests) in worktree ../BookPlayer-testflight with the
+  build-7 recipe (Release.xcconfig team M9SNPTXA44 + bundle app.techopolis.BookPlayer-together, local only;
+  CURRENT_PROJECT_VERSION=8 MARKETING_VERSION=5.22.2): ** ARCHIVE SUCCEEDED **, 5.22.2 (8).
+  Archive kept at /private/tmp/agents/claude/bookplayer-tf8/BookPlayer.xcarchive.
+- Export/upload (app-store-connect, internal only) failed: "App Store Connect access for M9SNPTXA44 is
+  required" (Xcode account session expired, as on Oct 23). Needs Becky to sign in again in Xcode Settings,
+  Accounts; then rerun only the export. pro-slot released meanwhile.
+- Becky asked: Michael must be able to share a book she doesn't have, and a shared book she does have must
+  start where they last stopped even if she shared last time. Current design: the group starts at the
+  SHARER's own place; a listener with their own copy has their place saved every second (tests
+  ListenTogetherOwnCopyTests testOwnCopySavesGroupPlaceAndFlushesOnLeave, ...AtMostOnceASecond), so the
+  next share by either starts where they stopped. Gaps: the sharer's place wins if either listened alone
+  since, or if the other only had a temporary copy last time (nothing saved). Asked Becky which place should
+  win. Michael sharing without her copy is designed (temporary copy in pieces) but unproven: dd0bde92 still
+  needs his retest on build 8.
