@@ -19,6 +19,7 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
 - November 29: Swift 6 in place target by target; concurrency-only PlayerManager changes OK (Notes.md Nov 29).
 
 ## Test results
+- 2026-12-13 develop c1ff470c (3 fixes merged): 2003/0. AG splits e9a288c6: test target doesn't build (AG3-01).
 - 2026-12-08 develop 8cc1be79 (AQL20 merged): 2002/0; TSan only the known DirectoryWatcher race. Release check
   6.0.2 PASSED (iOS 26.5 and 27.2, 4 scenarios each). Sweep 1 flows on iPhone 18 Pro: no bugs (Notes.md Dec 8 21:36).
 - 2026-12-08 swift6/antigravity-splits 4637bb23, sim 7B46F85F: 1998 tests, 0 failures; TSan 41/0.
@@ -39,12 +40,11 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
    Michael's phone.
 6. Safe Alone P2 queue written (all wait for the Monday slot). Needs Becky: -08, -09, -10, the BP-07
    failed-archive message (and SR11-01). Mark new Listen Together strings for translation before a release.
-7. Swift 6 step 3: batch 1 (ArtworkService, PreferencesSyncService) graded A Dec 8 (Review.md AG2): 1998/0,
-   TSan clean, 0 strict warnings in both files. Batch 2 (SyncQueueService + Operations) due Fri Dec 11 15:00;
-   I build it Mon Dec 14 10:05-11:30; batch 3 (SyncService family + cd98ee9b, in early Dec 9, e9a288c6) 11:35-13:30 (crons needed). Hourly check wakes it.
-   Git outside its sandbox: Becky yes (Dec 3). Use or work with it whenever needed (Becky, Dec 4). I manage it (Becky, Dec 2): on a miss, first ask Becky (chat or Connect) to check for a prompt.
-8. SR12-02 (4f8ad3c0), AQL20-01 announcement (18be9fa5), SR13-01 (3f148c0a) on fix branches, not built;
-   build and merge Mon Dec 14 13:35-15:20. AQL20-01: no row label (Becky, Dec 10); proof test 728bea6f.
+7. Swift 6 step 3: batch 1 graded A Dec 8 (Review.md AG2). Batches 2-3 (9b2ad1fc..e9a288c6) tested Dec 13:
+   test target fails to build (Review.md AG3-01, High). Anti-Gravity fixes it (its Mon Dec 14 10:05 slot), then
+   I rerun tests + TSan and grade both. Git outside its sandbox: Becky yes (Dec 3). I manage it (Becky, Dec 2).
+8. SR12-02, AQL20-01, SR13-01 tested and merged Dec 13, in Testing. VoiceOver checks of the two
+   announcements to the Test Coordinator once a develop build is on Becky's phone.
 - Simulator plan (Becky, Nov 30): sweep 1 done Dec 8 (iPhone 18 Pro, no bugs); iPad Pro 13 and iPhone Duo done Dec 4, no bugs (Notes.md Dec 4 08:11). Sweep 2 after Swift 6, before TestFlight 8.
   Watch: on the Neo (Becky allows it any time, even her hours), worktree ~/Developer/Swift/BookPlayer-watch.
   Wake-ups are session-only crons in the BookPlayer lead chat (lost if the app quits: re-create from here).
@@ -57,6 +57,3 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
 - PlayerManager.swift and PlaybackEngine: Becky approves behaviour changes; concurrency-only OK (Nov 29).
 - Never commit BuildConfiguration/Debug.xcconfig or Release.xcconfig. Leave the untracked .nova/ alone.
 - Simulator: iPhone 18 Pro 7B46F85F, behind ~/.local/bin/pro-slot.
-
-- Dec 13: SR13-01, SR12-02, AQL20-01 tested (0 failures) and merged into develop; in Testing.
-- Dec 13: AG batches 2-3 test target fails to build (AG3-01); Anti-Gravity to fix, then I grade.
