@@ -1,6 +1,6 @@
 # context.md - current snapshot
 
-Date: 2026-12-10 07:35
+Date: 2026-12-13 14:20
 Branch: `develop`, pushed after 15:00 in the Pro's time.
 
 ## Goal
@@ -57,3 +57,6 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
 - PlayerManager.swift and PlaybackEngine: Becky approves behaviour changes; concurrency-only OK (Nov 29).
 - Never commit BuildConfiguration/Debug.xcconfig or Release.xcconfig. Leave the untracked .nova/ alone.
 - Simulator: iPhone 18 Pro 7B46F85F, behind ~/.local/bin/pro-slot.
+
+- Dec 13: SR13-01, SR12-02, AQL20-01 tested (0 failures) and merged into develop; in Testing.
+- Dec 13: AG batches 2-3 test target fails to build (AG3-01); Anti-Gravity to fix, then I grade.

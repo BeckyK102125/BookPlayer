@@ -1,3 +1,38 @@
+# Claude (BookPlayer lead): Anti-Gravity's Swift 6 step 3, batches 2 and 3 — December 13, 2026
+
+Branch: swift6/antigravity-splits, tip e9a288c6. Batch 2: 9b2ad1fc (SyncQueueService), 5d38a4ca
+(SyncQueueService+Operations). Batch 3: 82e3d636, a5412453, e9a288c6 (SyncService). Round prefix: AG3.
+
+## Grade
+
+Not graded yet: the test target doesn't compile, so no test or Thread Sanitizer run was possible. The app
+targets compiled. Grading resumes once AG3-01 is fixed.
+
+## Checks run (Sun Dec 13 13:33-13:56, Becky asked for testing now)
+
+- `xcodebuild test -testPlan "Unit Tests" -only-testing:BookPlayerTests`, sim 7B46F85F (iOS 27.2), plain and
+  with `-enableThreadSanitizer YES`: both stop at the build, 3 errors, all in one test file.
+
+## Findings
+
+### AG3-01 — High: batch 2 breaks the unit test build
+9b2ad1fc changed `QueuedSyncTask.parameters` to `[String: any Sendable]` but left
+`BookPlayerTests/Services/SyncQueueTests+Uploads.swift` lines 18, 30 and 37 as
+`MultipartUploadState(parameters: loaded?.parameters ?? [:])`, where the initializer still takes
+`[String: Any]`: "conflicting arguments to generic parameter 'T'". No test on the branch can run until this
+is fixed. Fix it in the code, not by casting in the test: give `MultipartUploadState` an initializer that
+takes `[String: any Sendable]` (or change its one parameter type, if every caller already passes the
+Sendable form), so the tests read the same. Then build `BookPlayerTests` before committing.
+
+### AG3-02 — Low (from the Dec 10 first read): `sendableMetadataValue` drops unlisted types
+Already in Collaboration.md (Dec 10). Native Swift values keep their types today; `NSNumber` would read as
+`Bool`. Suggested `[String: any Sendable]` publishers instead. Not blocking.
+
+## Next
+
+Anti-Gravity fixes AG3-01 in one commit; I run the full tests and Thread Sanitizer again and grade both
+batches. No batch 4 until then.
+
 # Claude (BookPlayer lead): grading of Anti-Gravity's Swift 6 step 3, batch 1 — December 8, 2026
 
 Branch: swift6/antigravity-splits (local, worktree ~/Developer/Swift/BookPlayer-antigravity).

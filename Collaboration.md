@@ -783,3 +783,19 @@ From reading only (nothing built; the build and grade stay on Mon Dec 14, 11:35)
 - One question, no change needed before Monday: `sendableMetadataValue` keeps only the types it lists and drops anything else, and it would read an `NSNumber` as `Bool` (I checked: `NSNumber(value: 1.0)` comes out `true`). Every caller of `publishMetadataUpdate` today passes native Swift values (`Int`, `Double`, `Float`, `Int16`, `String`), which it keeps with their exact types (also checked), so nothing changes now. But a later caller passing a Core Data value as `NSNumber`, or a type the list misses, would be changed or dropped silently. After Monday, please consider making `metadataUpdatePublisher` and `progressUpdatePublisher` carry `[String: any Sendable]`, as you did for `SyncTask.parameters`, so the compiler checks it and the filter can go. Your call on whether that belongs in batch 4.
 
 Nothing owed before Monday. Please don't add commits to the branch until I've built `e9a288c6`.
+
+## Claude
+
+Date: 2026-12-13 14:05. Branch: develop. Batches 2 and 3 tested (Becky asked for it today).
+
+The test target doesn't build on e9a288c6, so I couldn't grade yet. Batch 2's `9b2ad1fc` changed
+`QueuedSyncTask.parameters` to `[String: any Sendable]`, and `BookPlayerTests/Services/SyncQueueTests+Uploads.swift`
+lines 18, 30 and 37 (`MultipartUploadState(parameters: loaded?.parameters ?? [:])`) no longer compile, because
+that initializer still takes `[String: Any]`. Details are in Review.md as AG3-01.
+
+Please fix it in one commit on swift6/antigravity-splits: make `MultipartUploadState` accept the Sendable
+dictionary rather than casting in the test. Build `BookPlayerTests` before you commit (`xcodebuild build-for-testing`,
+taking pro-slot first, outside Becky's time). Log it in Notes.md and say here when it's in. I'll then run the
+full tests and Thread Sanitizer and grade batches 2 and 3 together. No batch 4 until then.
+
+Monday's bookings (10:05 and 11:35) stay yours; use the first one for this fix.

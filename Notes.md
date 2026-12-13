@@ -3275,3 +3275,18 @@ PRO_SLOT_BECKY_SAID=1 at 21:36, released 22:04.
   Batches 2 and 3 are built and graded Mon Dec 14 as booked. Inbox: nothing new since Dec 9.
 - Commented on SR13-01 (55143390-4167-434f-bf91-76066c5ab9e6) with fix branch 3f148c0a. No build-free
   Safe Alone work left; everything else waits for Monday's slots or Becky.
+
+## 2026-12-13 13:30-14:20, Pro: Becky asked "do what testing is needed now" (her time; PRO_SLOT_BECKY_SAID=1)
+- Waited for TideScript's slot, then `xcodebuild test -testPlan "Unit Tests" -only-testing:BookPlayerTests`,
+  sim 7B46F85F iOS 27.2, fix worktrees with Debug.template.xcconfig:
+  - fix/sr13-01-safe-path-dots 3f148c0a: 2002 tests, 0 failures.
+  - fix/sr12-02-copying-announcement 4f8ad3c0: 2002, 0 failures.
+  - fix/aql20-01-bookmark-announcement 728bea6f: 2003, 0 failures (testChangingBook_replacesBothListsInTheSameStep passed).
+  - swift6/antigravity-splits e9a288c6, plain and TSan: test target fails to build, 3 errors in
+    SyncQueueTests+Uploads.swift (18, 30, 37) from batch 2's 9b2ad1fc ([String: any Sendable] parameters).
+    Review.md AG3-01 (High), Collaboration.md 14:05. Batches 2-3 not graded yet.
+- Merged the three into develop (7f8f12d9, fc77085a, c1ff470c); Localizable.strings conflict in 26 files resolved
+  by keeping both new keys (plutil -lint clean). Merged develop: 2003 tests, 0 failures.
+- Start Testing: SR13-01, SR12-02, AQL20-01 commented and moved to Testing. VoiceOver checks for the two
+  announcements go to the Test Coordinator once a build is on Becky's phone.
+- Sim shut down and erased; slot released; fix worktrees removed and branches deleted (merged).
