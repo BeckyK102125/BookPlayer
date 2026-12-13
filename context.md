@@ -1,6 +1,6 @@
 # context.md - current snapshot
 
-Date: 2026-12-13 14:20
+Date: 2026-12-13 16:45
 Branch: `develop`, pushed after 15:00 in the Pro's time.
 
 ## Goal
@@ -41,10 +41,11 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
 6. Safe Alone P2 queue written (all wait for the Monday slot). Needs Becky: -08, -09, -10, the BP-07
    failed-archive message (and SR11-01). Mark new Listen Together strings for translation before a release.
 7. Swift 6 step 3: batch 1 graded A Dec 8 (Review.md AG2). Batches 2-3 (9b2ad1fc..e9a288c6) tested Dec 13:
-   test target fails to build (Review.md AG3-01, High). Anti-Gravity fixes it (its Mon Dec 14 10:05 slot), then
-   I rerun tests + TSan and grade both. Git outside its sandbox: Becky yes (Dec 3). I manage it (Becky, Dec 2).
-8. SR12-02, AQL20-01, SR13-01 tested and merged Dec 13, in Testing. VoiceOver checks of the two
-   announcements to the Test Coordinator once a develop build is on Becky's phone.
+   AG3-01 fixed by Anti-Gravity at fe5eab70, untested (it can't run Xcode unattended): I run build, tests, TSan
+   (incl. AccountSignInTests) in its Mon 10:05/11:35 slots and grade both. Git outside its sandbox: Becky yes (Dec 3). I manage it (Becky, Dec 2).
+8. TestFlight 5.22.2 (8) uploaded Dec 13 (VALID, group Listen Together). Checks sent to Test Coordinator:
+   SR12-02 and AQL20-01 VoiceOver, Michael shares a book Becky lacks (dd0bde92), place kept. Open question for
+   Becky: which place wins when theirs differ (Notes.md Dec 13 16:29).
 - Simulator plan (Becky, Nov 30): sweep 1 done Dec 8 (iPhone 18 Pro, no bugs); iPad Pro 13 and iPhone Duo done Dec 4, no bugs (Notes.md Dec 4 08:11). Sweep 2 after Swift 6, before TestFlight 8.
   Watch: on the Neo (Becky allows it any time, even her hours), worktree ~/Developer/Swift/BookPlayer-watch.
   Wake-ups are session-only crons in the BookPlayer lead chat (lost if the app quits: re-create from here).
