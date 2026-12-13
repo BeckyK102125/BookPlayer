@@ -159,12 +159,15 @@ final class SingleFileDownloadService: ObservableObject {
   /// "..", or a name made only of dots, would reach outside Documents; a leading dot would hide
   /// the item from the import (AQL20-03).
   static func safePathComponent(_ name: String) -> String? {
+    /// Each part loses leading dots and spaces together: dropping dots alone turned ". .." into
+    /// "..", and ". .x" into the hidden ".x" (SR13-01)
     let parts = name
       .components(separatedBy: CharacterSet(charactersIn: "/\0"))
-      .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-      .filter { part in part.contains { $0 != "." } }
-    let joined = parts.joined(separator: " - ")
-    let component = String(joined.drop { $0 == "." }).trimmingCharacters(in: .whitespacesAndNewlines)
+      .map { part in
+        String(part.drop { $0 == "." || $0.isWhitespace }).trimmingCharacters(in: .whitespacesAndNewlines)
+      }
+      .filter { !$0.isEmpty }
+    let component = parts.joined(separator: " - ")
     return component.isEmpty ? nil : component
   }
 

@@ -146,6 +146,12 @@ final class SingleFileDownloadServiceTests: XCTestCase {
     XCTAssertNil(SingleFileDownloadService.safePathComponent(".."))
     XCTAssertNil(SingleFileDownloadService.safePathComponent("."))
     XCTAssertNil(SingleFileDownloadService.safePathComponent("/"))
+    // Dots mixed with spaces (SR13-01)
+    XCTAssertNil(SingleFileDownloadService.safePathComponent(". .."))
+    XCTAssertNil(SingleFileDownloadService.safePathComponent(". ."))
+    XCTAssertEqual(SingleFileDownloadService.safePathComponent("a/. .."), "a")
+    XCTAssertEqual(SingleFileDownloadService.safePathComponent(". .hidden"), "hidden")
+    XCTAssertEqual(SingleFileDownloadService.safePathComponent(". .. /Fantasy"), "Fantasy")
     XCTAssertNil(SingleFileDownloadService.safePathComponent("../.."))
     XCTAssertNil(SingleFileDownloadService.safePathComponent("   "))
   }
