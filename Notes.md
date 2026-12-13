@@ -3339,3 +3339,8 @@ PRO_SLOT_BECKY_SAID=1 at 21:36, released 22:04.
 - Mistake: pro-slot take was refused (Held: TideScript level one, simulator, since 15:11), but "| tail -1"
   hid its exit code, so the export (about 30 s, no simulator) ran anyway. Fix: never pipe the take; check it on
   its own before any work.
+- 16:29: Becky signed in to Xcode. Slot taken (checked on its own), export with destination upload: "Upload
+  succeeded". asc builds wait: 5.22.2 (8) VALID (build d25f3ffc-86af-405c-a7a2-f7f604f2526e, internal only,
+  group Listen Together, which has all builds). en-US What to Test notes added with asc (VoiceOver checks of the
+  two announcements, Listen Together: Michael shares a book Becky lacks; a book both have starts where they
+  stopped). No automatic release. Worktree, archive, export and logs deleted; slot released.
