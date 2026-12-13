@@ -181,7 +181,7 @@ class ShareViewController: UIViewController {
   }
 
   @objc func didPressDone() {
-    LoadingUtils.loadAndBlock(in: self)
+    LoadingUtils.loadAndBlock(in: self, announcement: "share_copying_files".localized)
     let items = sharedItems
     let stager = SharedFileStager(folder: sharedFolder)
 
