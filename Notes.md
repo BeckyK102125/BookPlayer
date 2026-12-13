@@ -3330,3 +3330,12 @@ PRO_SLOT_BECKY_SAID=1 at 21:36, released 22:04.
   since, or if the other only had a temporary copy last time (nothing saved). Asked Becky which place should
   win. Michael sharing without her copy is designed (temporary copy in pieces) but unproven: dd0bde92 still
   needs his retest on build 8.
+- 15:15: Becky: "can't you use ASC tool?". asc is set up (Techopolis ASC key, System Keychain) and can upload an
+  IPA, but the IPA must be exported first. Export with destination=export and the ASC API key
+  (-authenticationKeyPath/ID/IssuerID) failed: "No Accounts" and "No signing certificate 'iOS Distribution'
+  found". This Mac has only an Apple Development identity; the distribution certificate came from Xcode's
+  account (cloud signing), which the API key didn't provide. Ways on: Becky signs in to Xcode again, or (her yes
+  needed) a new Apple Distribution certificate made with the API key and kept in the Pro's keychain.
+- Mistake: pro-slot take was refused (Held: TideScript level one, simulator, since 15:11), but "| tail -1"
+  hid its exit code, so the export (about 30 s, no simulator) ran anyway. Fix: never pipe the take; check it on
+  its own before any work.
