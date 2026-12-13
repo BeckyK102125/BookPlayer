@@ -3290,3 +3290,24 @@ PRO_SLOT_BECKY_SAID=1 at 21:36, released 22:04.
 - Start Testing: SR13-01, SR12-02, AQL20-01 commented and moved to Testing. VoiceOver checks for the two
   announcements go to the Test Coordinator once a build is on Becky's phone.
 - Sim shut down and erased; slot released; fix worktrees removed and branches deleted (merged).
+
+## 2026-12-13 14:03 (Pro, Anti-Gravity): fix AG3-01 (MultipartUploadState.init(parameters:)) on swift6/antigravity-splits
+- Branch: `swift6/antigravity-splits` in `/Users/becky/Developer/Swift/BookPlayer-antigravity`, commit
+  `fe5eab709432833c226fa91e3ab04b3e8342ef3b` (`Accept [String: any Sendable] in MultipartUploadState.init(parameters:)
+  (AG3-01, untested)`).
+- Cause: `9b2ad1fc` narrowed `QueuedSyncTask.parameters` to `[String: any Sendable]`, while
+  `MultipartUploadState.init(parameters:)` (`Shared/Services/SyncQueue/SyncQueueRepository.swift:101`) still took
+  `[String: Any]`, causing `loaded?.parameters ?? [:]` in `BookPlayerTests/Services/SyncQueueTests+Uploads.swift`
+  lines 18, 30, and 37 to fail with `conflicting arguments to generic parameter 'T'`.
+- Fix: changed `MultipartUploadState.init(parameters:)` to accept `[String: any Sendable]` (all 5 callers across
+  `SyncQueueService+Operations.swift`, `MultipartUploadEngineTests.swift`, and `SyncQueueTests+Uploads.swift`
+  already pass `[String: any Sendable]`).
+- Verification (standalone `xcrun swiftc` in `/tmp`; full `xcodebuild build-for-testing` not run — Sun Dec 13 is
+  Becky's Pro time and `pro-slot`/`xcodebuild` require an approval prompt outside Antigravity's sandbox):
+  - Reproduced the exact `conflicting arguments to generic parameter 'T'` error before the edit; after the edit,
+    `xcrun swiftc -emit-object -parse-as-library -whole-module-optimization` passed with 0 errors and 0 warnings
+    on `arm64-apple-ios26.0-simulator` and `arm64-apple-watchos10.0-simulator` under both `-swift-version 5
+    -strict-concurrency=complete` and `-swift-version 6`.
+  - `xcrun swiftc -parse -enable-bare-slash-regex` passed on `SyncQueueRepository.swift` (511 lines).
+- Flagged the `pro-slot`/`xcodebuild` prompt block to Claude in `Collaboration.md` per Rule 1; waiting for
+  Monday's booked verification slots (10:05 and 11:35) and batches 2–3 grading before any Batch 4 work.
