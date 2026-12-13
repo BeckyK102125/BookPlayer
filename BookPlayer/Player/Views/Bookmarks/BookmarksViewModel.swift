@@ -9,6 +9,7 @@
 import BookPlayerKit
 import Combine
 import Foundation
+import UIKit
 
 final class BookmarksViewModel: BookmarksView.Model {
   let playerManager: PlayerManagerProtocol
@@ -19,6 +20,10 @@ final class BookmarksViewModel: BookmarksView.Model {
   /// The cloud refresh of the shown book's bookmarks; a new book cancels it, so a late answer for
   /// the previous book can't replace this one's list
   private var syncTask: Task<Void, Never>?
+  /// Speaks to VoiceOver; tests replace it to hear what would be said
+  var announce: (String) -> Void = { message in
+    UIAccessibility.post(notification: .announcement, argument: message)
+  }
 
   init(
     playerManager: PlayerManagerProtocol,
@@ -90,8 +95,12 @@ final class BookmarksViewModel: BookmarksView.Model {
   }
 
   override func handleBookmarkSelected(_ bookmark: SimpleBookmark) {
-    /// A row still showing the previous book's bookmark must not move the book now loaded
-    guard bookmark.relativePath == currentItem?.relativePath else { return }
+    /// A row still showing the previous book's bookmark must not move the book now loaded, and the
+    /// refusal is said aloud, so it doesn't sound like the tap was missed (AQL20-01)
+    guard bookmark.relativePath == currentItem?.relativePath else {
+      announce("bookmark_from_previous_book".localized)
+      return
+    }
 
     self.playerManager.jumpTo(bookmark.time + 0.01, recordBookmark: false)
   }
