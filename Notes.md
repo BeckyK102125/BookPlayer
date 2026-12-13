@@ -3344,3 +3344,9 @@ PRO_SLOT_BECKY_SAID=1 at 21:36, released 22:04.
   group Listen Together, which has all builds). en-US What to Test notes added with asc (VoiceOver checks of the
   two announcements, Listen Together: Michael shares a book Becky lacks; a book both have starts where they
   stopped). No automatic release. Worktree, archive, export and logs deleted; slot released.
+- 17:05: Becky decided: a shared book starts at the "Last place together". Start Testing af0d15e8 (improvement,
+  Needs Becky for the device check) holds the plan: each phone in a share keeps the group's place per book
+  keyed by BookFingerprint (so a temporary copy counts too); a new share starts there when this phone has one,
+  else the sharer's own place as today; the sharer's own place > 30 s away becomes the "Your place before
+  Listen Together" bookmark. One place per book, whoever it was shared with. Code and tests in my Mon Dec 14
+  13:35-15:20 slot (branch from develop), then a TestFlight build for the two-phone check.
