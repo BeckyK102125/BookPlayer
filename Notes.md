@@ -3354,3 +3354,8 @@ PRO_SLOT_BECKY_SAID=1 at 21:36, released 22:04.
 ## 2026-12-13 17:05 (Pro, develop): TestFlight 8 checks on hold
 
 Test Coordinator reports all four 5.22.2 (8) checks (SR12-02, AQL20-01, dd0bde92 Michael shares, place kept) are on hold: Becky will test them when she next works with Michael, at lower priority than Start Speaking. Results will come to this chat. Nothing to do here until then; Start Testing items stay as they are.
+
+## 2026-12-13 17:20 (Pro, develop): Anti-Gravity given the Swift 6 step 3 plan (BookPlayer lead)
+- Becky: "if you've got anything for anti-gravity to do, feel free to assign as always."
+- Assigned in Collaboration.md 17:20: make a per-file list of the strict-concurrency warnings left in `Shared/` at fe5eab70 (standalone swiftc, iOS and watchOS), and plan batches 4-6 in dependency order. Read-only, no commits to the splits branch, so nothing stacks on the untested batches 2-3. It flags any file needing Becky (PlayerManager, playback, behaviour) and leaves `Shared/SharePlay/` alone for af0d15e8. Due Mon Dec 14 09:30. Batch 4 is written only after batches 2-3 pass in Monday's slots.
+- Told it its build and test request is accepted (Monday 10:05 and 11:35, run by me); pre-approving pro-slot/xcodebuild in Antigravity is still Becky's open question.
