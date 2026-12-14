@@ -38,15 +38,17 @@ extension SharePlaySessionService {
     isOwnersOnlySession = ownersOnly
     sharingFingerprint = fingerprint
     sharingRelativePath = item.relativePath
+    lastPlace.begin(fingerprint)
     resetRoster()
     startEventLoop(on: transport)
     startOutbox(on: transport)
 
     // The group starts at the shared book's saved place, also when the player holds no book or another
     // one (start-position fix B), and the target never lets the group move that place before the group
-    // has been seen there (fix D).
+    // has been seen there (fix D). "Last place together": the group's last place in this book wins.
     let target = SharerPlaybackTarget(
-      playerManager: playerManager, sharedItemUUID: item.uuid, startPosition: groupPosition(for: item),
+      playerManager: playerManager, sharedItemUUID: item.uuid,
+      startPosition: startPlace(for: item, fingerprint: fingerprint),
       now: { [weak self] in self?.now() ?? Date() },
       schedule: { [weak self] delay, work in self?.scheduleSessionTimer(delay, work) })
     sharerTarget = target
@@ -374,6 +376,7 @@ extension SharePlaySessionService {
   private func scheduleHeartbeat(on transport: ListenTogetherTransport) {
     scheduleSessionTimer(Self.heartbeatInterval) { [weak self, weak transport] in
       guard let self, let transport, self.transport === transport, self.role == .sharer else { return }
+      self.recordLastPlace()
       // Minor 10: never more than one heartbeat waiting in the outbox.
       if !self.isHeartbeatQueued {
         self.isHeartbeatQueued = true
@@ -416,6 +419,7 @@ extension SharePlaySessionService {
     role = .listener
     self.shareID = shareID
     self.transport = transport
+    lastPlace.begin(shared)
     isOwnersOnlySession = ownersOnly
     resetRoster()
     announcer.resetDownloadProgress()
@@ -592,6 +596,7 @@ extension SharePlaySessionService {
     bridge.onGroupTime = { [weak self] time in self?.reportInStep(at: time) }
     player.onProgressChanged = { [weak self] time, index in
       self?.saveOwnCopyProgress(at: time, fileIndex: index)
+      self?.recordLastPlace()
     }
     // The status line and the Zoom caption follow the player's wait for a piece.
     player.$isWaitingForPiece

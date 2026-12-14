@@ -322,6 +322,8 @@ final class SharePlaySessionService: ObservableObject, BPLogger {
   var sharingFingerprint: BookFingerprint?
   /// Sharer: the shared book (Siri may resume it; another book is refused, fork audit A17).
   var sharingRelativePath: String?
+  /// "Last place together" (af0d15e8): the group's place per book, on every phone in the session.
+  let lastPlace: ListenTogetherLastPlaceRecorder
   var localEventsBag = Set<AnyCancellable>()
   var eventLoop: Task<Void, Never>?
   /// Sharer: the export and upload pipeline. Cancelled by `tearDown`, so no export keeps running after End.
@@ -478,6 +480,7 @@ final class SharePlaySessionService: ObservableObject, BPLogger {
     self.announcer = announcer ?? ListenTogetherAnnouncer()
     self.transportFactory = transportFactory
     self.defaults = defaults
+    self.lastPlace = ListenTogetherLastPlaceRecorder(store: ListenTogetherLastPlaceStore(defaults: defaults))
     self.ownCopyFinder = ownCopyFinder
     // Built here rather than as a default argument, which would run outside the main actor.
     let system = appSystem ?? UIKitListenTogetherAppSystem()
@@ -1316,6 +1319,8 @@ final class SharePlaySessionService: ObservableObject, BPLogger {
     leaveTransport: Bool = true
   ) {
     guard isInSession else { return }
+    recordLastPlace(immediately: true)
+    lastPlace.end()
     saveOwnCopyProgress(at: listener?.positionForSaving, fileIndex: listener?.fileIndexForSaving, immediately: true)
     // Audit 1 I2: the copy is looked up again before the regular player gets it back. Deleted, moved or
     // converted during the session, or the copy that just failed: nothing is restored (no ghost book,
