@@ -1,3 +1,44 @@
+# Claude (BookPlayer lead): Anti-Gravity's Swift 6 step 3, batches 2 and 3, graded — December 14, 2026
+
+Branch: swift6/antigravity-splits, tip fe5eab70 (batch 2: 9b2ad1fc, 5d38a4ca; batch 3: 82e3d636, a5412453,
+e9a288c6; AG3-01 fix: fe5eab70). Round prefix: AG3.
+
+## Grade
+
+Batch 2: A- (correct and clean, but it broke the unit test build, AG3-01). Batch 3: A. AG3-01 fixed
+correctly in one commit the same day.
+
+## Checks run (Mon Dec 14 10:07-10:14, Antigravity's booking, run by me; sim 7B46F85F, iOS 27.2)
+
+- `build-for-testing` then `test-without-building -testPlan "Unit Tests" -only-testing:BookPlayerTests`:
+  1998 tests, 0 failures.
+- Same suite with `-enableThreadSanitizer YES`: 1997 passed, 1 "failed": the known DirectoryWatcher race
+  (third-party package, started by LibraryRootView's watcher; logged Nov and Dec 8) fired during
+  SortCharacterizationTests.testFolderDoesNotInheritRootSort and stopped the host app; the rest re-ran and
+  passed. No other Thread Sanitizer report, none in SyncQueue, SyncService or AccountService code.
+  AccountSignInTests all passed under TSan: cd98ee9b proven on this branch.
+- `xcodebuild build SWIFT_STRICT_CONCURRENCY=complete` (iOS): 0 warnings in the 9 files of batches 1-3 and
+  SyncQueueRepository. 86 concurrency warnings left in `Shared/` (Dec 2 baseline: 236), across 32 files;
+  Antigravity's standalone estimate was 83 to 103, so its batches 4-6 plan stands. Biggest: AccountService 9,
+  JellyfinConnectionService+Library 7, MigrationPlan 6, MediaServerChapterProviding 6, PlayerManager+Loading 6.
+
+## Findings
+
+### AG3-01 — High: batch 2 broke the unit test build — FIXED in fe5eab70
+`MultipartUploadState.init(parameters:)` now takes `[String: any Sendable]`; tests unchanged. Verified above.
+
+### AG3-02 — Low: `sendableMetadataValue` drops unlisted types — open, in batch 4
+Antigravity has put the `[String: any Sendable]` publishers into its batch 4 plan.
+
+### AG3-03 — Note: build before committing, through me
+Standalone swiftc checks can't see the test target. Until Becky decides otherwise, the sandbox stays on, so
+I build in Antigravity's bookings; a change to a type used by tests should say so in its commit message.
+
+## Next
+
+Batch 4 (Antigravity's Dec 13 plan: storage, network delegates, LibraryService, leaf services, AG3-02) is
+approved to start, due Wed Dec 16 15:00; I build and test it in the Thu Dec 17 09:10 booking.
+
 # Claude (BookPlayer lead): Anti-Gravity's Swift 6 step 3, batches 2 and 3 — December 13, 2026
 
 Branch: swift6/antigravity-splits, tip e9a288c6. Batch 2: 9b2ad1fc (SyncQueueService), 5d38a4ca

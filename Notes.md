@@ -3434,3 +3434,12 @@ Test Coordinator reports all four 5.22.2 (8) checks (SR12-02, AQL20-01, dd0bde92
 - Resource lead asked (Becky wants an iPhone TideScript playthrough at 15:00; Codex needs 14:10-14:55). Said yes: my booking becomes 13:35-14:05, unit tests only (Last place together + SR14-01). Asked for ~40 min of free Pro time (tomorrow before 06:30 or a free weekday slot) for the build 9 archive and upload. So the Last place together code must be written before 13:35 (writing needs no Pro slot).
 - 07:20: resource lead confirmed: today 13:35-14:05 (release by 14:05); build 9 booked Tue Dec 15 12:55-13:35 ("BookPlayer lead"), 13:40-14:25 also free on request.
 - 07:35: resource lead asked to move Antigravity's Mon 11:35-13:30 booking to Thu Dec 17 09:10-11:05 (Start Speaking Mac UI suite until 14:00, Becky's order). Agreed: nothing takes the lock on its own (Antigravity's sandbox on, I run its bookings). 10:05-11:30 tests fe5eab70 (batches 2+3: build, full suite, TSan); Thursday only if needed. Told Antigravity in Collaboration.md.
+
+## 2026-12-14 10:07-10:20 (Pro, Antigravity's booking run by me): batches 2-3 graded
+- pro-slot take "Antigravity BookPlayer Swift 6" (exit 0), worktree ~/Developer/Swift/BookPlayer-antigravity at fe5eab70, sim 7B46F85F iOS 27.2.
+- build-for-testing + test-without-building, Unit Tests plan, BookPlayerTests: 1998 tests, 0 failures (93 s).
+- Same with -enableThreadSanitizer YES: 1997 passed, 1 crash = known DirectoryWatcher race (third-party, LibraryRootView watcher) during SortCharacterizationTests.testFolderDoesNotInheritRootSort; only TSan report. AccountSignInTests all passed under TSan: cd98ee9b proven on the branch.
+- xcodebuild build SWIFT_STRICT_CONCURRENCY=complete (iOS): 0 warnings in batch 1-3 files; 86 concurrency warnings left in Shared/ (32 files; Dec 2 baseline 236). Antigravity's estimate 83-103.
+- Review.md AG3: batch 2 A-, batch 3 A; AG3-01 fixed. Batch 4 assigned (Collaboration 10:20), due Wed Dec 16 15:00; tested in the Thu Dec 17 09:10 booking (kept, not freed).
+- Sim was already shut down; erased. Results folder deleted. Slot released 10:14.
+- The 08:13 reminder to write "Last place together" never fired (no commit); writing it now, before the 13:35 tests.
