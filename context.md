@@ -51,8 +51,7 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
   Wake-ups are session-only crons in the BookPlayer lead chat (lost if the app quits: re-create from here).
 
 ## Open questions for Becky
-- dd0bde92: Michael's details wait until Becky and Michael retry Listen Together (she'll say when).
-  Anti-Gravity builds: Becky keeps its sandbox on (Dec 13); I run its builds in its slots.
+- dd0bde92 waits for Becky + Michael. Anti-Gravity's sandbox stays on (Becky, Dec 13): I run its builds.
 
 ## Constraints
 - Pro heavy work: `pro-slot take "BookPlayer lead" "<what>" && <build/test>` (exact name: bookings), never `;`.
