@@ -42,7 +42,7 @@ final class SharerPlaybackTarget: ListenTogetherPlaybackTarget, BPLogger {
   /// (fix D). Always true without a start position.
   private(set) var isGroupEstablished: Bool
   /// The group has been confirmed at least once (the start position may be out of date since).
-  private var hasEverBeenEstablished: Bool
+  private(set) var hasEverBeenEstablished: Bool
   /// The place protected since the last `rearm()`: restored by the backstop if the session ends
   /// unconfirmed with the shared book moved back.
   private var protectedPosition: TimeInterval?
