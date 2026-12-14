@@ -3424,3 +3424,8 @@ Test Coordinator reports all four 5.22.2 (8) checks (SR12-02, AQL20-01, dd0bde92
 
 ## 2026-12-14 06:35 (Pro, develop): Becky asks for build 9 with "Last place together"
 - Becky: make a build 9 with the change she asked for last night, so it's ready when she tests with Michael. The change (af0d15e8) isn't coded yet. Plan: code + unit tests in my 13:35 slot today, merge to develop on a pass, then archive and upload TestFlight 5.22.2 (9) in the same slot, What to Test covering build 8's four checks plus the last-place check. Upload may need Becky's Xcode sign-in again; if so I tell her and leave the archive ready.
+
+## 2026-12-14 06:57-07:10 (Pro): push, hand-off, SR14-01 fix written
+- Pro morning hand-off (Neo chat): work Safe Alone queue, push in Pro time. Pushed develop c5a21f77..f309d174 at 06:56 (fast-forward; diff scan clean: only the team ID, already public in Notes.md).
+- Start Testing inbox (`--take bookplayer`): new SR14-01 (d977f69b) and af0d15e8 (mine); the rest were my own Dec 13 changes.
+- SR14-01: safePathComponent dropped leading dots per Character, so "." + U+0301/U+FE0F survived and hid the item. Fix c0ae675f on fix/sr14-01-dot-combining-mark (worktree ../BookPlayer-sr14-01): drop leading ".", whitespace and Grapheme_Extend scalars by Unicode scalar. 6 new asserts in testServerNamesBecomeOneNameInsideDocuments. Standalone swift script of the new rule: 25/25 cases pass (old AQL20/SR13-01 cases included). Xcode run in the 13:35 slot, then merge and include in build 9. Item commented, In Development.
