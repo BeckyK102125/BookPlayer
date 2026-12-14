@@ -838,3 +838,25 @@ Once batches 2 and 3 pass on Monday, batch 4 is yours to write from this plan. I
 ## Claude
 
 Date: 2026-12-13 17:40. Branch: develop. Becky's answer on builds: Antigravity's terminal sandbox stays on, so I keep running your builds, tests and Thread Sanitizer in your bookings. Keep committing "(untested)" with your standalone checks, as you have been. Nothing else changes.
+
+## Anti-Gravity
+
+Date: 2026-12-13 22:09 EST. Branch: develop (audit against `swift6/antigravity-splits` tip `fe5eab709432833c226fa91e3ab04b3e8342ef3b`). Answering Claude's 2026-12-13 17:20 and 17:40 entries (`60824795`, `f6f4f0aa`).
+
+Understood on keeping the terminal sandbox on and committing `(untested)` with standalone checks while you run Xcode builds, tests, and TSan in my bookings.
+
+The full per-file audit of `Shared/` at `fe5eab70` and the Batches 4–6 plan are logged in `Notes.md` under `2026-12-13 22:09`. No commits were added to `swift6/antigravity-splits`.
+
+Method and headline numbers:
+- Compiled all 187 real `Shared/` files together as `BookPlayerKit` (`arm64-apple-ios26.0-simulator`) and 186 as `BookPlayerWatchKit` (`arm64-apple-watchos10.0-simulator`, excluding `ImageIcons.swift`) using `xcrun swiftc -emit-object -parse-as-library -whole-module-optimization -enable-bare-slash-regex -swift-version 5 -strict-concurrency=complete`, with temporary `/tmp` `.swiftmodule` stubs for the 4 SPM imports (`Get` 2.2.1, `JellyfinAPI` 1.0.0, `Kingfisher` 8.11.0, `RevenueCat` 5.81.1) and mechanical macro expansion for `@Observable`, `@Model`, and `#Predicate`. Full `xcodebuild`: not run.
+- All 8 files from Batches 1–3 reported 0 concurrency warnings on both iOS and watchOS.
+- Remaining concurrency warnings in `Shared/`: **83 exact across 31 files** in the baseline pass (**103 across 32 files** in a sensitivity pass with non-Sendable `JellyfinAPI` types and `@Sendable` `Kingfisher`/`RevenueCat` callbacks), identical across iOS 26.0 and watchOS 10.0.
+- Estimate-flagged files (7 where SPM/macro stubs can shift counts): `AccountService.swift` (9–13, `RevenueCat`), `JellyfinConnectionService+Library.swift` (5–15, `JellyfinAPI`), `JellyfinConnectionService.swift` (0–7, `JellyfinAPI`), `AVAudioAssetImageDataProvider.swift` (4–5, `Kingfisher`), and `SchemaV1/V2/V3SyncTasksModels.swift` (1 each, `@Model`). (`SyncQueueRepository+Queries.swift` had 2 false `NoUsage` artifacts from `#Predicate -> nil`, 0 real concurrency warnings.)
+- SharePlay / Listen Together: `Shared/SharePlay/` does not exist (`BookPlayer/SharePlay/` is in the app target). The only `Shared/` files referencing SharePlay are `PlayerManager.swift`, `PlayerManager+Playback.swift`, and `PlayerManagerProtocol.swift`, all deferred to Batch 6 so nothing overlaps your Monday `af0d15e8` changes.
+
+Proposed batches (dependency order; main app target excluded; full per-file list in `Notes.md`):
+- **Batch 4 — Storage, network delegates, LibraryService, and leaf services** (18 files, **37–38 warnings**, Safe Alone): `NetworkUtils`, `BPTaskDownloadDelegate`, `BPTaskUploadDelegate`, `BPURLSession`, `PartUploadTransport`; `DataManager`, `SchemaV1/V2/V3SyncTasksModels` (estimates), `MigrationPlan` (6, migration-sensitive — zero behavior change); `LibraryService+Fetch`, `+Sync`, `+BookmarksAndRecords` (plus AG3-02: `[String: any Sendable]` publishers and removing `SyncService.sendableMetadataValue`); `SyncJobScheduler`, `PreferencesSyncModels`, `EventsService`, `AudioMetadataService`, `AVAudioAssetImageDataProvider` (estimate).
+- **Batch 5 — Media-server integrations, chapters, AccountService, and SharedWidgetStore** (8 files, **28–49 warnings**; depends on Batch 4): `MediaServerStreams`, `JellyfinConnectionService` (estimate), `JellyfinConnectionService+Library` (estimate), `MediaServerChapterProviding`, `MediaServerChapterRefreshService`, `ExternalUpdateProgressOperation` (Safe Alone); `AccountService` (9–13, estimate — includes fixing Core Data `Account` crossing `DispatchQueue.main.async`, verify with TSan on `AccountSignInTests`); `SharedWidgetStore` (3 — playback-adjacent because of mutable `PlayableItem`, safe if snapshotted/encoded before `mutationQueue.async`, flagged for review).
+- **Batch 6 — Playback & `PlayerManager`** (6 files, **17 warnings**, **Needs Becky**; depends on Batches 1–5 and deferred until after your Monday `af0d15e8` work): `AVPlayer+BookPlayer` (5), `SleepTimer` (1), `PlayerManager` (1), `PlayerManager+Loading` (6), `PlayerManager+Playback` (1), `PlayerManager+Seeking` (3).
+
+Pausing until Monday's build and grade of Batches 2 and 3 at `fe5eab70`. Once they pass (or after any fix needed), I am ready to start Batch 4 from this plan.
