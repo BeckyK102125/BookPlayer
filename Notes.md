@@ -3511,3 +3511,11 @@ this was done now; that reminder (569fecfe) is cancelled.
     - After `56ec3b67` (Group 3): `rc=0`, 0 errors; concurrency warnings 56 iOS / 56 watchOS (all 3 LibraryService files + all AG3-02 files at 0; 1 bonus warning cleared in `MediaServerChapterRefreshService.swift` via `SimpleExternalResource: Sendable`).
     - After `0ca55ad3` (Group 4): `rc=0`, 0 errors; concurrency warnings 46 iOS / 46 watchOS (44 real + 2 `#Predicate` stub `NoUsage` artifacts in `SyncQueueRepository+Queries.swift`; all 18 Batch 4 files and 11 supporting/AG3-02 files at 0 concurrency warnings on both iOS and watchOS).
   - `xcrun swiftc -parse -enable-bare-slash-regex` + line-count check across all 29 touched files in `fe5eab70..0ca55ad3`: all 29 parsed cleanly, 0 files over 700 lines (largest: `LibraryService+Sync.swift` at 684 lines).
+
+## 2026-12-14 15:25 - develop pushed (Pro's time)
+
+- Pro afternoon hand-off said develop was 13 ahead of GitHub. Fetched: GitHub had not moved (0 behind).
+- Secrets scan of f309d174..74492304 (12 files): no keys, tokens, passwords or emails; only commit hashes matched
+  the hex pattern. Home-folder paths in Notes.md and Collaboration.md were already public (24 on GitHub).
+- `git push origin develop`: f309d174..74492304, fast-forward. Includes Anti-Gravity's batch 4 notes (74492304,
+  batch 4 committed untested on swift6/antigravity-splits at 0ca55ad3); its tests stay in Thu Dec 17 09:10.
