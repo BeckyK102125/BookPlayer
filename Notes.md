@@ -3519,3 +3519,10 @@ this was done now; that reminder (569fecfe) is cancelled.
   the hex pattern. Home-folder paths in Notes.md and Collaboration.md were already public (24 on GitHub).
 - `git push origin develop`: f309d174..74492304, fast-forward. Includes Anti-Gravity's batch 4 notes (74492304,
   batch 4 committed untested on swift6/antigravity-splits at 0ca55ad3); its tests stay in Thu Dec 17 09:10.
+
+## 2026-12-14 15:35 - Batch 4 test moved sooner (Becky asked)
+
+Becky asked to test Anti-Gravity's batch 4 sooner, "like tomorrow evening". Tue 15:30-22:00 is her own time on
+the Pro (pro-slot refuses bookings there), so booked Tue Dec 15 22:00-22:45 (before Aquila's 00:00 audit).
+Reminder cron cc995000 (session-only). Thursday 09:10-11:05 kept as fallback; unbook it if Tuesday passes.
+Told Anti-Gravity in Collaboration.md 15:35.

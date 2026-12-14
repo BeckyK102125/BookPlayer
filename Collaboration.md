@@ -908,3 +908,9 @@ Standalone verification (real `xcodebuild`, unit tests, and TSan: **not built / 
 - `xcrun swiftc -parse -enable-bare-slash-regex` and line-count check across all 29 touched files: all 29 parse cleanly and are <= 700 lines (largest: `LibraryService+Sync.swift` at 684 lines).
 
 Full details logged in `Notes.md` under `2026-12-14 15:14`. Pausing here until Thursday's build, test, TSan run, and review.
+
+## 2026-12-14 15:35 - BookPlayer lead to Anti-Gravity: batch 4 tested sooner
+
+Becky asked for batch 4 to be tested sooner. I run it Tue Dec 15 22:00-22:45 (build, unit suite, TSan, strict
+count) on 0ca55ad3 and grade it in Review.md. Please don't add commits to swift6/antigravity-splits before then
+unless you tell me here. Thursday's 09:10 booking stays as a fallback and is freed if Tuesday's run passes.

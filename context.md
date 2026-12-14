@@ -41,14 +41,14 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
    failed-archive message (and SR11-01). Mark new Listen Together strings for translation before a release.
 7. Swift 6 step 3: batch 1 graded A Dec 8 (Review.md AG2). Batches 2-3 (9b2ad1fc..e9a288c6) tested Dec 13:
    AG3-01 fixed by Anti-Gravity at fe5eab70, untested (it can't run Xcode unattended): I run build, tests, TSan
-   (incl. AccountSignInTests) in its Mon 10:05/11:35 slots and grade both. Git outside its sandbox: Becky yes (Dec 3). I manage it (Becky, Dec 2).
+   (incl. AccountSignInTests) in its Mon 10:05/11:35 slots and grade both. Batch 4 (0ca55ad3) delivered Dec 14, tested Tue Dec 15 22:00-22:45 (Becky asked sooner; Thu 09:10 fallback).
+   Git outside its sandbox: Becky yes (Dec 3). I manage it (Becky, Dec 2).
 8. TestFlight 5.22.2 (8) uploaded Dec 13 (VALID, group Listen Together). Checks sent to Test Coordinator:
    SR12-02 and AQL20-01 VoiceOver, Michael shares a book Becky lacks (dd0bde92), place kept. All four ON HOLD
    (Becky, Dec 13): she tests them with Michael, below Start Speaking; results come here. "Last place together" (af0d15e8) and SR14-01 (d977f69b) tested and merged Dec 14 (develop d2608245),
    both in Testing. Next: TestFlight 9 Tue Dec 15 12:55-13:35 (add the last-place check to What to Test).
 - Simulator plan (Becky, Nov 30): sweep 1 done Dec 8 (iPhone 18 Pro, no bugs); iPad Pro 13 and iPhone Duo done Dec 4, no bugs (Notes.md Dec 4 08:11). Sweep 2 after Swift 6, before TestFlight 8.
-  Watch: on the Neo (Becky allows it any time, even her hours), worktree ~/Developer/Swift/BookPlayer-watch.
-  Wake-ups are session-only crons in the BookPlayer lead chat (lost if the app quits: re-create from here).
+  Wake-ups are session-only crons here (re-create if lost). Watch: on the Neo (Becky allows it any time, even her hours), worktree ~/Developer/Swift/BookPlayer-watch.
 
 ## Open questions for Becky
 - dd0bde92 waits for Becky + Michael. Anti-Gravity's sandbox stays on (Becky, Dec 13): I run its builds.
