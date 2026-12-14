@@ -3421,3 +3421,6 @@ Test Coordinator reports all four 5.22.2 (8) checks (SR12-02, AQL20-01, dd0bde92
     - `Shared/Player/PlayerManager+Loading.swift` (6 — **Needs Becky**: `PlayerManager` playback loading)
     - `Shared/Player/PlayerManager+Playback.swift` (1 — **Needs Becky**: `PlayerManager` playback + Listen Together / SharePlay adjacency)
     - `Shared/Player/PlayerManager+Seeking.swift` (3 — **Needs Becky**: `PlayerManager` seeking / chapter-end tracking)
+
+## 2026-12-14 06:35 (Pro, develop): Becky asks for build 9 with "Last place together"
+- Becky: make a build 9 with the change she asked for last night, so it's ready when she tests with Michael. The change (af0d15e8) isn't coded yet. Plan: code + unit tests in my 13:35 slot today, merge to develop on a pass, then archive and upload TestFlight 5.22.2 (9) in the same slot, What to Test covering build 8's four checks plus the last-place check. Upload may need Becky's Xcode sign-in again; if so I tell her and leave the archive ready.
