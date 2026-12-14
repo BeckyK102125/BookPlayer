@@ -154,6 +154,14 @@ final class SingleFileDownloadServiceTests: XCTestCase {
     XCTAssertEqual(SingleFileDownloadService.safePathComponent(". .. /Fantasy"), "Fantasy")
     XCTAssertNil(SingleFileDownloadService.safePathComponent("../.."))
     XCTAssertNil(SingleFileDownloadService.safePathComponent("   "))
+    // A dot joined to a combining mark or variation selector is still a leading dot on disk (SR14-01)
+    XCTAssertEqual(SingleFileDownloadService.safePathComponent(".\u{301}x"), "x")
+    XCTAssertEqual(SingleFileDownloadService.safePathComponent(".\u{FE0F}x"), "x")
+    XCTAssertEqual(SingleFileDownloadService.safePathComponent(". .\u{301} Fantasy"), "Fantasy")
+    XCTAssertNil(SingleFileDownloadService.safePathComponent(".\u{301}"))
+    XCTAssertNil(SingleFileDownloadService.safePathComponent(".\u{301}.\u{FE0F}"))
+    // Accented names that don't start with a dot keep their marks
+    XCTAssertEqual(SingleFileDownloadService.safePathComponent("Cafe\u{301}"), "Cafe\u{301}")
   }
 
   func testAFolderNameThatClimbsOutOfDocumentsStaysInside() async throws {

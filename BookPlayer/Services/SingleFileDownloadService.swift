@@ -160,11 +160,17 @@ final class SingleFileDownloadService: ObservableObject {
   /// the item from the import (AQL20-03).
   static func safePathComponent(_ name: String) -> String? {
     /// Each part loses leading dots and spaces together: dropping dots alone turned ". .." into
-    /// "..", and ". .x" into the hidden ".x" (SR13-01)
+    /// "..", and ". .x" into the hidden ".x" (SR13-01). The drop reads Unicode scalars, as the
+    /// name is written on disk, not Characters: a dot with a combining mark or variation selector
+    /// after it is one Character that isn't ".", yet its first byte still hides the item (SR14-01).
+    /// Marks left at the front once their dot is gone are dropped with it.
     let parts = name
       .components(separatedBy: CharacterSet(charactersIn: "/\0"))
       .map { part in
-        String(part.drop { $0 == "." || $0.isWhitespace }).trimmingCharacters(in: .whitespacesAndNewlines)
+        let kept = part.unicodeScalars.drop { scalar in
+          scalar == "." || scalar.properties.isWhitespace || scalar.properties.isGraphemeExtend
+        }
+        return String(String.UnicodeScalarView(kept)).trimmingCharacters(in: .whitespacesAndNewlines)
       }
       .filter { !$0.isEmpty }
     let component = parts.joined(separator: " - ")
