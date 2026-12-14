@@ -41,7 +41,7 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
    failed-archive message (and SR11-01). Mark new Listen Together strings for translation before a release.
 7. Swift 6 step 3: batch 1 graded A Dec 8 (Review.md AG2). Batches 2-3 (9b2ad1fc..e9a288c6) tested Dec 13:
    AG3-01 fixed by Anti-Gravity at fe5eab70, untested (it can't run Xcode unattended): I run build, tests, TSan
-   (incl. AccountSignInTests) in its Mon 10:05/11:35 slots and grade both. Batch 4 (0ca55ad3) delivered Dec 14, tested Tue Dec 15 22:00-22:45 (Becky asked sooner; Thu 09:10 fallback).
+   (incl. AccountSignInTests) in its Mon 10:05/11:35 slots and grade both. Batch 4 (0ca55ad3) delivered Dec 14, tested Tue Dec 15 15:30-16:15 (Becky's time, her yes Dec 14; Thu 09:10 fallback).
    Git outside its sandbox: Becky yes (Dec 3). I manage it (Becky, Dec 2).
 8. TestFlight 5.22.2 (8) uploaded Dec 13 (VALID, group Listen Together). Checks sent to Test Coordinator:
    SR12-02 and AQL20-01 VoiceOver, Michael shares a book Becky lacks (dd0bde92), place kept. All four ON HOLD

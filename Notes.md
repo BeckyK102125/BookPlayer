@@ -3526,3 +3526,5 @@ Becky asked to test Anti-Gravity's batch 4 sooner, "like tomorrow evening". Tue 
 the Pro (pro-slot refuses bookings there), so booked Tue Dec 15 22:00-22:45 (before Aquila's 00:00 audit).
 Reminder cron cc995000 (session-only). Thursday 09:10-11:05 kept as fallback; unbook it if Tuesday passes.
 Told Anti-Gravity in Collaboration.md 15:35.
+- 15:40: Becky: "you may build at 3:30 tomorrow". Booked Tue Dec 15 15:30-16:15 with PRO_SLOT_BECKY_SAID (her
+  words recorded in the booking), cancelled the 22:00 booking, reminder now cron 234c27c2 (15:32).
