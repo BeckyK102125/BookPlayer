@@ -3462,3 +3462,21 @@ this was done now; that reminder (569fecfe) is cancelled.
 - Tests: BookPlayerTests/SharePlay/ListenTogetherLastPlaceTests.swift (Swift Testing, 12 tests). Both files
   added to project.pbxproj by hand; plutil lint OK.
 - Commented on af0d15e8 with the on-device check for build 9.
+
+## 2026-12-14 13:37-13:42 - Last place together and SR14-01 tested and merged (booking "BookPlayer lead")
+
+- pro-slot take, output to a file, exit 0 at 13:37. Test branch test/2026-12-14 from develop ea1dc31c, merged
+  feature/listen-together-last-place (745358e2) and fix/sr14-01-dot-combining-mark (c0ae675f), no conflicts.
+- `xcodebuild build-for-testing -scheme BookPlayer -testPlan "Unit Tests"`, sim 7B46F85F (iPhone 18 Pro, iOS
+  27.2): TEST BUILD SUCCEEDED, no errors, no warnings in the new or changed files.
+- `test-without-building -only-testing:BookPlayerTests -parallel-testing-enabled NO`: Passed, 2015 tests, 2015
+  passed, 0 failed (2003 before + 12 new). All 12 ListenTogetherLastPlaceTests passed;
+  testServerNamesBecomeOneNameInsideDocuments passed with the SR14-01 cases. No TSan run this slot (not asked;
+  the change adds no concurrency, everything is on the main actor).
+- develop fast-forwarded to d2608245. Branches and the two worktrees (../BookPlayer-last-place,
+  ../BookPlayer-sr14-01) removed.
+- Start Testing: af0d15e8 and d977f69b commented and moved to Testing. af0d15e8 still needs the on-device check
+  with Michael in build 9.
+- Sim was already shut down; erased. Results folder deleted. Slot released 13:40.
+- Left: TestFlight build 9 archive and upload Tue Dec 15 12:55-13:35 (What to Test: build 8's four checks plus
+  the last-place check). Develop's local commits push after 15:00 in the Pro's time after the secrets scan.
