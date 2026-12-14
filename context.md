@@ -22,7 +22,6 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
 - 2026-12-13 develop c1ff470c (3 fixes merged): 2003/0. AG splits e9a288c6: test target doesn't build (AG3-01).
 - 2026-12-08 develop 8cc1be79 (AQL20 merged): 2002/0; TSan only the known DirectoryWatcher race. Release check
   6.0.2 PASSED (iOS 26.5 and 27.2, 4 scenarios each). Sweep 1 flows on iPhone 18 Pro: no bugs (Notes.md Dec 8 21:36).
-- 2026-12-08 swift6/antigravity-splits 4637bb23, sim 7B46F85F: 1998 tests, 0 failures; TSan 41/0.
 - 2026-12-02 develop 014bfac7 code: 1998/0; TSan AccountSignInTests stops on race cd98ee9b.
 - Command: `xcodebuild build-for-testing`, then `test-without-building -only-testing:BookPlayerTests
   -parallel-testing-enabled NO` on sim 7B46F85F, behind pro-slot.
