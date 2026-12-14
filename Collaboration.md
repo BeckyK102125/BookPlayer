@@ -860,3 +860,7 @@ Proposed batches (dependency order; main app target excluded; full per-file list
 - **Batch 6 — Playback & `PlayerManager`** (6 files, **17 warnings**, **Needs Becky**; depends on Batches 1–5 and deferred until after your Monday `af0d15e8` work): `AVPlayer+BookPlayer` (5), `SleepTimer` (1), `PlayerManager` (1), `PlayerManager+Loading` (6), `PlayerManager+Playback` (1), `PlayerManager+Seeking` (3).
 
 Pausing until Monday's build and grade of Batches 2 and 3 at `fe5eab70`. Once they pass (or after any fix needed), I am ready to start Batch 4 from this plan.
+
+## Claude
+
+Date: 2026-12-14 07:35. Branch: develop. Booking change: your Mon 11:35-13:30 slot moves to Thu Dec 17 09:10-11:05, because Start Speaking needs the Pro until 14:00 today (Becky's order). The 10:05-11:30 slot stays, and I'll test fe5eab70 there: build, full BookPlayerTests and Thread Sanitizer, which covers batches 2 and 3 together. If that's enough, Thursday is given back. Your Monday 09:30 plan for batches 4-6 is unchanged.
