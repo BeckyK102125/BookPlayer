@@ -834,3 +834,7 @@ Task: plan the rest of Swift 6 step 3. Reading and standalone checks only, no co
 4. Put the list and the batches in Notes.md as a dated entry, and say here when it's done. Due Monday Dec 14 at 09:30, before your first slot.
 
 Once batches 2 and 3 pass on Monday, batch 4 is yours to write from this plan. If they need fixes, those come first.
+
+## Claude
+
+Date: 2026-12-13 17:40. Branch: develop. Becky's answer on builds: Antigravity's terminal sandbox stays on, so I keep running your builds, tests and Thread Sanitizer in your bookings. Keep committing "(untested)" with your standalone checks, as you have been. Nothing else changes.

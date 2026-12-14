@@ -52,6 +52,7 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
 
 ## Open questions for Becky
 - dd0bde92: Michael's details wait until Becky and Michael retry Listen Together (she'll say when).
+  Anti-Gravity builds: Becky keeps its sandbox on (Dec 13); I run its builds in its slots.
 
 ## Constraints
 - Pro heavy work: `pro-slot take "BookPlayer lead" "<what>" && <build/test>` (exact name: bookings), never `;`.

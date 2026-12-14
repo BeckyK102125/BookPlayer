@@ -3359,3 +3359,6 @@ Test Coordinator reports all four 5.22.2 (8) checks (SR12-02, AQL20-01, dd0bde92
 - Becky: "if you've got anything for anti-gravity to do, feel free to assign as always."
 - Assigned in Collaboration.md 17:20: make a per-file list of the strict-concurrency warnings left in `Shared/` at fe5eab70 (standalone swiftc, iOS and watchOS), and plan batches 4-6 in dependency order. Read-only, no commits to the splits branch, so nothing stacks on the untested batches 2-3. It flags any file needing Becky (PlayerManager, playback, behaviour) and leaves `Shared/SharePlay/` alone for af0d15e8. Due Mon Dec 14 09:30. Batch 4 is written only after batches 2-3 pass in Monday's slots.
 - Told it its build and test request is accepted (Monday 10:05 and 11:35, run by me); pre-approving pro-slot/xcodebuild in Antigravity is still Becky's open question.
+
+## 2026-12-13 17:40 (Pro, develop): Anti-Gravity builds stay with me (Becky)
+- Becky first said "let it run its own builds". Found pro-slot and xcodebuild already in Antigravity's allow list (~/.gemini/config/config.json); the blocker is `enableTerminalSandbox: true` (global, all projects), which makes builds writing outside the workspace wait for approval. Explained what turning it off exposes; Becky: "No, keep it on". Nothing changed. I keep running Anti-Gravity's builds and tests in its bookings.
