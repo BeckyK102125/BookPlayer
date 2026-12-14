@@ -3432,3 +3432,4 @@ Test Coordinator reports all four 5.22.2 (8) checks (SR12-02, AQL20-01, dd0bde92
 
 ## 2026-12-14 07:15 (Pro): gave up 14:10-15:20 to Codex for Becky's TideScript playthrough
 - Resource lead asked (Becky wants an iPhone TideScript playthrough at 15:00; Codex needs 14:10-14:55). Said yes: my booking becomes 13:35-14:05, unit tests only (Last place together + SR14-01). Asked for ~40 min of free Pro time (tomorrow before 06:30 or a free weekday slot) for the build 9 archive and upload. So the Last place together code must be written before 13:35 (writing needs no Pro slot).
+- 07:20: resource lead confirmed: today 13:35-14:05 (release by 14:05); build 9 booked Tue Dec 15 12:55-13:35 ("BookPlayer lead"), 13:40-14:25 also free on request.
