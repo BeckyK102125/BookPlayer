@@ -1,6 +1,6 @@
 # context.md - current snapshot
 
-Date: 2026-12-13 16:45
+Date: 2026-12-14 10:25
 Branch: `develop`, pushed after 15:00 in the Pro's time.
 
 ## Goal
@@ -45,7 +45,8 @@ Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid
    (incl. AccountSignInTests) in its Mon 10:05/11:35 slots and grade both. Git outside its sandbox: Becky yes (Dec 3). I manage it (Becky, Dec 2).
 8. TestFlight 5.22.2 (8) uploaded Dec 13 (VALID, group Listen Together). Checks sent to Test Coordinator:
    SR12-02 and AQL20-01 VoiceOver, Michael shares a book Becky lacks (dd0bde92), place kept. All four ON HOLD
-   (Becky, Dec 13): she tests them with Michael, below Start Speaking; results come here. Becky decided "Last place together": Start Testing af0d15e8, tests Mon 13:35-14:05, TestFlight 9 Tue 12:55-13:35.
+   (Becky, Dec 13): she tests them with Michael, below Start Speaking; results come here. "Last place together" (af0d15e8) written Dec 14 on feature/listen-together-last-place (745358e2,
+   worktree ../BookPlayer-last-place), untested; with SR14-01 (c0ae675f) tests Mon 13:35-14:05, TestFlight 9 Tue 12:55-13:35.
 - Simulator plan (Becky, Nov 30): sweep 1 done Dec 8 (iPhone 18 Pro, no bugs); iPad Pro 13 and iPhone Duo done Dec 4, no bugs (Notes.md Dec 4 08:11). Sweep 2 after Swift 6, before TestFlight 8.
   Watch: on the Neo (Becky allows it any time, even her hours), worktree ~/Developer/Swift/BookPlayer-watch.
   Wake-ups are session-only crons in the BookPlayer lead chat (lost if the app quits: re-create from here).

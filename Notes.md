@@ -3443,3 +3443,22 @@ Test Coordinator reports all four 5.22.2 (8) checks (SR12-02, AQL20-01, dd0bde92
 - Review.md AG3: batch 2 A-, batch 3 A; AG3-01 fixed. Batch 4 assigned (Collaboration 10:20), due Wed Dec 16 15:00; tested in the Thu Dec 17 09:10 booking (kept, not freed).
 - Sim was already shut down; erased. Results folder deleted. Slot released 10:14.
 - The 08:13 reminder to write "Last place together" never fired (no commit); writing it now, before the 13:35 tests.
+
+## 2026-12-14 10:25 - "Last place together" written (Start Testing af0d15e8)
+
+Branch feature/listen-together-last-place from develop (worktree ../BookPlayer-last-place), commit 745358e2.
+Not built or tested yet; it runs in the 13:35-14:05 slot with SR14-01. The 08:13 reminder never fired, so
+this was done now; that reminder (569fecfe) is cancelled.
+- New BookPlayer/SharePlay/ListenTogetherLastPlace.swift (130 lines): ListenTogetherLastPlaceStore (UserDefaults
+  key listenTogetherLastPlaces, one place per book matched with BookFingerprintMatcher, newest 50 books),
+  ListenTogetherLastPlaceRecorder (writes every 5 s of movement, always at the end), and
+  SharePlaySessionService.startPlace(for:fingerprint:) and recordLastPlace(immediately:).
+- Hooks: startSharingSession starts the SharerPlaybackTarget at startPlace (jumps the loaded player, or moves the
+  saved progress when the book isn't loaded; own place more than 30 s away kept first as the "Your place before
+  Listen Together" bookmark); heartbeat and listener progress ticks record; tearDown records at once.
+- The sharer records only once a listener has been in step (SharerPlaybackTarget.hasEverBeenEstablished is now
+  private(set)), so a share nobody joined doesn't overwrite the place together. Listeners record only once they
+  have the group's timing.
+- Tests: BookPlayerTests/SharePlay/ListenTogetherLastPlaceTests.swift (Swift Testing, 12 tests). Both files
+  added to project.pbxproj by hand; plutil lint OK.
+- Commented on af0d15e8 with the on-device check for build 9.
