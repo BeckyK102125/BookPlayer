@@ -1,6 +1,6 @@
 # BookPlayer: where things stand
 
-Updated Monday December 14, 2026, 4:00 PM, by the BookPlayer lead on the Pro.
+Updated Tuesday December 15, 2026, 9:00 AM, by the BookPlayer lead on the Pro.
 
 ## What we're working toward
 The whole app in Swift 6 mode with no data races, ready for iOS 27, looking the same as now, with Listen
@@ -23,6 +23,8 @@ and grade each batch. Alongside that, TestFlight builds let Becky and Michael tr
 - Michael's shares failing is the main Listen Together bug. It needs his phone's Console log.
 - After Swift 6: a second simulator sweep (iPhone, iPad, iPhone Duo) before the next TestFlight.
 - Before a release: mark the new Listen Together strings for translation.
+- SR15-01: VoiceOver now says where a share starts when it jumps to the last place together. Written
+  on a branch today, tested after build 9; Becky confirms the wording before it merges.
 
 ## Waiting on Becky
 - Testing Listen Together with Michael, and the items marked Needs Becky in Start Testing.
@@ -45,5 +47,5 @@ and grade each batch. Alongside that, TestFlight builds let Becky and Michael tr
   `-enableThreadSanitizer YES` (known DirectoryWatcher race only). Last: d2608245 2015/0 (Dec 14).
 - Start Testing items: last place af0d15e8, SR14-01 d977f69b, Michael's shares dd0bde92, SyncService race
   cd98ee9b (for Anti-Gravity). TestFlight: asc app 6821522462, group db4ec671; recipe in Notes.md Dec 13.
-- Reminders are session-only crons in this chat (build 9 Tue 12:56, batch 4 Tue 15:31); re-create if lost.
+- Reminders are session-only crons in this chat (build 9 + SR15-01 tests Tue 12:56, batch 4 Tue 15:31); SR15-01 is 8145331d, branch fix/sr15-01-start-place-announcement 583b8f0f; re-create if lost.
 - Test Coordinator local_2c35a663; Project Lead local_311e737a (replaces the resource lead).

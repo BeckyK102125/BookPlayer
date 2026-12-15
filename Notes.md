@@ -3540,3 +3540,14 @@ Told Anti-Gravity in Collaboration.md 15:35.
   TestFlight 7 history, Dec 2 SR12 details, the Xcode-install-on-iPhones step (SR7-01, 07, 09 with the Test
   Coordinator), the Safe Alone P2 queue (Needs Becky: -08, -09, -10, BP-07 failed-archive message, SR11-01).
 - Project Lead (local_311e737a) replaces the resource lead for Pro clashes and Thursday's fallback booking.
+
+## 2026-12-15 06:50-09:00, Pro: morning Safe Alone queue (hand-off at 06:45, a peer, not Becky)
+- Open BookPlayer items: 17. The only one not already sorted is SR15-01 (8145331d, Swift Review of the
+  last-place merge): starting a share can move the sharer's place and add a bookmark silently. Code is Safe
+  Alone, wording Needs Becky (what VoiceOver says). The rest are unchanged since Dec 10 (Needs Becky, or in
+  Anti-Gravity's Swift 6 passes: SR7-12/-13/-14/-15, SR8-01, SR9-01/-02, SR10-01/-02, cd98ee9b).
+- Wrote the fix on fix/sr15-01-start-place-announcement (583b8f0f): recorder keeps a start notice,
+  shareStartAnnouncement joins it with "Listen Together started", 2 new strings in all 26 languages (English),
+  one sentence added to the settings footer, 4 Swift Testing tests. Item set to in progress, commented.
+- Untested: pro-slot run waited from 06:57 and gave up at ~08:57 (PDF lead 07:05, Aquila 08:00-12:00).
+  Its tests run after build 9 in the 12:55 slot (cron 54c506e4 replaces 3d53767b), else next free time.
