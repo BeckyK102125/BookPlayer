@@ -178,6 +178,68 @@ struct ListenTogetherLastPlaceTests {
     }
   }
 
+  // MARK: Saying where the share starts (SR15-01)
+
+  /// Starts a share with this phone's own place at 1234 s and, when given, the group's place stored.
+  private func startShare(
+    groupPlace: TimeInterval?, defaults: UserDefaults
+  ) -> (SessionFixture, SharePlaySessionService, UUID) {
+    if let groupPlace { ListenTogetherLastPlaceStore(defaults: defaults).record(groupPlace, for: book, at: date) }
+    let session = SessionFixture(defaults: defaults)
+    let item = PlayableItem.stub(currentTime: 1234, duration: 3600)
+    session.playerManager.currentItem = item
+    session.library.createBookmarkAtRelativePathUuidTypeReturnValue = SimpleBookmark(
+      time: 1234, note: nil, type: .user, relativePath: item.relativePath, uuid: item.uuid)
+    let service = session.makeService()
+    let shareID = UUID()
+    service.startSharingSession(with: FakeTransport(), item: item, shareID: shareID, fingerprint: book)
+    return (session, service, shareID)
+  }
+
+  @Test func aMoveOfMoreThan30SecondsSaysWhereAndNamesTheBookmarkOnce() async {
+    await withDefaults { defaults in
+      let (session, service, shareID) = startShare(groupPlace: 600, defaults: defaults)
+      defer { session.endAll() }
+      let expected = String(
+        format: "listen_together_start_place_bookmark_announcement".localized, TimeParser.formatTime(600))
+      #expect(expected.contains(placeBeforeNote))
+      #expect(service.shareStartAnnouncement(forShare: shareID, late: false) == expected, "FaceTime start")
+      #expect(service.shareStartAnnouncement(forShare: shareID, late: false) == nil, "said once")
+    }
+  }
+
+  @Test func aSmallMoveSaysWhereWithoutTheBookmark() async {
+    await withDefaults { defaults in
+      let (session, service, shareID) = startShare(groupPlace: 1220, defaults: defaults)
+      defer { session.endAll() }
+      let expected = String(format: "listen_together_start_place_announcement".localized, TimeParser.formatTime(1220))
+      #expect(service.shareStartAnnouncement(forShare: shareID, late: false) == expected)
+    }
+  }
+
+  @Test func withoutAPlaceTogetherNothingNewIsSaid() async {
+    await withDefaults { defaults in
+      let (session, service, shareID) = startShare(groupPlace: nil, defaults: defaults)
+      defer { session.endAll() }
+      #expect(service.shareStartAnnouncement(forShare: shareID, late: false) == nil)
+      #expect(
+        service.shareStartAnnouncement(forShare: shareID, late: true)
+          == "listen_together_started_late_announcement".localized)
+    }
+  }
+
+  @Test func listenTogetherStartedAndTheStartPlaceAreOneAnnouncement() async {
+    await withDefaults { defaults in
+      let (session, service, shareID) = startShare(groupPlace: 600, defaults: defaults)
+      defer { session.endAll() }
+      let notice = String(
+        format: "listen_together_start_place_bookmark_announcement".localized, TimeParser.formatTime(600))
+      #expect(
+        service.shareStartAnnouncement(forShare: shareID, late: true)
+          == "listen_together_started_late_announcement".localized + " " + notice)
+    }
+  }
+
   // MARK: Recording during a session
 
   @Test func theSharerRecordsOnlyOnceAListenerIsInStep() async {
