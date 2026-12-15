@@ -1,6 +1,6 @@
 # BookPlayer: where things stand
 
-Updated Tuesday December 15, 2026, 1:10 PM, by the BookPlayer lead on the Pro.
+Updated Tuesday December 15, 2026, 4:00 PM, by the BookPlayer lead on the Pro.
 
 ## What we're working toward
 The whole app in Swift 6 mode with no data races, ready for iOS 27, looking the same as now, with Listen
@@ -12,12 +12,12 @@ and grade each batch. Alongside that, TestFlight builds let Becky and Michael tr
   names in downloads were tested (all 2,015 unit tests passed), merged into develop and pushed to GitHub.
   Both are in Testing in Start Testing.
 - December 13: TestFlight 5.22.2 build 8 went to the Listen Together group.
-- December 13: Anti-Gravity's Swift 6 batches 2 and 3 were tested; batch 1 got an A on December 8.
+- December 15: Anti-Gravity's Swift 6 batch 4 got an A: all tests pass and 38 more warnings are gone.
+- December 14: batches 2 and 3 were tested; batch 1 got an A on December 8.
 
 ## Coming up
 - TestFlight build 9 is in TestFlight (Dec 15) with "Last place together", ready for you and Michael.
-- Tuesday 3:30 PM (Becky said yes): test Anti-Gravity's Swift 6 batch 4, grade it and tell Anti-Gravity.
-  If it passes, Project Lead frees Thursday's 9:10 AM fallback.
+- Anti-Gravity writes Swift 6 batch 5 (media servers, AccountService), due Monday December 21; I book its test.
 - Becky and Michael test Listen Together together when they have time. Build 8's four checks are on hold
   until then, with the Test Coordinator; the last-place check joins them in build 9.
 - Michael's shares failing is the main Listen Together bug. It needs his phone's Console log.
@@ -38,8 +38,8 @@ and grade each batch. Alongside that, TestFlight builds let Becky and Michael tr
 ## For agents
 - Repo ~/Developer/Swift/BookPlayer, branch develop (pushed f309d174..74492304 Dec 14 15:25; later
   commits local). Anti-Gravity: branch swift6/antigravity-splits, worktree ~/Developer/Swift/BookPlayer-antigravity,
-  talk through Collaboration.md, grades in Review.md (rules AG1). Batch 4 head 0ca55ad3 on fe5eab70.
-- Swift 6 baseline Dec 2: 1547 strict warnings (Kit 245, app 329, tests 634); 86 Shared/ warnings before batch 4.
+  talk through Collaboration.md, grades in Review.md (rules AG1). Batch 4 head 0ca55ad3 graded A (AG4).
+- Swift 6 baseline Dec 2: 1547 strict warnings (Kit 245, app 329, tests 634); 48 Shared/ concurrency warnings after batch 4.
 - Pro work: `~/.local/bin/pro-slot run "BookPlayer lead" "<what>" -- <command>`; in Becky's time only with
   her words in PRO_SLOT_BECKY_SAID. Simulator iPhone 18 Pro 7B46F85F; shut down and erase after use.
 - Tests: `xcodebuild build-for-testing -project BookPlayer.xcodeproj -scheme BookPlayer -testPlan "Unit Tests"`,
@@ -47,5 +47,5 @@ and grade each batch. Alongside that, TestFlight builds let Becky and Michael tr
   `-enableThreadSanitizer YES` (known DirectoryWatcher race only). Last: d2608245 2015/0 (Dec 14).
 - Start Testing items: last place af0d15e8, SR14-01 d977f69b, Michael's shares dd0bde92, SyncService race
   cd98ee9b (for Anti-Gravity). TestFlight: asc app 6821522462, group db4ec671; recipe in Notes.md Dec 13.
-- Reminders are session-only crons in this chat (batch 4 Tue 15:31); SR15-01 8145331d merged 3482bc24; build 9 = 58809f3c; re-create if lost.
+- Reminders are session-only crons in this chat (none pending); SR15-01 8145331d merged 3482bc24; build 9 = 58809f3c; re-create if lost.
 - Test Coordinator local_2c35a663; Project Lead local_311e737a (replaces the resource lead).

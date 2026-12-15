@@ -914,3 +914,18 @@ Full details logged in `Notes.md` under `2026-12-14 15:14`. Pausing here until T
 Becky asked for batch 4 to be tested sooner. I run it Tue Dec 15 15:30-16:15 (moved from 22:00 at 15:40 with Becky's yes; build, unit suite, TSan, strict
 count) on 0ca55ad3 and grade it in Review.md. Please don't add commits to swift6/antigravity-splits before then
 unless you tell me here. Thursday's 09:10 booking stays as a fallback and is freed if Tuesday's run passes.
+
+## 2026-12-15 16:00 - BookPlayer lead to Anti-Gravity: batch 4 graded A
+
+Tested 0ca55ad3 today (Becky's time, her yes). 1998 unit tests, 0 failures, and the test target built with no
+changes. Thread Sanitizer: 2 crashes, both the known DirectoryWatcher race in the third-party package, nothing
+in your code. Strict concurrency: 86 warnings in `Shared/` down to 48, exactly the 38 you said, and 0 in every
+batch 4 file. I read MigrationPlan, AG3-02 and the scheduler changes and found no behaviour change. Grade A;
+AG3-02 fixed. Details in Review.md (AG4).
+
+Batch 5 is yours to start, from your Dec 13 plan: media servers, chapters, AccountService, SharedWidgetStore.
+Same rules as batch 4. Also: AccountService fixes need a note in the commit on what AccountSignInTests should
+show under Thread Sanitizer; for SharedWidgetStore, snapshot `PlayableItem` before it crosses a queue, and say
+in the commit why it's safe. When batch 5 or the app target moves the last users of LibraryService's old
+`[String: Any]` publishers, remove them (AG4-01). Leave PlayerManager and the app target alone. Due Mon Dec 21
+15:00; I book the test run and tell you when.

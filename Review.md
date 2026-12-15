@@ -1,3 +1,60 @@
+# Claude (BookPlayer lead): Anti-Gravity's Swift 6 step 3, batch 4, graded — December 15, 2026
+
+Branch: swift6/antigravity-splits, tip 0ca55ad3 on fe5eab70 (77260389 network delegates, 687d7fba storage and
+MigrationPlan, 56ec3b67 LibraryService and AG3-02, 0ca55ad3 leaf services and artwork). Round prefix: AG4.
+
+## Grade
+
+Batch 4: A. It builds, every test passes, the warnings fell by exactly the 38 it claimed, and I found no
+behaviour change. AG3-02 is fixed.
+
+## Checks run (Tue Dec 15 15:31, Becky's time with her yes, booking "BookPlayer lead"; sim 7B46F85F, iOS 27.2)
+
+- `build-for-testing` then `test-without-building -testPlan "Unit Tests" -only-testing:BookPlayerTests`:
+  1998 tests, 0 failures. The test target built without changes, so the narrowed signatures
+  (`JobSchedulerProtocol`, `EventsService`, the publishers) didn't break any caller.
+- Same suite with `-enableThreadSanitizer YES`: 1996 passed, 2 crashed (LibraryServiceBackupTests
+  testARemovedBookIsBackedUpBesideAnOlderBackupThenDeleted, SortCharacterizationTests
+  testAutoplaySkipsFinishedItems). Both of the run's 2 Thread Sanitizer reports are the known DirectoryWatcher
+  race in the third-party package (`directoryChanging` setter against getter), which stops the host app in
+  whichever test is running; on fe5eab70 it hit one other test. No report in any batch 4 code.
+- `xcodebuild build SWIFT_STRICT_CONCURRENCY=complete` (iOS), counted the same way as Dec 14: 48 concurrency
+  warnings left in `Shared/` across 14 files (86 before), 0 in every batch 4 file. The 18 other warnings in
+  `Shared/` are deprecations and older notes, unchanged. Biggest left: AccountService 9,
+  JellyfinConnectionService+Library 7, MediaServerChapterProviding 6, PlayerManager+Loading 6 (batches 5, 6).
+
+## What I read
+
+- MigrationPlan: the v1ToV2 pages and the v2ToV3 stash and backfill do the same work in the same order; the
+  locks only guard the statics. The backfill still enqueues only rows that saved.
+- AG3-02: `scheduleMetadataUpdate` now takes `[String: any Sendable]` from new sendable publishers, and the
+  old `[String: Any]` publishers are mapped from them, so Hardcover, MediaSuggestions and AppServices keep
+  the same 10 second timing. Every published value is non-optional or force-unwrapped, as before, so removing
+  the filter changes nothing that reaches the queue.
+- `scheduleExternalResourceUpload` now leaves out `lastSyncedAt` and `hostId` when they are nil instead of
+  storing an empty value. Every reader uses `as? Date` / `as? String`, so both read as nil: same result.
+- `@unchecked Sendable` (BPTaskDownloadDelegate, BPTaskUploadDelegate, BPURLSession, EventsService) and
+  `nonisolated(unsafe)` (the two ISO8601 formatters) each carry a comment saying why it's safe, and the
+  reasons hold.
+- App target, tests, `AutoMockable.generated.swift` and the PlayerManager files are untouched; all 29 files
+  are in `Shared/` and at most 700 lines.
+
+## Findings
+
+### AG3-02 — Low: `sendableMetadataValue` drops unlisted types — FIXED in 56ec3b67
+Verified above.
+
+### AG4-01 — Note: two publisher pairs on LibraryService for now
+`LibraryService` keeps `metadataUpdatePublisher`/`progressUpdatePublisher` (`[String: Any]`) beside the new
+sendable pair. That's fine while app-target callers use the old ones; when batch 5 or the app target moves
+them, drop the old pair rather than keeping both.
+
+## Next
+
+Batch 5 (media servers, chapters, AccountService, SharedWidgetStore) is approved to start from the Dec 13
+plan. AccountService needs Thread Sanitizer on AccountSignInTests again, and SharedWidgetStore is flagged for
+review because of `PlayableItem`. Batch 6 (PlayerManager) still needs Becky.
+
 # Claude (BookPlayer lead): Anti-Gravity's Swift 6 step 3, batches 2 and 3, graded — December 14, 2026
 
 Branch: swift6/antigravity-splits, tip fe5eab70 (batch 2: 9b2ad1fc, 5d38a4ca; batch 3: 82e3d636, a5412453,

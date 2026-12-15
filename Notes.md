@@ -3569,3 +3569,12 @@ Told Anti-Gravity in Collaboration.md 15:35.
   (build 58809f3c-d77c-4591-9020-05089d35a8ae, internal only). en-US What to Test: build 8's checks plus Last
   place together. No automatic release. Test Coordinator told. Worktree removed; archive folder to the Trash.
 - 15:10: pushed develop 74492304..59c045f1 (fast-forward, 10 commits). Scan clean: no keys, tokens, emails, device IDs or home paths; notes files already public.
+
+## 2026-12-15 15:31-16:00 (Pro, Becky's time with her yes; booking "BookPlayer lead"): batch 4 graded A
+- 0ca55ad3 (worktree clean), sim 7B46F85F: 1998 tests, 0 failures. TSan: 1996 passed, 2 crashed
+  (LibraryServiceBackupTests testARemovedBookIsBackedUpBesideAnOlderBackupThenDeleted, SortCharacterizationTests
+  testAutoplaySkipsFinishedItems); both TSan reports are the known DirectoryWatcher race. Strict build: 48
+  concurrency warnings in Shared/ (86 before; 38 cleared, as claimed), 0 in batch 4 files.
+- Read MigrationPlan, AG3-02, SyncJobScheduler: no behaviour change (nil hostId/lastSyncedAt left out, read as nil
+  either way). Review.md AG4: grade A, AG3-02 fixed, AG4-01 note (old publisher pair to remove later).
+- Batch 5 assigned in Collaboration.md, due Mon Dec 21 15:00. Sim erased; results folder to the Trash.
