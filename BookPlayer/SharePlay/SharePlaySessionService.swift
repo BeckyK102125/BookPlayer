@@ -1594,7 +1594,7 @@ final class SharePlaySessionService: ObservableObject, BPLogger {
       transport.leave()
       return
     }
-    if let text = startedAnnouncement(forShare: shareID, late: late) { announcer.announce(text) }
+    if let text = shareStartAnnouncement(forShare: shareID, late: late) { announcer.announce(text) }
     sharingTask = Task { await self.uploadPieces(of: item, shareID: shareID, over: transport) }
   }
 

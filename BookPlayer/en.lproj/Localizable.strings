@@ -617,7 +617,7 @@
 "settings_listen_together_owners_only" = "Only people who have the book can join";
 "settings_listen_together_value_send" = "Sends the book";
 "settings_listen_together_value_owners_only" = "Owners only";
-"settings_listen_together_footer" = "This applies when you share a book. Having the book means having the same recording of it in BookPlayer. People who already have the book always play their own copy. Their place in it moves to where the group is. If it moves by more than 30 seconds, their old place is first saved as a bookmark called “Your place before Listen Together”.\n\nSend it for this session: people who don't have the book get a temporary copy. It is deleted when the session ends.\n\nOnly people who have the book can join: nothing is sent. People who don't have the book are told they need their own copy.\n\nA change applies to the next session you share.";
+"settings_listen_together_footer" = "This applies when you share a book. Having the book means having the same recording of it in BookPlayer. People who already have the book always play their own copy. Their place in it moves to where the group is. If it moves by more than 30 seconds, their old place is first saved as a bookmark called “Your place before Listen Together”.\n\nSend it for this session: people who don't have the book get a temporary copy. It is deleted when the session ends.\n\nOnly people who have the book can join: nothing is sent. People who don't have the book are told they need their own copy.\n\nA book you have listened to together before starts where you last stopped together. If your own place is more than 30 seconds away, it is first saved as a bookmark called “Your place before Listen Together”.\n\nA change applies to the next session you share.";
 "listen_together_check_failed_title" = "Couldn't check your library";
 "listen_together_check_failed_message" = "BookPlayer couldn't check your library for %@ in time, so you can't join. Ask the person sharing to send it.";
 "listen_together_sharer_ended" = "The person sharing ended Listen Together.";
@@ -666,6 +666,8 @@
 "listen_together_leave_session_hint_own_copy_last" = "Listen Together ends for everyone. Your copy stays in your library.";
 "listen_together_leave_to_play_message_last" = "You will leave Listen Together on this iPhone. You are the last listener, so Listen Together ends for everyone.";
 "listen_together_bookmark_place_before" = "Your place before Listen Together";
+"listen_together_start_place_announcement" = "Starting where you last listened together, %@.";
+"listen_together_start_place_bookmark_announcement" = "Starting where you last listened together, %@. Your own place is saved as a bookmark called “Your place before Listen Together”.";
 "listen_together_waiting_for_listeners_detail" = "If nobody is back within a minute, Listen Together ends.";
 "listen_together_rejoining" = "Rejoining the others.";
 "listen_together_row_value_stopped_here" = "stopped on this iPhone, press Play to rejoin, %@";

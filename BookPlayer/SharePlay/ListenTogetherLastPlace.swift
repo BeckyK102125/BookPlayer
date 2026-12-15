@@ -51,6 +51,9 @@ final class ListenTogetherLastPlaceRecorder {
   let store: ListenTogetherLastPlaceStore
   private(set) var fingerprint: BookFingerprint?
   private var lastWritten: TimeInterval?
+  /// What to say once the share has started, when `startPlace` moved the sharer to the group's place
+  /// (SR15-01). Taken once by `shareStartAnnouncement`.
+  var startNotice: String?
 
   init(store: ListenTogetherLastPlaceStore) {
     self.store = store
@@ -60,6 +63,7 @@ final class ListenTogetherLastPlaceRecorder {
   func begin(_ fingerprint: BookFingerprint?) {
     self.fingerprint = fingerprint
     lastWritten = nil
+    startNotice = nil
   }
 
   func record(_ place: TimeInterval?, at date: Date, immediately: Bool = false) {
@@ -86,9 +90,11 @@ extension SharePlaySessionService {
     guard let fingerprint, let stored = lastPlace.store.place(for: fingerprint) else { return ownPlace }
     let together = min(max(0, stored), item.duration)
     guard abs(together - ownPlace) > 0.5 else { return ownPlace }
-    if abs(together - ownPlace) > Self.ownPlaceBookmarkThreshold {
-      keepSharersPlaceAsBookmark(ownPlace, item: item)
-    }
+    let keptBookmark = abs(together - ownPlace) > Self.ownPlaceBookmarkThreshold
+      && keepSharersPlaceAsBookmark(ownPlace, item: item)
+    let noticeKey = keptBookmark
+      ? "listen_together_start_place_bookmark_announcement" : "listen_together_start_place_announcement"
+    lastPlace.startNotice = String(format: noticeKey.localized, TimeParser.formatTime(together))
     if let current = playerManager.currentItem, current.uuid == item.uuid {
       playerManager.jumpTo(together, recordBookmark: false)
     } else {
@@ -117,15 +123,28 @@ extension SharePlaySessionService {
     }
   }
 
-  private func keepSharersPlaceAsBookmark(_ place: TimeInterval, item: PlayableItem) {
-    guard let library = progressLibrary else { return }
+  /// What is said once the sharer's own session has started: "Listen Together started" (when
+  /// `startedAnnouncement` says it) and the start-place notice, as one announcement so neither cuts
+  /// the other off. The notice is also said on a FaceTime start, where nothing else is (SR15-01).
+  func shareStartAnnouncement(forShare shareID: UUID, late: Bool) -> String? {
+    let notice = lastPlace.startNotice
+    lastPlace.startNotice = nil
+    let parts = [startedAnnouncement(forShare: shareID, late: late), notice].compactMap { $0 }
+    return parts.isEmpty ? nil : parts.joined(separator: " ")
+  }
+
+  /// True when the sharer's own place is saved as the bookmark, newly or already (the same bookmark
+  /// from an earlier share), so the announcement can say where it is.
+  private func keepSharersPlaceAsBookmark(_ place: TimeInterval, item: PlayableItem) -> Bool {
+    guard let library = progressLibrary else { return false }
     let note = "listen_together_bookmark_place_before".localized
     let existing = library.getBookmarks(of: .user, relativePath: item.relativePath) ?? []
-    guard !existing.contains(where: { $0.note == note && abs($0.time - floor(place)) < 2 }) else { return }
+    guard !existing.contains(where: { $0.note == note && abs($0.time - floor(place)) < 2 }) else { return true }
     guard let bookmark = library.createBookmark(
       at: place, relativePath: item.relativePath, uuid: item.uuid, type: .user)
-    else { return }
+    else { return false }
     library.addNote(note, bookmark: bookmark)
     Self.logger.info("Listen Together: kept the sharer's own place as a bookmark")
+    return true
   }
 }
