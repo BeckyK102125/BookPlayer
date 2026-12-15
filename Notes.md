@@ -3565,3 +3565,6 @@ Told Anti-Gravity in Collaboration.md 15:35.
   passed. One warning in SharePlaySessionService.swift:1480 (trailing closure), unchanged from develop, so none
   new. Merged --no-ff into develop (3482bc24). 8145331d commented and in Testing; Test Coordinator asked for the
   VoiceOver check in the build after 9. Sim shut down and erased; test results deleted.
+- 15:00 Becky: "Signed in". Export under pro-slot (her words): "Upload succeeded". asc: 5.22.2 (9) VALID 15:09
+  (build 58809f3c-d77c-4591-9020-05089d35a8ae, internal only). en-US What to Test: build 8's checks plus Last
+  place together. No automatic release. Test Coordinator told. Worktree removed; archive folder to the Trash.

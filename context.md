@@ -15,8 +15,7 @@ and grade each batch. Alongside that, TestFlight builds let Becky and Michael tr
 - December 13: Anti-Gravity's Swift 6 batches 2 and 3 were tested; batch 1 got an A on December 8.
 
 ## Coming up
-- TestFlight build 9 is built but not uploaded: Xcode needs you to sign in again (Settings, Accounts). Then I
-  upload it, about a minute.
+- TestFlight build 9 is in TestFlight (Dec 15) with "Last place together", ready for you and Michael.
 - Tuesday 3:30 PM (Becky said yes): test Anti-Gravity's Swift 6 batch 4, grade it and tell Anti-Gravity.
   If it passes, Project Lead frees Thursday's 9:10 AM fallback.
 - Becky and Michael test Listen Together together when they have time. Build 8's four checks are on hold
@@ -48,5 +47,5 @@ and grade each batch. Alongside that, TestFlight builds let Becky and Michael tr
   `-enableThreadSanitizer YES` (known DirectoryWatcher race only). Last: d2608245 2015/0 (Dec 14).
 - Start Testing items: last place af0d15e8, SR14-01 d977f69b, Michael's shares dd0bde92, SyncService race
   cd98ee9b (for Anti-Gravity). TestFlight: asc app 6821522462, group db4ec671; recipe in Notes.md Dec 13.
-- Reminders are session-only crons in this chat (batch 4 Tue 15:31); SR15-01 8145331d merged 3482bc24; build 9 archive at /private/tmp/agents/claude/bookplayer-tf9; re-create if lost.
+- Reminders are session-only crons in this chat (batch 4 Tue 15:31); SR15-01 8145331d merged 3482bc24; build 9 = 58809f3c; re-create if lost.
 - Test Coordinator local_2c35a663; Project Lead local_311e737a (replaces the resource lead).
