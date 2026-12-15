@@ -1,60 +1,49 @@
-# context.md - current snapshot
+# BookPlayer: where things stand
 
-Date: 2026-12-14 13:42
-Branch: `develop`, pushed after 15:00 in the Pro's time.
+Updated Monday December 14, 2026, 4:00 PM, by the BookPlayer lead on the Pro.
 
-## Goal
-Swift 6 mode for the whole app, iOS 27 ready, same design, Listen Together solid, no data races, files under
-700 lines (Becky, Nov 29; plan in Notes.md Nov 29). Meanwhile: TestFlight build 7.
+## What we're working toward
+The whole app in Swift 6 mode with no data races, ready for iOS 27, looking the same as now, with Listen
+Together working well and every file under 700 lines. Anti-Gravity does the Swift 6 work in batches; I test
+and grade each batch. Alongside that, TestFlight builds let Becky and Michael try Listen Together.
 
-## Last work
-- December 2 slot: SR12-01 (gap in my BP-15 sign-in fix, sign-ins now take turns) tested and merged
-  (014bfac7), item to Testing. Swift 6 baseline recorded (Notes.md Dec 2 12:46): 1547 warnings with strict
-  concurrency complete vs 168 plain; Kit 245, app 329, tests 634. Old worktrees removed. SR12-02 Needs Becky.
-- November 30 night: integrate/2026-11-30-fixes tested and fast-forwarded into develop (4978bc66). The run
-  found three bugs in my own untested fixes, all fixed on their branches: BP-14 test didn't build (22ed5536),
-  BP-11 backups all deleted by validation (6d445e9f), BP-15 test stub race (945fa6a2). 7 items to Testing.
-  Pre-existing upstream race SyncService.isActive (logout vs scheduleMissingItemsIfNeeded) filed cd98ee9b,
-  for Anti-Gravity's Swift 6 pass.
-- November 29: Swift 6 in place target by target; concurrency-only PlayerManager changes OK (Notes.md Nov 29).
+## Done recently
+- Today: "Last place together" (a shared book opens where the group last stopped) and the fix for server
+  names in downloads were tested (all 2,015 unit tests passed), merged into develop and pushed to GitHub.
+  Both are in Testing in Start Testing.
+- December 13: TestFlight 5.22.2 build 8 went to the Listen Together group.
+- December 13: Anti-Gravity's Swift 6 batches 2 and 3 were tested; batch 1 got an A on December 8.
 
-## Test results
-- 2026-12-14 develop d2608245 (Last place together + SR14-01): 2015/0, all 12 new tests ran. No TSan run.
-- 2026-12-08 develop 8cc1be79 (AQL20 merged): 2002/0; TSan only the known DirectoryWatcher race. Release check
-  6.0.2 PASSED (iOS 26.5 and 27.2, 4 scenarios each). Sweep 1 flows on iPhone 18 Pro: no bugs (Notes.md Dec 8 21:36).
-- 2026-12-02 develop 014bfac7 code: 1998/0; TSan AccountSignInTests stops on race cd98ee9b.
-- Command: `xcodebuild build-for-testing`, then `test-without-building -only-testing:BookPlayerTests
-  -parallel-testing-enabled NO` on sim 7B46F85F, behind pro-slot.
+## Coming up
+- Tuesday 12:55 PM: TestFlight build 9, with "Last place together" added to What to Test.
+- Tuesday 3:30 PM (Becky said yes): test Anti-Gravity's Swift 6 batch 4, grade it and tell Anti-Gravity.
+  If it passes, Project Lead frees Thursday's 9:10 AM fallback.
+- Becky and Michael test Listen Together together when they have time. Build 8's four checks are on hold
+  until then, with the Test Coordinator; the last-place check joins them in build 9.
+- Michael's shares failing is the main Listen Together bug. It needs his phone's Console log.
+- After Swift 6: a second simulator sweep (iPhone, iPad, iPhone Duo) before the next TestFlight.
+- Before a release: mark the new Listen Together strings for translation.
 
-## Next steps
-0. TestFlight 5.22.2 (7): check 1 (Nov 29) no repeated words on the sharer, but Michael (listener) heard nothing.
-   Paused (Nov 29): Michael couldn't import his book. Owed: check 2, check 1's pause/play, his Console log.
-1. Done Dec 2: the Swift 6 baseline (item 4), told to Anti-Gravity in Collaboration.md. Anti-Gravity may cut
-   swift6/antigravity-splits from develop.
-3. Xcode install of develop on both iPhones when the testing coordinator (local_2c35a663) says Becky is
-   ready; then send it the install commit. SR7-01, 07, 09 are queued there.
-4. Swift 6 migration: Anti-Gravity does it, this lead grades each batch in Review.md (Becky, Nov 30; rules in
-   Review.md AG1). Baseline done Dec 2 (Notes.md); rerun the same command to grade each batch.
-5. dd0bde92 (TestFlight 7 blocker): Michael's shares fail; needs Console logs ("Listen Together") from
-   Michael's phone.
-6. Safe Alone P2 queue written (all wait for the Monday slot). Needs Becky: -08, -09, -10, the BP-07
-   failed-archive message (and SR11-01). Mark new Listen Together strings for translation before a release.
-7. Swift 6 step 3: batch 1 graded A Dec 8 (Review.md AG2). Batches 2-3 (9b2ad1fc..e9a288c6) tested Dec 13:
-   AG3-01 fixed by Anti-Gravity at fe5eab70, untested (it can't run Xcode unattended): I run build, tests, TSan
-   (incl. AccountSignInTests) in its Mon 10:05/11:35 slots and grade both. Batch 4 (0ca55ad3) delivered Dec 14, tested Tue Dec 15 15:30-16:15 (Becky's time, her yes Dec 14; Thu 09:10 fallback).
-   Git outside its sandbox: Becky yes (Dec 3). I manage it (Becky, Dec 2).
-8. TestFlight 5.22.2 (8) uploaded Dec 13 (VALID, group Listen Together). Checks sent to Test Coordinator:
-   SR12-02 and AQL20-01 VoiceOver, Michael shares a book Becky lacks (dd0bde92), place kept. All four ON HOLD
-   (Becky, Dec 13): she tests them with Michael, below Start Speaking; results come here. "Last place together" (af0d15e8) and SR14-01 (d977f69b) tested and merged Dec 14 (develop d2608245),
-   both in Testing. Next: TestFlight 9 Tue Dec 15 12:55-13:35 (add the last-place check to What to Test).
-- Simulator plan (Becky, Nov 30): sweep 1 done Dec 8 (iPhone 18 Pro, no bugs); iPad Pro 13 and iPhone Duo done Dec 4, no bugs (Notes.md Dec 4 08:11). Sweep 2 after Swift 6, before TestFlight 8.
-  Wake-ups are session-only crons here (re-create if lost). Watch: on the Neo (Becky allows it any time, even her hours), worktree ~/Developer/Swift/BookPlayer-watch.
+## Waiting on Becky
+- Testing Listen Together with Michael, and the items marked Needs Becky in Start Testing.
+- Behaviour changes to the player need her yes; concurrency-only changes don't.
 
-## Open questions for Becky
-- dd0bde92 waits for Becky + Michael. Anti-Gravity's sandbox stays on (Becky, Dec 13): I run its builds.
+## Rules for this project
+- Anti-Gravity's sandbox stays on (Becky, Dec 13), so I run its builds and tests for it.
+- Never commit Debug.xcconfig or Release.xcconfig. Leave the .nova folder alone.
+- The Watch work happens on the Neo, which Becky allows at any time.
 
-## Constraints
-- Pro heavy work: `pro-slot take "BookPlayer lead" "<what>" && <build/test>` (exact name: bookings), never `;`.
-- PlayerManager.swift and PlaybackEngine: Becky approves behaviour changes; concurrency-only OK (Nov 29).
-- Never commit BuildConfiguration/Debug.xcconfig or Release.xcconfig. Leave the untracked .nova/ alone.
-- Simulator: iPhone 18 Pro 7B46F85F, behind ~/.local/bin/pro-slot.
+## For agents
+- Repo ~/Developer/Swift/BookPlayer, branch develop (pushed f309d174..74492304 Dec 14 15:25; later
+  commits local). Anti-Gravity: branch swift6/antigravity-splits, worktree ~/Developer/Swift/BookPlayer-antigravity,
+  talk through Collaboration.md, grades in Review.md (rules AG1). Batch 4 head 0ca55ad3 on fe5eab70.
+- Swift 6 baseline Dec 2: 1547 strict warnings (Kit 245, app 329, tests 634); 86 Shared/ warnings before batch 4.
+- Pro work: `~/.local/bin/pro-slot run "BookPlayer lead" "<what>" -- <command>`; in Becky's time only with
+  her words in PRO_SLOT_BECKY_SAID. Simulator iPhone 18 Pro 7B46F85F; shut down and erase after use.
+- Tests: `xcodebuild build-for-testing -project BookPlayer.xcodeproj -scheme BookPlayer -testPlan "Unit Tests"`,
+  then `test-without-building -only-testing:BookPlayerTests -parallel-testing-enabled NO`; TSan adds
+  `-enableThreadSanitizer YES` (known DirectoryWatcher race only). Last: d2608245 2015/0 (Dec 14).
+- Start Testing items: last place af0d15e8, SR14-01 d977f69b, Michael's shares dd0bde92, SyncService race
+  cd98ee9b (for Anti-Gravity). TestFlight: asc app 6821522462, group db4ec671; recipe in Notes.md Dec 13.
+- Reminders are session-only crons in this chat (build 9 Tue 12:56, batch 4 Tue 15:31); re-create if lost.
+- Test Coordinator local_2c35a663; Project Lead local_311e737a (replaces the resource lead).

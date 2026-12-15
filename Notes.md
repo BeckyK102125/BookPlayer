@@ -3528,3 +3528,15 @@ Reminder cron cc995000 (session-only). Thursday 09:10-11:05 kept as fallback; un
 Told Anti-Gravity in Collaboration.md 15:35.
 - 15:40: Becky: "you may build at 3:30 tomorrow". Booked Tue Dec 15 15:30-16:15 with PRO_SLOT_BECKY_SAID (her
   words recorded in the booking), cancelled the 22:00 booking, reminder now cron 234c27c2 (15:32).
+
+## 2026-12-14 16:00 - The simpler way (Becky's switch, relayed by Pro/Neo Work Balance)
+
+- Pro work now goes through `pro-slot run`. Tuesday's batch 4 reminder (cron 926cf4d6, 15:31) uses it with
+  PRO_SLOT_BECKY_SAID; the 15:30-16:15 booking stays as the record of her yes. Added a reminder for build 9
+  (cron 3d53767b, Tue 12:56); none existed.
+- Folded in and archived "Book Player Swift 6 restructure" (local_1346143f, last used Nov 29): its decisions
+  (Swift 6 target by target, Swift Testing for new tests) are already in CLAUDE.md and Notes.md Nov 29.
+- context.md rewritten in plain sentences, IDs under "For agents". Dropped from it (still here in Notes):
+  TestFlight 7 history, Dec 2 SR12 details, the Xcode-install-on-iPhones step (SR7-01, 07, 09 with the Test
+  Coordinator), the Safe Alone P2 queue (Needs Becky: -08, -09, -10, BP-07 failed-archive message, SR11-01).
+- Project Lead (local_311e737a) replaces the resource lead for Pro clashes and Thursday's fallback booking.
