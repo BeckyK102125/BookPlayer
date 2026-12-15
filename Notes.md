@@ -3553,3 +3553,15 @@ Told Anti-Gravity in Collaboration.md 15:35.
   Its tests run after build 9 in the 12:55 slot (cron 54c506e4 replaces 3d53767b), else next free time.
 - 10:19: Becky approved the SR15-01 wording and where it is said: "Yes, the wording above is fine. Where it is."
   Commented on 8145331d. The 12:56 job (now a new id) merges the branch into develop if its tests pass.
+
+## 2026-12-15 12:56-13:06 (Pro, booking "BookPlayer lead"): build 9 archived, SR15-01 tested and merged
+- TestFlight 5.22.2 (9): archived from develop 0514ce5a (before SR15-01) with the build 8 recipe, worktree
+  ../BookPlayer-testflight: ** ARCHIVE SUCCEEDED **, app.techopolis.BookPlayer-together 5.22.2 (9). Upload failed:
+  "App Store Connect access for M9SNPTXA44 is required" (Xcode sign-in expired again, as for builds 6 and 8).
+  Archive kept at /private/tmp/agents/claude/bookplayer-tf9/BookPlayer.xcarchive with ExportOptions.plist; after
+  Becky signs in to Xcode (Settings, Accounts), rerun only the export (about 1 min, no simulator). Test
+  Coordinator told it isn't uploaded yet.
+- SR15-01: fix/sr15-01-start-place-announcement 583b8f0f, sim 7B46F85F: 2019 tests, 0 failures, 4 new tests
+  passed. One warning in SharePlaySessionService.swift:1480 (trailing closure), unchanged from develop, so none
+  new. Merged --no-ff into develop (3482bc24). 8145331d commented and in Testing; Test Coordinator asked for the
+  VoiceOver check in the build after 9. Sim shut down and erased; test results deleted.

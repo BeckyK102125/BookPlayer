@@ -1,6 +1,6 @@
 # BookPlayer: where things stand
 
-Updated Tuesday December 15, 2026, 9:00 AM, by the BookPlayer lead on the Pro.
+Updated Tuesday December 15, 2026, 1:10 PM, by the BookPlayer lead on the Pro.
 
 ## What we're working toward
 The whole app in Swift 6 mode with no data races, ready for iOS 27, looking the same as now, with Listen
@@ -15,7 +15,8 @@ and grade each batch. Alongside that, TestFlight builds let Becky and Michael tr
 - December 13: Anti-Gravity's Swift 6 batches 2 and 3 were tested; batch 1 got an A on December 8.
 
 ## Coming up
-- Tuesday 12:55 PM: TestFlight build 9, with "Last place together" added to What to Test.
+- TestFlight build 9 is built but not uploaded: Xcode needs you to sign in again (Settings, Accounts). Then I
+  upload it, about a minute.
 - Tuesday 3:30 PM (Becky said yes): test Anti-Gravity's Swift 6 batch 4, grade it and tell Anti-Gravity.
   If it passes, Project Lead frees Thursday's 9:10 AM fallback.
 - Becky and Michael test Listen Together together when they have time. Build 8's four checks are on hold
@@ -24,7 +25,7 @@ and grade each batch. Alongside that, TestFlight builds let Becky and Michael tr
 - After Swift 6: a second simulator sweep (iPhone, iPad, iPhone Duo) before the next TestFlight.
 - Before a release: mark the new Listen Together strings for translation.
 - SR15-01: VoiceOver now says where a share starts when it jumps to the last place together. Written
-  on a branch today, tested after build 9; Becky approved the wording, so it merges if the tests pass.
+  on a branch today, tested and merged Dec 15; needs your VoiceOver check in the build after 9.
 
 ## Waiting on Becky
 - Testing Listen Together with Michael, and the items marked Needs Becky in Start Testing.
@@ -47,5 +48,5 @@ and grade each batch. Alongside that, TestFlight builds let Becky and Michael tr
   `-enableThreadSanitizer YES` (known DirectoryWatcher race only). Last: d2608245 2015/0 (Dec 14).
 - Start Testing items: last place af0d15e8, SR14-01 d977f69b, Michael's shares dd0bde92, SyncService race
   cd98ee9b (for Anti-Gravity). TestFlight: asc app 6821522462, group db4ec671; recipe in Notes.md Dec 13.
-- Reminders are session-only crons in this chat (build 9 + SR15-01 tests Tue 12:56, batch 4 Tue 15:31); SR15-01 is 8145331d, branch fix/sr15-01-start-place-announcement 583b8f0f; re-create if lost.
+- Reminders are session-only crons in this chat (batch 4 Tue 15:31); SR15-01 8145331d merged 3482bc24; build 9 archive at /private/tmp/agents/claude/bookplayer-tf9; re-create if lost.
 - Test Coordinator local_2c35a663; Project Lead local_311e737a (replaces the resource lead).
