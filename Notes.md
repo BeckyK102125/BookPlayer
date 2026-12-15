@@ -3551,3 +3551,5 @@ Told Anti-Gravity in Collaboration.md 15:35.
   one sentence added to the settings footer, 4 Swift Testing tests. Item set to in progress, commented.
 - Untested: pro-slot run waited from 06:57 and gave up at ~08:57 (PDF lead 07:05, Aquila 08:00-12:00).
   Its tests run after build 9 in the 12:55 slot (cron 54c506e4 replaces 3d53767b), else next free time.
+- 10:19: Becky approved the SR15-01 wording and where it is said: "Yes, the wording above is fine. Where it is."
+  Commented on 8145331d. The 12:56 job (now a new id) merges the branch into develop if its tests pass.

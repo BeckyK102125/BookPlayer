@@ -24,7 +24,7 @@ and grade each batch. Alongside that, TestFlight builds let Becky and Michael tr
 - After Swift 6: a second simulator sweep (iPhone, iPad, iPhone Duo) before the next TestFlight.
 - Before a release: mark the new Listen Together strings for translation.
 - SR15-01: VoiceOver now says where a share starts when it jumps to the last place together. Written
-  on a branch today, tested after build 9; Becky confirms the wording before it merges.
+  on a branch today, tested after build 9; Becky approved the wording, so it merges if the tests pass.
 
 ## Waiting on Becky
 - Testing Listen Together with Michael, and the items marked Needs Becky in Start Testing.
