@@ -3578,3 +3578,8 @@ Told Anti-Gravity in Collaboration.md 15:35.
 - Read MigrationPlan, AG3-02, SyncJobScheduler: no behaviour change (nil hostId/lastSyncedAt left out, read as nil
   either way). Review.md AG4: grade A, AG3-02 fixed, AG4-01 note (old publisher pair to remove later).
 - Batch 5 assigned in Collaboration.md, due Mon Dec 21 15:00. Sim erased; results folder to the Trash.
+
+## 2026-12-16 06:56, Pro: morning Safe Alone queue (hand-off from a peer, not Becky): nothing to do
+- Open BookPlayer items: 16, none new or changed since Dec 15 (SR15-01 is in Testing). Each is Needs Becky
+  or part of Anti-Gravity's Swift 6 batches, so no Safe Alone work today. No build needed.
+- Anti-Gravity: no new commits or messages since batch 4 (head 0ca55ad3); batch 5 is due Mon Dec 21.
