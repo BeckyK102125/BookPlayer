@@ -3590,3 +3590,5 @@ Told Anti-Gravity in Collaboration.md 15:35.
   lives, build/test/TestFlight commands, every design decision with dates, what's left in order, rules,
   lessons, and the Claude-only machinery. Untracked on purpose (public fork) and listed in .git/info/exclude.
 - Sources: Notes.md, Review.md, Collaboration.md, agents.md, CLAUDE.md, Start Testing (16 open, 37 in Testing).
+- 06:56 morning hand-off (peer): Safe Alone queue empty again. No Start Testing item changed since Dec 15
+  (16 open, all Needs Becky or a Swift 6 pass); Anti-Gravity still at 0ca55ad3. No build needed.
