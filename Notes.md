@@ -3583,3 +3583,10 @@ Told Anti-Gravity in Collaboration.md 15:35.
 - Open BookPlayer items: 16, none new or changed since Dec 15 (SR15-01 is in Testing). Each is Needs Becky
   or part of Anti-Gravity's Swift 6 batches, so no Safe Alone work today. No build needed.
 - Anti-Gravity: no new commits or messages since batch 4 (head 0ca55ad3); batch 5 is due Mon Dec 21.
+
+## 2026-12-17 06:35-07:30, Pro: hand-over for ChatGPT (Codex) written
+- Project Lead (a peer, relaying Becky's Dec 17 request to move projects to ChatGPT at the end of December)
+  asked each lead for a hand-over. Wrote HANDOVER-CHATGPT.md in the repo root (619 lines): where everything
+  lives, build/test/TestFlight commands, every design decision with dates, what's left in order, rules,
+  lessons, and the Claude-only machinery. Untracked on purpose (public fork) and listed in .git/info/exclude.
+- Sources: Notes.md, Review.md, Collaboration.md, agents.md, CLAUDE.md, Start Testing (16 open, 37 in Testing).
