@@ -3599,3 +3599,10 @@ Told Anti-Gravity in Collaboration.md 15:35.
 - Retire with Becky's yes: the three fix/bp-20261112 branches (code already cherry-picked), listen-together-build6,
   swift6/antigravity-refactor.
 - Teach-back from Codex's BookPlayer lead not written yet; to be checked under "Claude lead's check" when it is.
+- Tips of the 5 branches to retire, for recovery (git branch <name> <hash>):
+  fix/bp-20261112-05-logout-admission 8356e8b1e9326278407c92638e7f432182acc3d3
+  fix/bp-20261112-17-18-fetch-slot ee856c2bd4544d9c14566ebf3dae6aa99f6b6388
+  fix/bp-20261112-19-stale-bookmarks 5be3ec729865423792533b915b42337632a9d761
+  listen-together-build6 893c03c4f487b8b378bb992cab9ae561f18a70ca
+  swift6/antigravity-refactor 6942a27dfa72a79edd68e3a2ba9c075f1d544529
+  Not deleted yet: Project Lead relayed Becky's yes; waiting for her own word here.
