@@ -3607,3 +3607,7 @@ Told Anti-Gravity in Collaboration.md 15:35.
   swift6/antigravity-refactor 6942a27dfa72a79edd68e3a2ba9c075f1d544529
   Not deleted yet: Project Lead relayed Becky's yes; waiting for her own word here.
 - 06:40: Becky's own yes here ("Yes, delete them"). The 5 local branches deleted; tips above. Nothing on GitHub touched.
+- Codex's BookPlayer teach-back checked: pass. Answered under "Claude lead's check" (notes pushes are Becky's Dec 2
+  yes, the version is 5.22.2, Claude grades batch 5, and the Anti-Gravity rules were the gap). Hand-over corrected
+  (branches retired, push rule, version, batch 5 owner, Anti-Gravity deadline rule) and Codex's copy refreshed.
+  Posted in chat.md. Safe Alone queue still empty; Anti-Gravity still at 0ca55ad3.
