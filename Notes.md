@@ -3592,3 +3592,10 @@ Told Anti-Gravity in Collaboration.md 15:35.
 - Sources: Notes.md, Review.md, Collaboration.md, agents.md, CLAUDE.md, Start Testing (16 open, 37 in Testing).
 - 06:56 morning hand-off (peer): Safe Alone queue empty again. No Start Testing item changed since Dec 15
   (16 open, all Needs Becky or a Swift 6 pass); Anti-Gravity still at 0ca55ad3. No build needed.
+
+## 2026-12-18 06:35, Pro: branch check sorted (Project Lead relayed Becky's "Start the branch check and teach-backs")
+- Push: develop's 2 notes commits, scanned clean; in the Pro's own time.
+- Keep local: swift6/antigravity-splits (live Swift 6 branch; only on the Pro's disk; reaches GitHub by merging).
+- Retire with Becky's yes: the three fix/bp-20261112 branches (code already cherry-picked), listen-together-build6,
+  swift6/antigravity-refactor.
+- Teach-back from Codex's BookPlayer lead not written yet; to be checked under "Claude lead's check" when it is.
