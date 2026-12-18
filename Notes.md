@@ -3606,3 +3606,4 @@ Told Anti-Gravity in Collaboration.md 15:35.
   listen-together-build6 893c03c4f487b8b378bb992cab9ae561f18a70ca
   swift6/antigravity-refactor 6942a27dfa72a79edd68e3a2ba9c075f1d544529
   Not deleted yet: Project Lead relayed Becky's yes; waiting for her own word here.
+- 06:40: Becky's own yes here ("Yes, delete them"). The 5 local branches deleted; tips above. Nothing on GitHub touched.
